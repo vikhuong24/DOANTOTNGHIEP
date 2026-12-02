@@ -17,6 +17,8 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.DisabledException;
+import org.springframework.security.authentication.LockedException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -38,7 +40,7 @@ public class AuthService {
     /**
      * POST /api/guest/register
      * - Input: hoten, email, sdt, matkhau.
-     * - Xử lý: Mặc định gán maVaiTro = 'NHATAITRO' (hoặc 'NHT'). tendangnhap = null. Mã hóa pass BCrypt.
+     * - Xử lý: Mặc định gán maVaiTro = 'NHATAITRO'. tendangnhap = null. Mã hóa pass BCrypt.
      */
     @Transactional
     public AuthResponse register(RegisterRequest request) {
@@ -53,9 +55,8 @@ public class AuthService {
             throw new AppException(ErrorCode.USER_EXISTED, "Email này đã được đăng ký trong hệ thống!");
         }
 
-        // Tìm vai trò Nhà hảo tâm (NHATAITRO hoặc NHT)
+        // Tìm vai trò Nhà hảo tâm (NHATAITRO)
         VaiTro vaiTroNHT = vaiTroRepository.findByTenVaiTro(TenVaiTro.NHATAITRO)
-                .or(() -> vaiTroRepository.findByTenVaiTro(TenVaiTro.NHT))
                 .orElseGet(() -> vaiTroRepository.save(VaiTro.builder()
                         .tenVaiTro(TenVaiTro.NHATAITRO)
                         .moTa("Nhà hảo tâm, tổ chức đóng góp từ thiện")
@@ -68,7 +69,7 @@ public class AuthService {
                 .matKhau(passwordEncoder.encode(request.getMatKhau()))
                 .tenDangNhap(email) // Lấy email mà người dùng đăng ký điền vào cột tendangnhap
                 .vaiTro(vaiTroNHT)
-                .trangThai(TrangThaiNguoiDung.HOAT_DONG)
+                .trangThai(TrangThaiNguoiDung.HOATDONG)
                 .build();
 
         NguoiDung savedUser = nguoiDungRepository.save(nguoiDung);
@@ -117,6 +118,8 @@ public class AuthService {
                     .build();
         } catch (BadCredentialsException ex) {
             throw new AppException(ErrorCode.INVALID_CREDENTIALS);
+        } catch (DisabledException | LockedException ex) {
+            throw new AppException(ErrorCode.ACCOUNT_LOCKED);
         }
     }
 }

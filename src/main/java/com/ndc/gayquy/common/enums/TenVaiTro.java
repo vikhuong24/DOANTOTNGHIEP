@@ -5,6 +5,5 @@ public enum TenVaiTro {
     HIEUTRUONG,
     CANBO,
     NHATAITRO,
-    PHUHUYNH,
-    NHT
+    PHUHUYNH
 }
