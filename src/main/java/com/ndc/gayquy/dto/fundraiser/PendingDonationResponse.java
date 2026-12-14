@@ -15,45 +15,45 @@ import java.time.LocalDateTime;
 @Schema(description = "Thông tin lượt đăng ký tài trợ chờ duyệt")
 public class PendingDonationResponse {
 
-    @Schema(description = "Mã đóng góp tài trợ", example = "5")
+    @Schema(description = "Mã đóng góp tài trợ")
     private Long maTaiTro;
 
-    @Schema(description = "Mã nhà hảo tâm", example = "4")
+    @Schema(description = "Mã nhà hảo tâm")
     private Long maNguoiDung;
 
-    @Schema(description = "Họ tên nhà hảo tâm", example = "Ông Trần Minh Tâm")
+    @Schema(description = "Họ tên nhà hảo tâm")
     private String tenNguoiDung;
 
-    @Schema(description = "Số điện thoại", example = "0907777888")
+    @Schema(description = "Số điện thoại")
     private String sdtNguoiDung;
 
-    @Schema(description = "Email", example = "minhtam.tran@gmail.com")
+    @Schema(description = "Email")
     private String emailNguoiDung;
 
-    @Schema(description = "Mã bài tài trợ", example = "4")
+    @Schema(description = "Mã bài tài trợ")
     private Long maBaiTaiTro;
 
-    @Schema(description = "Tiêu đề bài tài trợ", example = "Sách giáo khoa chữ nổi Braille và gậy định hướng đón năm học mới")
+    @Schema(description = "Tiêu đề bài tài trợ")
     private String tieuDeBaiTaiTro;
 
-    @Schema(description = "Tên hiển thị vinh danh", example = "Công ty TNHH Phát Triển Công Nghệ X")
+    @Schema(description = "Tên hiển thị vinh danh")
     private String tenHienThi;
 
-    @Schema(description = "Số tiền đăng ký đóng góp (VNĐ)", example = "15000000.00")
+    @Schema(description = "Số tiền đăng ký đóng góp (VNĐ)")
     private BigDecimal soTienDk;
 
-    @Schema(description = "Số tiền thực tế", example = "15000000.00")
+    @Schema(description = "Số tiền thực tế")
     private BigDecimal soTienTt;
 
-    @Schema(description = "Ảnh biên lai chuyển khoản / ủy nhiệm chi", example = "/uploads/receipts/bill_05.jpg")
+    @Schema(description = "Ảnh biên lai chuyển khoản / ủy nhiệm chi")
     private String anhGiaoDich;
 
-    @Schema(description = "Trạng thái đóng góp", example = "CHODUYET")
+    @Schema(description = "Trạng thái đóng góp")
     private TrangThaiTaiTro trangThai;
 
-    @Schema(description = "Ghi chú của người đóng góp", example = "Ủng hộ sách cho các cháu")
+    @Schema(description = "Ghi chú của người đóng góp")
     private String ghiChu;
 
-    @Schema(description = "Thời gian đăng ký", example = "2026-03-01T08:30:00")
+    @Schema(description = "Thời gian đăng ký")
     private LocalDateTime ngayGui;
 }

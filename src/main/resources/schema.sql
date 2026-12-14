@@ -1,7 +1,8 @@
 -- ===================================================================
 -- DATABASE SCHEMA: gay_quy_db
--- Hệ thống gây quỹ trường phổ thông chuyên biệt Nguyễn Đình Chiểu
+-- Hệ thống gây quỹ trường phổ thông chuyên biệt Nguyễn Đình Chiểu tại Đà Nẵng
 -- QUY TẮC ĐẶT TÊN: Tên bảng và tên cột viết thường toàn bộ, viết liền không dấu gạch dưới
+-- TRẠNG THÁI ENUM: Kiểu VARCHAR, chuẩn hóa viết hoa toàn bộ và viết liền không dấu gạch dưới
 -- ===================================================================
 
 -- Tắt kiểm tra khóa ngoại để drop theo thứ tự an toàn
@@ -28,6 +29,7 @@ CREATE TABLE vaitro (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- 2. BẢNG nguoidung
+-- Trạng thái: HOATDONG, KHOA
 CREATE TABLE nguoidung (
     manguoidung BIGINT AUTO_INCREMENT PRIMARY KEY,
     mavaitro BIGINT NOT NULL,
@@ -37,7 +39,7 @@ CREATE TABLE nguoidung (
     sdt VARCHAR(15),
     email VARCHAR(100) UNIQUE,
     diachi VARCHAR(255),
-    trangthai VARCHAR(30) NOT NULL DEFAULT 'HOAT_DONG',
+    trangthai VARCHAR(30) NOT NULL DEFAULT 'HOATDONG',
     ngaytao DATETIME DEFAULT CURRENT_TIMESTAMP,
     ngaycapnhat DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     CONSTRAINT fk_nguoidung_vaitro FOREIGN KEY (mavaitro) REFERENCES vaitro (mavaitro)
@@ -57,6 +59,7 @@ CREATE TABLE hocsinh (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- 4. BẢNG tt_taitro
+-- Trạng thái: NHAP, CHODUYET, DADUYET, TUCHOI, KETTHUC
 CREATE TABLE tt_taitro (
     mabaitaitro BIGINT AUTO_INCREMENT PRIMARY KEY,
     tieude VARCHAR(255) NOT NULL,
@@ -74,6 +77,7 @@ CREATE TABLE tt_taitro (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- 5. BẢNG taitro
+-- Trạng thái: CHODUYET, DADUYET, DANHAN
 CREATE TABLE taitro (
     maitaitro BIGINT AUTO_INCREMENT PRIMARY KEY,
     manguoidung BIGINT,
@@ -93,6 +97,7 @@ CREATE TABLE taitro (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- 6. BẢNG dexuattaitro
+-- Trạng thái: CHODUYET, DADUYET, TUCHOI
 CREATE TABLE dexuattaitro (
     madexuat BIGINT AUTO_INCREMENT PRIMARY KEY,
     manguoidung BIGINT NOT NULL,
@@ -111,6 +116,7 @@ CREATE TABLE dexuattaitro (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- 7. BẢNG dotphanbo
+-- Trạng thái: CHODUYET, DADUYET, DATRAO
 CREATE TABLE dotphanbo (
     madotphanbo BIGINT AUTO_INCREMENT PRIMARY KEY,
     mabaitaitro BIGINT NOT NULL,
@@ -139,6 +145,7 @@ CREATE TABLE ct_phanbo (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- 9. BẢNG minhchung
+-- Loại tài liệu: HOADON, HINHANH, CHUNGTU, KHAC
 CREATE TABLE minhchung (
     maminhchung BIGINT AUTO_INCREMENT PRIMARY KEY,
     mabaitaitro BIGINT,
@@ -154,6 +161,7 @@ CREATE TABLE minhchung (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- 10. BẢNG phanhoi
+-- Trạng thái: CHOXULY, DAXULY, TUCHOI
 CREATE TABLE phanhoi (
     maphanhoi BIGINT AUTO_INCREMENT PRIMARY KEY,
     manguoidung BIGINT NOT NULL,

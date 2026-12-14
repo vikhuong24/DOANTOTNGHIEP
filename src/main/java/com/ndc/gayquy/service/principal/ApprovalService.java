@@ -52,6 +52,15 @@ public class ApprovalService {
         TTTaiTro campaign = ttTaiTroRepository.findById(maBaiTaiTro)
                 .orElseThrow(() -> new AppException(ErrorCode.BAI_TAI_TRO_NOT_FOUND));
 
+        if (campaign.getTrangThai() == TrangThaiBaiDang.KETTHUC) {
+            throw new AppException(ErrorCode.INVALID_STATUS_TRANSITION, "Bài đăng đã kết thúc, không thể phê duyệt hoặc từ chối!");
+        }
+
+        if (campaign.getTrangThai() != TrangThaiBaiDang.CHODUYET) {
+            throw new AppException(ErrorCode.INVALID_STATUS_TRANSITION,
+                    "Chỉ có thể phê duyệt hoặc từ chối bài đăng đang ở trạng thái 'Chờ duyệt' (CHODUYET)!");
+        }
+
         NguoiDung hieuTruong = nguoiDungRepository.findById(hieuTruongId)
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
 
@@ -103,6 +112,11 @@ public class ApprovalService {
     public PrincipalDistributionResponse decideDistribution(Long maDotPhanBo, Long hieuTruongId, PrincipalDecisionRequest request) {
         DotPhanBo dotPhanBo = dotPhanBoRepository.findById(maDotPhanBo)
                 .orElseThrow(() -> new AppException(ErrorCode.DOT_PHAN_BO_NOT_FOUND));
+
+        if (dotPhanBo.getTrangThai() != TrangThaiDotPhanBo.CHODUYET) {
+            throw new AppException(ErrorCode.INVALID_STATUS_TRANSITION,
+                    "Chỉ có thể phê duyệt hoặc từ chối đợt phân bổ đang ở trạng thái 'Chờ duyệt' (CHODUYET)!");
+        }
 
         NguoiDung hieuTruong = nguoiDungRepository.findById(hieuTruongId)
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));

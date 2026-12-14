@@ -80,6 +80,6 @@ public class CustomUserDetails implements UserDetails {
 
     @Override
     public boolean isEnabled() {
-        return nguoiDung.getTrangThai() == TrangThaiNguoiDung.HOAT_DONG;
+        return nguoiDung.getTrangThai() == TrangThaiNguoiDung.HOATDONG;
     }
 }

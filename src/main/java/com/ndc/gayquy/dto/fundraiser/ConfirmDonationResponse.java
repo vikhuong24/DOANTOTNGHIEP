@@ -15,33 +15,33 @@ import java.time.LocalDateTime;
 @Schema(description = "Kết quả xác nhận đóng góp tài trợ")
 public class ConfirmDonationResponse {
 
-    @Schema(description = "Mã đóng góp tài trợ", example = "5")
+    @Schema(description = "Mã đóng góp tài trợ")
     private Long maTaiTro;
 
-    @Schema(description = "Mã bài tài trợ", example = "4")
+    @Schema(description = "Mã bài tài trợ")
     private Long maBaiTaiTro;
 
-    @Schema(description = "Tiêu đề bài tài trợ", example = "Sách giáo khoa chữ nổi Braille và gậy định hướng đón năm học mới")
+    @Schema(description = "Tiêu đề bài tài trợ")
     private String tieuDeBaiTaiTro;
 
-    @Schema(description = "Số tiền thực nhận (VNĐ)", example = "15000000.00")
+    @Schema(description = "Số tiền thực nhận (VNĐ)")
     private BigDecimal soTienTt;
 
-    @Schema(description = "Tổng tiền đã nhận mới của bài tài trợ sau khi cộng dồn (VNĐ)", example = "30000000.00")
+    @Schema(description = "Tổng tiền đã nhận mới của bài tài trợ sau khi cộng dồn (VNĐ)")
     private BigDecimal tongTienDaNhanMoi;
 
-    @Schema(description = "Trạng thái mới của đóng góp", example = "DaNhan")
+    @Schema(description = "Trạng thái mới của đóng góp")
     private TrangThaiTaiTro trangThai;
 
-    @Schema(description = "Mã cán bộ xác nhận", example = "3")
+    @Schema(description = "Mã cán bộ xác nhận")
     private Long maCanBo;
 
-    @Schema(description = "Tên cán bộ xác nhận", example = "Cô Lê Phương Thảo (Cán Bộ)")
+    @Schema(description = "Tên cán bộ xác nhận")
     private String tenCanBo;
 
-    @Schema(description = "Thời gian xác nhận nhận tiền", example = "2026-03-01T10:00:00")
+    @Schema(description = "Thời gian xác nhận nhận tiền")
     private LocalDateTime ngayNhan;
 
-    @Schema(description = "Ghi chú đối soát", example = "Đã khớp lệnh với sao kê ngân hàng")
+    @Schema(description = "Ghi chú đối soát")
     private String ghiChu;
 }

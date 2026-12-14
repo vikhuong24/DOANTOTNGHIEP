@@ -19,6 +19,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Service
@@ -73,5 +75,34 @@ public class FeedbackService {
                 .trangThai(saved.getTrangThai())
                 .ngayGui(saved.getNgayGui())
                 .build();
+    }
+
+    /**
+     * Xem lại danh sách phản hồi và câu trả lời của Nhà hảo tâm
+     */
+    @Transactional(readOnly = true)
+    public List<FeedbackResponse> getMyFeedbacks(Long userId) {
+        log.info("Nhà hảo tâm #{} tra cứu lịch sử phản hồi", userId);
+        List<PhanHoi> list = phanHoiRepository.findByNguoiDung_MaNguoiDungOrderByNgayGuiDesc(userId);
+
+        return list.stream().map(p -> {
+            TTTaiTro campaign = p.getBaiTaiTro();
+            DotPhanBo dot = p.getDotPhanBo();
+            NguoiDung canBo = p.getCanBo();
+
+            return FeedbackResponse.builder()
+                    .maPhanHoi(p.getMaPhanHoi())
+                    .maBaiTaiTro(campaign != null ? campaign.getMaBaiTaiTro() : null)
+                    .tieuDeBaiTaiTro(campaign != null ? campaign.getTieuDe() : null)
+                    .maDotPhanBo(dot != null ? dot.getMaDotPhanBo() : null)
+                    .tieuDe(p.getTieuDe())
+                    .noiDung(p.getNoiDung())
+                    .noiDungTraLoi(p.getNoiDungTraLoi())
+                    .tenCanBoTraLoi(canBo != null ? canBo.getHoTen() : null)
+                    .trangThai(p.getTrangThai())
+                    .ngayGui(p.getNgayGui())
+                    .ngayTraLoi(p.getNgayTraLoi())
+                    .build();
+        }).collect(Collectors.toList());
     }
 }

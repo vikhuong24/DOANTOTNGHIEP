@@ -10,6 +10,7 @@ import com.ndc.gayquy.entity.HocSinh;
 import com.ndc.gayquy.entity.TTTaiTro;
 import com.ndc.gayquy.repository.CTPhanBoRepository;
 import com.ndc.gayquy.repository.HocSinhRepository;
+import com.ndc.gayquy.security.SecurityUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -68,7 +69,8 @@ public class StudentService {
         HocSinh hocSinh = hocSinhRepository.findById(maHocSinh)
                 .orElseThrow(() -> new AppException(ErrorCode.HOC_SINH_NOT_FOUND, "Không tìm thấy học sinh với mã: " + maHocSinh));
 
-        if (hocSinh.getPhuHuynh() == null || !hocSinh.getPhuHuynh().getMaNguoiDung().equals(parentId)) {
+        boolean isAdmin = SecurityUtils.isCurrentUserAdmin();
+        if (!isAdmin && (hocSinh.getPhuHuynh() == null || !hocSinh.getPhuHuynh().getMaNguoiDung().equals(parentId))) {
             log.warn("Cảnh báo bảo mật: Phụ huynh #{} cố ý truy cập trái phép hồ sơ học sinh #{}!", parentId, maHocSinh);
             throw new AppException(ErrorCode.UNAUTHORIZED, "Bạn không có quyền truy cập dữ liệu của học sinh này (không phải con của bạn)!");
         }

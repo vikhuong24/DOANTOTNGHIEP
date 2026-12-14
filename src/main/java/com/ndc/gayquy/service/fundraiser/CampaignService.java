@@ -10,12 +10,14 @@ import com.ndc.gayquy.entity.NguoiDung;
 import com.ndc.gayquy.entity.TTTaiTro;
 import com.ndc.gayquy.repository.NguoiDungRepository;
 import com.ndc.gayquy.repository.TTTaiTroRepository;
+import com.ndc.gayquy.security.SecurityUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -34,6 +36,14 @@ public class CampaignService {
     public CampaignDetailResponse createCampaign(Long canBoId, CreateCampaignRequest request) {
         NguoiDung canBo = nguoiDungRepository.findById(canBoId)
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
+
+        if (request.getMucTieu() == null || request.getMucTieu().compareTo(BigDecimal.ZERO) <= 0) {
+            throw new AppException(ErrorCode.INVALID_AMOUNT, "Số tiền mục tiêu vận động phải lớn hơn 0!");
+        }
+
+        if (request.getNgayBatDau() != null && request.getNgayKetThuc() != null && request.getNgayKetThuc().isBefore(request.getNgayBatDau())) {
+            throw new AppException(ErrorCode.INVALID_KEY, "Ngày kết thúc không được nhỏ hơn ngày bắt đầu!");
+        }
 
         TrangThaiBaiDang initialStatus = request.getTrangThai() != null
                 ? request.getTrangThai()
@@ -58,29 +68,48 @@ public class CampaignService {
     }
 
     /**
-     * 1.2 Chỉnh sửa bài đăng gây quỹ
+     * 1.2 Chỉnh sửa bài đăng gây quỹ (Partial Update: Lấy từ DB, trường khác null mới ghi đè)
      */
     @Transactional
     public CampaignDetailResponse updateCampaign(Long maBaiTaiTro, Long canBoId, UpdateCampaignRequest request) {
         TTTaiTro campaign = ttTaiTroRepository.findById(maBaiTaiTro)
                 .orElseThrow(() -> new AppException(ErrorCode.BAI_TAI_TRO_NOT_FOUND));
 
-        if (campaign.getCanBo() != null && !campaign.getCanBo().getMaNguoiDung().equals(canBoId)) {
+        boolean isAdmin = SecurityUtils.isCurrentUserAdmin();
+        if (!isAdmin && campaign.getCanBo() != null && !campaign.getCanBo().getMaNguoiDung().equals(canBoId)) {
             log.warn("Cán bộ #{} cố gắng chỉnh sửa bài đăng #{} của cán bộ khác", canBoId, maBaiTaiTro);
             throw new AppException(ErrorCode.UNAUTHORIZED, "Bạn chỉ có thể chỉnh sửa bài đăng do chính mình tạo!");
         }
 
+        // Không cho phép gửi duyệt hoặc chỉnh sửa bài đăng đã kết thúc
+        if (campaign.getTrangThai() == TrangThaiBaiDang.KETTHUC) {
+            throw new AppException(ErrorCode.INVALID_STATUS_TRANSITION, "Bài đăng đã kết thúc, không được phép chỉnh sửa hoặc gửi duyệt lại!");
+        }
+
+        // Validate ngày bắt đầu và kết thúc
+        LocalDateTime startDate = request.getNgayBatDau() != null ? request.getNgayBatDau() : campaign.getNgayBatDau();
+        LocalDateTime endDate = request.getNgayKetThuc() != null ? request.getNgayKetThuc() : campaign.getNgayKetThuc();
+        if (startDate != null && endDate != null && endDate.isBefore(startDate)) {
+            throw new AppException(ErrorCode.INVALID_KEY, "Ngày kết thúc không được nhỏ hơn ngày bắt đầu!");
+        }
+
+        // Validate số tiền không được âm nếu có cập nhật
+        if (request.getMucTieu() != null) {
+            if (request.getMucTieu().compareTo(BigDecimal.ZERO) <= 0) {
+                throw new AppException(ErrorCode.INVALID_AMOUNT, "Số tiền mục tiêu phải lớn hơn 0!");
+            }
+            campaign.setMucTieu(request.getMucTieu());
+        }
+
+        // Partial update các trường khác
         if (request.getTieuDe() != null && !request.getTieuDe().isBlank()) {
             campaign.setTieuDe(request.getTieuDe().trim());
         }
         if (request.getNoiDung() != null && !request.getNoiDung().isBlank()) {
             campaign.setNoiDung(request.getNoiDung().trim());
         }
-        if (request.getAnhBia() != null) {
+        if (request.getAnhBia() != null && !request.getAnhBia().isBlank()) {
             campaign.setAnhBia(request.getAnhBia().trim());
-        }
-        if (request.getMucTieu() != null && request.getMucTieu().compareTo(BigDecimal.ZERO) > 0) {
-            campaign.setMucTieu(request.getMucTieu());
         }
         if (request.getTrangThai() != null) {
             campaign.setTrangThai(request.getTrangThai());

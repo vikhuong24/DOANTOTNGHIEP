@@ -14,36 +14,36 @@ import java.time.LocalDateTime;
 @Schema(description = "Thông tin tài liệu minh chứng")
 public class FundraiserEvidenceResponse {
 
-    @Schema(description = "Mã tài liệu minh chứng", example = "1")
+    @Schema(description = "Mã tài liệu minh chứng")
     private Long maMinhChung;
 
-    @Schema(description = "Mã bài tài trợ liên quan", example = "2")
+    @Schema(description = "Mã bài tài trợ liên quan")
     private Long maBaiTaiTro;
 
-    @Schema(description = "Tiêu đề bài tài trợ", example = "Quỹ học bổng Ánh Sáng Tương Lai năm học 2026")
+    @Schema(description = "Tiêu đề bài tài trợ")
     private String tieuDeBaiTaiTro;
 
-    @Schema(description = "Mã đợt phân bổ liên quan", example = "1")
+    @Schema(description = "Mã đợt phân bổ liên quan")
     private Long maDotPhanBo;
 
-    @Schema(description = "Tên đợt phân bổ", example = "Đợt 1 - Trao 25 suất học bổng học kỳ 1 năm học 2025-2026")
+    @Schema(description = "Tên đợt phân bổ")
     private String tenDotPhanBo;
 
-    @Schema(description = "Loại tài liệu minh chứng", example = "HOADON")
+    @Schema(description = "Loại tài liệu minh chứng")
     private LoaiTaiLieu loaiTaiLieu;
 
-    @Schema(description = "Đường dẫn tải / xem tệp minh chứng", example = "/uploads/proofs/bien_ban_trao_hoc_bong_dot1.pdf")
+    @Schema(description = "Đường dẫn tải / xem tệp minh chứng")
     private String duongDanTep;
 
-    @Schema(description = "Mô tả minh chứng", example = "Biên bản có chữ ký của Hiệu trưởng, Cán bộ và Đại diện phụ huynh")
+    @Schema(description = "Mô tả minh chứng")
     private String moTa;
 
-    @Schema(description = "Thời gian tải lên", example = "2026-02-10T11:30:00")
+    @Schema(description = "Thời gian tải lên")
     private LocalDateTime ngayTaiLen;
 
-    @Schema(description = "Mã người đăng tải", example = "3")
+    @Schema(description = "Mã người đăng tải")
     private Long maNguoiDung;
 
-    @Schema(description = "Tên người đăng tải", example = "Cô Lê Phương Thảo (Cán Bộ)")
+    @Schema(description = "Tên người đăng tải")
     private String tenNguoiDung;
 }

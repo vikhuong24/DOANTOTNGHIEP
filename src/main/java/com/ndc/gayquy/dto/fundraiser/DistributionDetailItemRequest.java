@@ -17,21 +17,21 @@ import java.math.BigDecimal;
 @Schema(description = "Chi tiết phân bổ cho từng học sinh")
 public class DistributionDetailItemRequest {
 
-    @Schema(description = "Mã học sinh nhận hỗ trợ", example = "1")
+    @Schema(description = "Mã học sinh nhận hỗ trợ")
     @NotNull(message = "Mã học sinh không được để trống")
     @Positive(message = "Mã học sinh phải là số nguyên dương")
     private Long maHocSinh;
 
-    @Schema(description = "Số tiền phân bổ cho học sinh (VNĐ)", example = "2000000.00")
+    @Schema(description = "Số tiền phân bổ cho học sinh (VNĐ)")
     @NotNull(message = "Số tiền phân bổ không được để trống")
     @Positive(message = "Số tiền phân bổ phải lớn hơn 0")
     @DecimalMin(value = "1000", message = "Số tiền phân bổ tối thiểu là 1,000 VNĐ")
     @Digits(integer = 15, fraction = 2, message = "Số tiền không hợp lệ")
     private BigDecimal soTien;
 
-    @Schema(description = "Họ tên người nhận thay (nếu có)", example = "Hoàng Thị Mai (Mẹ nhận thay)")
+    @Schema(description = "Họ tên người nhận thay (nếu có)")
     private String nguoiNhan;
 
-    @Schema(description = "Ghi chú phân bổ", example = "Học bổng vượt khó kỳ 1")
+    @Schema(description = "Ghi chú phân bổ")
     private String ghiChu;
 }

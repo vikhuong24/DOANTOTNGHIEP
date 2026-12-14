@@ -11,6 +11,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -18,6 +19,7 @@ import java.util.List;
 @RestController("fundraiserCampaignController")
 @RequestMapping("/fundraiser/campaigns")
 @RequiredArgsConstructor
+@PreAuthorize("hasAnyRole('CANBO', 'ADMIN')")
 @Tag(name = "Fundraiser", description = "Các API dành cho Cán bộ quản lý gây quỹ (Bài đăng, Duyệt đề xuất & xác nhận tiền, Phân bổ, Minh chứng, Phản hồi)")
 public class CampaignController {
 
@@ -36,7 +38,7 @@ public class CampaignController {
             description = "Cập nhật tiêu đề, nội dung, ảnh bìa, mục tiêu, trạng thái hoặc thời gian của bài đăng do chính mình tạo.")
     @PutMapping("/{id}")
     public ApiResponse<CampaignDetailResponse> updateCampaign(
-            @Parameter(description = "Mã bài tài trợ", example = "1")
+            @Parameter(description = "Mã bài tài trợ")
             @PathVariable("id") Long id,
             @Valid @RequestBody UpdateCampaignRequest request
     ) {
@@ -58,7 +60,7 @@ public class CampaignController {
             description = "Lấy thông tin chi tiết của một bài đăng gây quỹ theo ID.")
     @GetMapping("/{id}")
     public ApiResponse<CampaignDetailResponse> getCampaignDetail(
-            @Parameter(description = "Mã bài tài trợ", example = "1")
+            @Parameter(description = "Mã bài tài trợ")
             @PathVariable("id") Long id
     ) {
         Long canBoId = SecurityUtils.getCurrentUserId();

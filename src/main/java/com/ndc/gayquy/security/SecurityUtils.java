@@ -25,4 +25,11 @@ public class SecurityUtils {
     public static NguoiDung getCurrentNguoiDung() {
         return getCurrentUserDetails().getNguoiDung();
     }
+
+    public static boolean isCurrentUserAdmin() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null) return false;
+        return authentication.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+    }
 }

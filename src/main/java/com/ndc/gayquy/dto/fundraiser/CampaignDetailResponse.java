@@ -15,36 +15,36 @@ import java.time.LocalDateTime;
 @Schema(description = "Thông tin chi tiết bài đăng gây quỹ")
 public class CampaignDetailResponse {
 
-    @Schema(description = "Mã bài tài trợ", example = "1")
+    @Schema(description = "Mã bài tài trợ")
     private Long maBaiTaiTro;
 
-    @Schema(description = "Tiêu đề bài đăng", example = "Trang bị phòng vi tính chuyên biệt cho học sinh khiếm thị")
+    @Schema(description = "Tiêu đề bài đăng")
     private String tieuDe;
 
-    @Schema(description = "Nội dung bài viết", example = "Dự án nhằm mua sắm 20 bộ máy vi tính...")
+    @Schema(description = "Nội dung bài viết")
     private String noiDung;
 
-    @Schema(description = "Đường dẫn ảnh bìa", example = "/uploads/banners/may-tinh-khiem-thi.jpg")
+    @Schema(description = "Đường dẫn ảnh bìa")
     private String anhBia;
 
-    @Schema(description = "Mục tiêu kêu gọi (VNĐ)", example = "150000000.00")
+    @Schema(description = "Mục tiêu kêu gọi (VNĐ)")
     private BigDecimal mucTieu;
 
-    @Schema(description = "Tổng tiền đã nhận thực tế (VNĐ)", example = "85000000.00")
+    @Schema(description = "Tổng tiền đã nhận thực tế (VNĐ)")
     private BigDecimal tongTienDaNhan;
 
-    @Schema(description = "Trạng thái bài đăng", example = "DADUYET")
+    @Schema(description = "Trạng thái bài đăng")
     private TrangThaiBaiDang trangThai;
 
-    @Schema(description = "Mã cán bộ phụ trách", example = "3")
+    @Schema(description = "Mã cán bộ phụ trách")
     private Long maCanBo;
 
-    @Schema(description = "Tên cán bộ phụ trách", example = "Cô Lê Phương Thảo (Cán Bộ)")
+    @Schema(description = "Tên cán bộ phụ trách")
     private String tenCanBo;
 
-    @Schema(description = "Thời gian bắt đầu", example = "2026-01-10T08:00:00")
+    @Schema(description = "Thời gian bắt đầu")
     private LocalDateTime ngayBatDau;
 
-    @Schema(description = "Thời gian kết thúc", example = "2026-05-30T23:59:59")
+    @Schema(description = "Thời gian kết thúc")
     private LocalDateTime ngayKetThuc;
 }

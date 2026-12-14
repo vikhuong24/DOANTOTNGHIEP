@@ -61,7 +61,7 @@ public class NguoiDung {
             this.ngayTao = LocalDateTime.now();
         }
         if (this.trangThai == null) {
-            this.trangThai = TrangThaiNguoiDung.HOAT_DONG;
+            this.trangThai = TrangThaiNguoiDung.HOATDONG;
         }
     }
 

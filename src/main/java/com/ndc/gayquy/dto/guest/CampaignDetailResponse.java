@@ -20,6 +20,7 @@ public class CampaignDetailResponse {
     private String anhBia;
     private BigDecimal mucTieu;
     private BigDecimal tongTienDaNhan;
+    private BigDecimal tongTienDaPhanBo;
     private Double phanTramHoanThanh;
     private TrangThaiBaiDang trangThai;
     private LocalDateTime ngayBatDau;
@@ -28,4 +29,18 @@ public class CampaignDetailResponse {
     private String tenCanBo;
     private String tenHieuTruongDuyet;
     private List<DonationHistoryItemResponse> danhSachNhaHaoTam;
+    private List<CampaignEvidenceItem> danhSachMinhChung;
+
+    @Getter
+    @Setter
+    @NoArgsConstructor
+    @AllArgsConstructor
+    @Builder
+    public static class CampaignEvidenceItem {
+        private Long maMinhChung;
+        private String loaiTaiLieu;
+        private String duongDanTep;
+        private String moTa;
+        private LocalDateTime ngayTaiLen;
+    }
 }

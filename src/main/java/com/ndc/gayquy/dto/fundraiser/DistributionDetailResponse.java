@@ -14,27 +14,27 @@ import java.time.LocalDateTime;
 @Schema(description = "Chi tiết phân bổ cho một học sinh")
 public class DistributionDetailResponse {
 
-    @Schema(description = "Mã chi tiết phân bổ", example = "1")
+    @Schema(description = "Mã chi tiết phân bổ")
     private Long maChiTietPhanBo;
 
-    @Schema(description = "Mã học sinh", example = "1")
+    @Schema(description = "Mã học sinh")
     private Long maHocSinh;
 
-    @Schema(description = "Họ tên học sinh", example = "Nguyễn Hoàng Đức")
+    @Schema(description = "Họ tên học sinh")
     private String tenHocSinh;
 
-    @Schema(description = "Lớp học", example = "Lớp 3A-KT")
+    @Schema(description = "Lớp học")
     private String lop;
 
-    @Schema(description = "Số tiền phân bổ (VNĐ)", example = "2000000.00")
+    @Schema(description = "Số tiền phân bổ (VNĐ)")
     private BigDecimal soTien;
 
-    @Schema(description = "Họ tên người nhận thay", example = "Hoàng Thị Mai (Mẹ nhận thay)")
+    @Schema(description = "Họ tên người nhận thay")
     private String nguoiNhan;
 
-    @Schema(description = "Thời gian nhận", example = "2026-02-10T09:30:00")
+    @Schema(description = "Thời gian nhận")
     private LocalDateTime ngayNhan;
 
-    @Schema(description = "Ghi chú", example = "Học bổng vượt khó kỳ 1")
+    @Schema(description = "Ghi chú")
     private String ghiChu;
 }

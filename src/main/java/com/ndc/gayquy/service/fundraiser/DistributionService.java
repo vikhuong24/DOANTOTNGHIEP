@@ -1,5 +1,6 @@
 package com.ndc.gayquy.service.fundraiser;
 
+import com.ndc.gayquy.common.enums.TrangThaiBaiDang;
 import com.ndc.gayquy.common.enums.TrangThaiDotPhanBo;
 import com.ndc.gayquy.common.exception.AppException;
 import com.ndc.gayquy.common.exception.ErrorCode;
@@ -14,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -40,19 +42,40 @@ public class DistributionService {
         TTTaiTro baiTaiTro = ttTaiTroRepository.findById(request.getMaBaiTaiTro())
                 .orElseThrow(() -> new AppException(ErrorCode.BAI_TAI_TRO_NOT_FOUND));
 
+        if (baiTaiTro.getTrangThai() != TrangThaiBaiDang.DADUYET && baiTaiTro.getTrangThai() != TrangThaiBaiDang.KETTHUC) {
+            throw new AppException(ErrorCode.INVALID_STATUS_TRANSITION,
+                    "Chỉ có thể lập kế hoạch phân bổ kinh phí cho bài gây quỹ đã duyệt hoặc đã hoàn thành!");
+        }
+
         if (request.getChiTietPhanBo() == null || request.getChiTietPhanBo().isEmpty()) {
             throw new AppException(ErrorCode.INVALID_KEY, "Danh sách học sinh nhận phân bổ không được để trống!");
         }
 
-        // Tính tổng tiền phân bổ và xác thực danh sách học sinh
+        // Tối ưu: Lấy trước toàn bộ học sinh bằng 1 câu truy vấn batch findAllById
+        List<Long> studentIds = request.getChiTietPhanBo().stream()
+                .map(DistributionDetailItemRequest::getMaHocSinh)
+                .collect(Collectors.toList());
+        Map<Long, HocSinh> studentMap = hocSinhRepository.findAllById(studentIds).stream()
+                .collect(Collectors.toMap(HocSinh::getMaHocSinh, h -> h));
+
         BigDecimal tongTien = BigDecimal.ZERO;
         List<HocSinh> hocSinhList = new ArrayList<>();
 
         for (DistributionDetailItemRequest item : request.getChiTietPhanBo()) {
-            HocSinh hs = hocSinhRepository.findById(item.getMaHocSinh())
-                    .orElseThrow(() -> new AppException(ErrorCode.HOC_SINH_NOT_FOUND, "Không tìm thấy học sinh với mã: " + item.getMaHocSinh()));
+            if (item.getSoTien() == null || item.getSoTien().compareTo(BigDecimal.ZERO) <= 0) {
+                throw new AppException(ErrorCode.INVALID_AMOUNT, "Số tiền phân bổ cho từng học sinh phải lớn hơn 0!");
+            }
+            HocSinh hs = studentMap.get(item.getMaHocSinh());
+            if (hs == null) {
+                throw new AppException(ErrorCode.HOC_SINH_NOT_FOUND, "Không tìm thấy học sinh với mã: " + item.getMaHocSinh());
+            }
             hocSinhList.add(hs);
             tongTien = tongTien.add(item.getSoTien());
+        }
+
+        if (baiTaiTro.getTongTienDaNhan() != null && tongTien.compareTo(baiTaiTro.getTongTienDaNhan()) > 0) {
+            throw new AppException(ErrorCode.INVALID_AMOUNT,
+                    "Tổng tiền phân bổ (" + tongTien + " VNĐ) vượt quá tổng tiền quỹ đã nhận của bài tài trợ (" + baiTaiTro.getTongTienDaNhan() + " VNĐ)!");
         }
 
         // 1. Tạo đợt phân bổ với trangthai = ChoDuyet
@@ -114,6 +137,29 @@ public class DistributionService {
 
         List<CTPhanBo> details = ctPhanBoRepository.findByDotPhanBo_MaDotPhanBo(maDotPhanBo);
         return mapToDistributionResponse(dot, details);
+    }
+
+    /**
+     * 4.4 Cập nhật tiến độ giải ngân: Chuyển trạng thái đợt phân bổ sang Đã trao / Đã giải ngân (DATRAO)
+     */
+    @Transactional
+    public DistributionResponse markAsDisbursed(Long maDotPhanBo, Long canBoId) {
+        log.info("Cán bộ #{} cập nhật giải ngân hoàn thành cho đợt phân bổ #{}", canBoId, maDotPhanBo);
+
+        DotPhanBo dot = dotPhanBoRepository.findById(maDotPhanBo)
+                .orElseThrow(() -> new AppException(ErrorCode.DOT_PHAN_BO_NOT_FOUND));
+
+        if (dot.getTrangThai() != TrangThaiDotPhanBo.DADUYET) {
+            throw new AppException(ErrorCode.INVALID_STATUS_TRANSITION,
+                    "Chỉ có thể xác nhận đã giải ngân / đã trao cho đợt phân bổ đã được Ban Giám Hiệu phê duyệt (DADUYET)!");
+        }
+
+        dot.setTrangThai(TrangThaiDotPhanBo.DATRAO);
+        DotPhanBo saved = dotPhanBoRepository.save(dot);
+        List<CTPhanBo> details = ctPhanBoRepository.findByDotPhanBo_MaDotPhanBo(maDotPhanBo);
+
+        log.info("Đợt phân bổ #{} đã chuyển sang trạng thái DATRAO", maDotPhanBo);
+        return mapToDistributionResponse(saved, details);
     }
 
     private DistributionResponse mapToDistributionResponse(DotPhanBo dot, List<CTPhanBo> details) {

@@ -16,12 +16,12 @@ import java.math.BigDecimal;
 @Schema(description = "Yêu cầu xác nhận đã nhận tiền đóng góp tài trợ")
 public class ConfirmDonationRequest {
 
-    @Schema(description = "Số tiền thực tế đã nhận (VNĐ, để trống sẽ lấy theo số tiền đăng ký soitendk)", example = "15000000.00")
+    @Schema(description = "Số tiền thực tế đã nhận (VNĐ, để trống sẽ lấy theo số tiền đăng ký soitendk)")
     @Positive(message = "Số tiền thực nhận phải lớn hơn 0")
     @DecimalMin(value = "1000", message = "Số tiền tối thiểu là 1,000 VNĐ")
     @Digits(integer = 15, fraction = 2, message = "Số tiền không hợp lệ")
     private BigDecimal soTienTt;
 
-    @Schema(description = "Ghi chú đối soát của cán bộ", example = "Đã khớp lệnh với sao kê tài khoản ngân hàng VCB ngày 01/03")
+    @Schema(description = "Ghi chú đối soát của cán bộ")
     private String ghiChu;
 }

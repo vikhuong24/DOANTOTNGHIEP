@@ -12,21 +12,15 @@ import com.ndc.gayquy.repository.DotPhanBoRepository;
 import com.ndc.gayquy.repository.MinhChungRepository;
 import com.ndc.gayquy.repository.NguoiDungRepository;
 import com.ndc.gayquy.repository.TTTaiTroRepository;
+import com.ndc.gayquy.service.common.FileStorageService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.nio.file.StandardCopyOption;
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -38,8 +32,7 @@ public class EvidenceService {
     private final TTTaiTroRepository ttTaiTroRepository;
     private final DotPhanBoRepository dotPhanBoRepository;
     private final NguoiDungRepository nguoiDungRepository;
-
-    private static final String UPLOAD_DIR = "uploads";
+    private final FileStorageService fileStorageService;
 
     /**
      * Upload file minh chứng thực tế bằng MultipartFile và lưu bản ghi vào MINHCHUNG.
@@ -53,34 +46,12 @@ public class EvidenceService {
             String loaiTaiLieuStr,
             String moTa
     ) {
-        if (file == null || file.isEmpty()) {
-            throw new AppException(ErrorCode.INVALID_KEY, "Vui lòng chọn tệp tin minh chứng đính kèm (file)!");
-        }
-
         NguoiDung canBo = nguoiDungRepository.findById(canBoId)
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
 
-        // 1. Lưu file vật lý vào thư mục uploads/ ở thư mục gốc của dự án
-        String duongDanTep;
-        try {
-            Path uploadPath = Paths.get(UPLOAD_DIR);
-            if (!Files.exists(uploadPath)) {
-                Files.createDirectories(uploadPath);
-            }
-
-            String originalFileName = StringUtils.cleanPath(
-                    file.getOriginalFilename() != null ? file.getOriginalFilename() : "document.pdf"
-            );
-            String uniqueFileName = UUID.randomUUID().toString().substring(0, 8) + "_" + originalFileName;
-            Path destination = uploadPath.resolve(uniqueFileName);
-
-            Files.copy(file.getInputStream(), destination, StandardCopyOption.REPLACE_EXISTING);
-            duongDanTep = "/" + UPLOAD_DIR + "/" + uniqueFileName;
-            log.info("Cán bộ #{} đã tải lên file minh chứng: {}", canBoId, destination.toAbsolutePath());
-        } catch (IOException e) {
-            log.error("Lỗi khi lưu file upload minh chứng: {}", e.getMessage(), e);
-            throw new AppException(ErrorCode.UNCATEGORIZED_EXCEPTION, "Không thể lưu tệp minh chứng: " + e.getMessage());
-        }
+        // 1. Lưu file vật lý vào thư mục uploads/evidences/ qua FileStorageService
+        String duongDanTep = fileStorageService.storeFile(file, "evidences");
+        log.info("Cán bộ #{} đã tải lên file minh chứng: {}", canBoId, duongDanTep);
 
         // 2. Tra cứu bài tài trợ / đợt phân bổ liên quan
         TTTaiTro baiTaiTro = null;
@@ -116,6 +87,64 @@ public class EvidenceService {
         log.info("Đã lưu bản ghi MINHCHUNG #{} thành công với đường dẫn {}", saved.getMaMinhChung(), duongDanTep);
 
         return mapToEvidenceResponse(saved);
+    }
+
+    /**
+     * Cập nhật bản ghi MINHCHUNG hiện có (hỗ trợ upload file mới thay thế hoặc cập nhật mô tả/loại tài liệu).
+     */
+    @Transactional
+    public FundraiserEvidenceResponse updateEvidence(
+            Long id,
+            Long canBoId,
+            MultipartFile file,
+            String duongDanTepMoi,
+            Long maBaiTaiTro,
+            Long maDotPhanBo,
+            String loaiTaiLieuStr,
+            String moTa
+    ) {
+        MinhChung minhChung = minhChungRepository.findById(id)
+                .orElseThrow(() -> new AppException(ErrorCode.INVALID_KEY, "Không tìm thấy minh chứng #" + id));
+
+        NguoiDung canBo = nguoiDungRepository.findById(canBoId)
+                .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
+        minhChung.setNguoiDung(canBo);
+
+        if (file != null && !file.isEmpty()) {
+            String storedPath = fileStorageService.storeFile(file, "evidences");
+            minhChung.setDuongDanTep(storedPath);
+        } else if (duongDanTepMoi != null && !duongDanTepMoi.isBlank()
+                && !duongDanTepMoi.trim().equalsIgnoreCase("string")) {
+            minhChung.setDuongDanTep(duongDanTepMoi.trim());
+        }
+
+        if (maBaiTaiTro != null && maBaiTaiTro > 0) {
+            TTTaiTro baiTaiTro = ttTaiTroRepository.findById(maBaiTaiTro)
+                    .orElseThrow(() -> new AppException(ErrorCode.BAI_TAI_TRO_NOT_FOUND));
+            minhChung.setBaiTaiTro(baiTaiTro);
+        }
+
+        if (maDotPhanBo != null && maDotPhanBo > 0) {
+            DotPhanBo dotPhanBo = dotPhanBoRepository.findById(maDotPhanBo)
+                    .orElseThrow(() -> new AppException(ErrorCode.DOT_PHAN_BO_NOT_FOUND));
+            minhChung.setDotPhanBo(dotPhanBo);
+        }
+
+        if (loaiTaiLieuStr != null && !loaiTaiLieuStr.isBlank()
+                && !loaiTaiLieuStr.trim().equalsIgnoreCase("string")) {
+            minhChung.setLoaiTaiLieu(LoaiTaiLieu.from(loaiTaiLieuStr));
+        }
+
+        if (moTa != null && !moTa.isBlank()
+                && !moTa.trim().equalsIgnoreCase("string")) {
+            minhChung.setMoTa(moTa.trim());
+        }
+
+        minhChung.setNgayTaiLen(LocalDateTime.now());
+        MinhChung updated = minhChungRepository.save(minhChung);
+        log.info("Cán bộ #{} đã cập nhật MINHCHUNG #{} -> đường dẫn: {}", canBoId, id, updated.getDuongDanTep());
+
+        return mapToEvidenceResponse(updated);
     }
 
     /**

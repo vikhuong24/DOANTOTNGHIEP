@@ -16,18 +16,13 @@ public class CustomUserDetailsService implements UserDetailsService {
 
     @Override
     public UserDetails loadUserByUsername(String identifier) throws UsernameNotFoundException {
-        NguoiDung nguoiDung;
-        if (identifier != null && identifier.contains("@")) {
-            // Đăng nhập bằng Email (Dành cho Nhà hảo tâm - Donor)
-            String email = identifier.trim().toLowerCase();
-            nguoiDung = nguoiDungRepository.findByEmail(email)
-                    .or(() -> nguoiDungRepository.findByTenDangNhap(email))
-                    .orElseThrow(() -> new UsernameNotFoundException("Không tìm thấy tài khoản với email: " + identifier));
-        } else {
-            // Đăng nhập bằng Tên đăng nhập (Dành cho Phụ huynh, Cán bộ, Hiệu trưởng, Admin)
-            nguoiDung = nguoiDungRepository.findByTenDangNhap(identifier)
-                    .orElseThrow(() -> new UsernameNotFoundException("Không tìm thấy tài khoản với tên đăng nhập: " + identifier));
+        if (identifier == null || identifier.isBlank()) {
+            throw new UsernameNotFoundException("Tên đăng nhập hoặc email không được để trống!");
         }
+        String trimmed = identifier.trim();
+        // Cho phép TẤT CẢ mọi người dùng có thể đăng nhập bằng Email HOẶC Tên đăng nhập
+        NguoiDung nguoiDung = nguoiDungRepository.findByTenDangNhapOrEmail(trimmed, trimmed)
+                .orElseThrow(() -> new UsernameNotFoundException("Không tìm thấy tài khoản với tên đăng nhập hoặc email: " + trimmed));
 
         return new CustomUserDetails(nguoiDung);
     }

@@ -11,6 +11,8 @@ import com.ndc.gayquy.dto.parent.ParentFeedbackResponse;
 import com.ndc.gayquy.dto.parent.StudentEvidenceResponse;
 import com.ndc.gayquy.dto.parent.StudentResponse;
 import com.ndc.gayquy.dto.parent.StudentSupportHistoryResponse;
+import com.ndc.gayquy.entity.HocSinh;
+import com.ndc.gayquy.repository.HocSinhRepository;
 import com.ndc.gayquy.service.donor.DonationService;
 import com.ndc.gayquy.service.fundraiser.ApprovalService;
 import com.ndc.gayquy.service.fundraiser.DistributionService;
@@ -25,6 +27,8 @@ import org.springframework.stereotype.Service;
 import java.text.NumberFormat;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * Truy xuất dữ liệu nghiệp vụ từ MySQL thông qua các Service hiện có,
@@ -46,6 +50,7 @@ public class AiContextBuilderService {
     private final DistributionService fundraiserDistributionService;
     private final EvidenceService fundraiserEvidenceService;
     private final FeedbackService fundraiserFeedbackService;
+    private final HocSinhRepository hocSinhRepository;
 
     public String buildContext(TenVaiTro role, Long userId) {
         return switch (role) {
@@ -58,7 +63,7 @@ public class AiContextBuilderService {
 
     private String buildDonorContext(Long userId) {
         StringBuilder sb = new StringBuilder();
-        appendPublicCampaigns(sb);
+        appendCommonPublicContext(sb);
 
         try {
             DonationHistoryResponse history = donorDonationService.getDonationHistory(userId);
@@ -112,7 +117,7 @@ public class AiContextBuilderService {
 
     private String buildParentContext(Long userId) {
         StringBuilder sb = new StringBuilder();
-        appendPublicCampaigns(sb);
+        appendCommonPublicContext(sb);
 
         try {
             List<StudentResponse> students = parentStudentService.getMyStudents(userId);
@@ -170,7 +175,7 @@ public class AiContextBuilderService {
 
     private String buildFundraiserContext(Long userId) {
         StringBuilder sb = new StringBuilder();
-        appendPublicCampaigns(sb);
+        appendCommonPublicContext(sb);
 
         try {
             List<CampaignDetailResponse> myCampaigns = fundraiserCampaignService.getMyCampaigns(userId);
@@ -229,6 +234,46 @@ public class AiContextBuilderService {
         }
 
         return sb.toString();
+    }
+
+    private void appendCommonPublicContext(StringBuilder sb) {
+        appendPublicSchoolOverview(sb);
+        appendPublicCampaigns(sb);
+    }
+
+    private void appendPublicSchoolOverview(StringBuilder sb) {
+        sb.append("[THÔNG TIN CHUNG & THỐNG KÊ CÔNG KHAI CỦA NHÀ TRƯỜNG]\n");
+        sb.append("- Đơn vị: Trường Phổ thông Chuyên biệt Nguyễn Đình Chiểu (TP. Đà Nẵng) — chuyên nuôi dạy, giáo dục và hỗ trợ hòa nhập cho học sinh khiếm thị và đa tật.\n");
+        try {
+            List<HocSinh> allStudents = hocSinhRepository.findAll();
+            long totalStudents = allStudents.size();
+            long distinctClasses = allStudents.stream()
+                    .map(HocSinh::getLop)
+                    .filter(l -> l != null && !l.isBlank())
+                    .map(String::trim)
+                    .distinct()
+                    .count();
+            sb.append(String.format("- Tổng số học sinh hiện đang học tập và được quản lý trên hệ thống: %d em", totalStudents));
+            if (distinctClasses > 0) {
+                sb.append(String.format(" (thuộc %d lớp)", distinctClasses));
+            }
+            sb.append(".\n");
+
+            Map<String, Long> supportCounts = allStudents.stream()
+                    .filter(s -> s.getLoaiHoTro() != null && !s.getLoaiHoTro().isBlank())
+                    .collect(Collectors.groupingBy(s -> s.getLoaiHoTro().trim(), Collectors.counting()));
+            if (!supportCounts.isEmpty()) {
+                String breakdown = supportCounts.entrySet().stream()
+                        .sorted(Map.Entry.<String, Long>comparingByValue().reversed())
+                        .limit(6)
+                        .map(e -> e.getKey() + ": " + e.getValue() + " em")
+                        .collect(Collectors.joining("; "));
+                sb.append("- Thống kê tổng hợp theo nhóm hỗ trợ: ").append(breakdown).append(".\n");
+            }
+        } catch (Exception ex) {
+            log.warn("Không thể tải thống kê học sinh công khai: {}", ex.getMessage());
+        }
+        sb.append("\n");
     }
 
     private void appendPublicCampaigns(StringBuilder sb) {

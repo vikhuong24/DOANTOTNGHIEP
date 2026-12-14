@@ -9,6 +9,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -16,6 +17,7 @@ import java.util.List;
 @RestController("fundraiserApprovalController")
 @RequestMapping("/fundraiser/approvals")
 @RequiredArgsConstructor
+@PreAuthorize("hasAnyRole('CANBO', 'ADMIN')")
 @Tag(name = "Fundraiser", description = "Các API dành cho Cán bộ quản lý gây quỹ (Bài đăng, Duyệt đề xuất & xác nhận tiền, Phân bổ, Minh chứng, Phản hồi)")
 public class ApprovalController {
 
@@ -37,7 +39,7 @@ public class ApprovalController {
             description = "Cán bộ phê duyệt (trangthai = 'DaDuyet') hoặc từ chối (trangthai = 'TuChoi', truyền kèm lydo).")
     @PutMapping("/proposals/{id}")
     public ApiResponse<PendingProposalResponse> processProposalApproval(
-            @Parameter(description = "Mã đề xuất tài trợ", example = "2")
+            @Parameter(description = "Mã đề xuất tài trợ")
             @PathVariable("id") Long id,
             @Valid @RequestBody ApprovalDecisionRequest request
     ) {
@@ -62,7 +64,7 @@ public class ApprovalController {
             description = "Cán bộ duyệt (trangthai = 'DADUYET') hoặc từ chối (trangthai = 'TUCHOI', lưu lý do vào trường ghichu).")
     @PutMapping("/donations/{id}")
     public ApiResponse<PendingDonationResponse> processDonationApproval(
-            @Parameter(description = "Mã đăng ký tài trợ", example = "5")
+            @Parameter(description = "Mã đăng ký tài trợ")
             @PathVariable("id") Long id,
             @Valid @RequestBody ApprovalDecisionRequest request
     ) {
@@ -75,7 +77,7 @@ public class ApprovalController {
             description = "Sau khi đăng ký được duyệt, cán bộ đối soát và xác nhận tiền đã vào tài khoản/quỹ. Cập nhật trangthai TAITRO = 'DaNhan' và tự động cộng dồn số tiền vào tongtiendanhan của TT_TAITRO.")
     @PutMapping("/donations/{id}/confirm")
     public ApiResponse<ConfirmDonationResponse> confirmDonation(
-            @Parameter(description = "Mã đóng góp tài trợ", example = "5")
+            @Parameter(description = "Mã đóng góp tài trợ")
             @PathVariable("id") Long id,
             @Valid @RequestBody(required = false) ConfirmDonationRequest request
     ) {

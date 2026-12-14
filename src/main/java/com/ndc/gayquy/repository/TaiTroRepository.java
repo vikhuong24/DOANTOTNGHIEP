@@ -20,6 +20,9 @@ public interface TaiTroRepository extends JpaRepository<TaiTro, Long> {
 
     List<TaiTro> findByNguoiDung_MaNguoiDung(Long maNguoiDung);
 
+    @Query("SELECT t FROM TaiTro t WHERE t.nguoiDung.maNguoiDung = :userId ORDER BY t.ngayGui DESC")
+    List<TaiTro> findByNguoiDungIdOrderByNgayGuiDesc(@Param("userId") Long userId);
+
     List<TaiTro> findByTrangThai(TrangThaiTaiTro trangThai);
 
     List<TaiTro> findByTrangThaiInOrderByNgayGuiDesc(Collection<TrangThaiTaiTro> statuses);

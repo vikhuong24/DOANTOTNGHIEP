@@ -1,6 +1,7 @@
 package com.ndc.gayquy.service.guest;
 
 import com.ndc.gayquy.common.enums.TrangThaiBaiDang;
+import com.ndc.gayquy.common.enums.TrangThaiDotPhanBo;
 import com.ndc.gayquy.common.enums.TrangThaiTaiTro;
 import com.ndc.gayquy.common.exception.AppException;
 import com.ndc.gayquy.common.exception.ErrorCode;
@@ -8,8 +9,12 @@ import com.ndc.gayquy.dto.guest.CampaignDetailResponse;
 import com.ndc.gayquy.dto.guest.CampaignSummaryResponse;
 import com.ndc.gayquy.dto.guest.DonationHistoryItemResponse;
 import com.ndc.gayquy.dto.guest.PageCustomResponse;
+import com.ndc.gayquy.entity.DotPhanBo;
+import com.ndc.gayquy.entity.MinhChung;
 import com.ndc.gayquy.entity.TaiTro;
 import com.ndc.gayquy.entity.TTTaiTro;
+import com.ndc.gayquy.repository.DotPhanBoRepository;
+import com.ndc.gayquy.repository.MinhChungRepository;
 import com.ndc.gayquy.repository.TaiTroRepository;
 import com.ndc.gayquy.repository.TTTaiTroRepository;
 import lombok.RequiredArgsConstructor;
@@ -34,6 +39,8 @@ public class CampaignService {
 
     private final TTTaiTroRepository ttTaiTroRepository;
     private final TaiTroRepository taiTroRepository;
+    private final MinhChungRepository minhChungRepository;
+    private final DotPhanBoRepository dotPhanBoRepository;
 
     /**
      * Lấy danh sách bài đăng gây quỹ (trangthai = 'DaDuyet', 'DangChay', hoặc 'DANG_VAN_DONG').
@@ -64,11 +71,8 @@ public class CampaignService {
         TTTaiTro campaign = ttTaiTroRepository.findById(id)
                 .orElseThrow(() -> new AppException(ErrorCode.BAI_TAI_TRO_NOT_FOUND));
 
-        // Lấy danh sách các lượt tài trợ đã thành công (DANHAN)
-        List<TrangThaiTaiTro> successStatuses = List.of(TrangThaiTaiTro.DANHAN);
-        List<TaiTro> donations = taiTroRepository.findByBaiTaiTro_MaBaiTaiTro(id).stream()
-                .filter(t -> successStatuses.contains(t.getTrangThai()))
-                .collect(Collectors.toList());
+        // Lấy danh sách các lượt tài trợ đã thành công (DANHAN) trực tiếp từ database
+        List<TaiTro> donations = taiTroRepository.findByBaiTaiTro_MaBaiTaiTroAndTrangThai(id, TrangThaiTaiTro.DANHAN);
 
         List<DonationHistoryItemResponse> donationItems = donations.stream()
                 .map(d -> DonationHistoryItemResponse.builder()
@@ -87,6 +91,23 @@ public class CampaignService {
             percent = daNhan.divide(mucTieu, 4, RoundingMode.HALF_UP).multiply(BigDecimal.valueOf(100)).doubleValue();
         }
 
+        List<MinhChung> evidences = minhChungRepository.findByBaiTaiTro_MaBaiTaiTro(id);
+        List<CampaignDetailResponse.CampaignEvidenceItem> evidenceItems = evidences.stream()
+                .map(m -> CampaignDetailResponse.CampaignEvidenceItem.builder()
+                        .maMinhChung(m.getMaMinhChung())
+                        .loaiTaiLieu(m.getLoaiTaiLieu() != null ? m.getLoaiTaiLieu().name() : "HINHANH")
+                        .duongDanTep(m.getDuongDanTep())
+                        .moTa(m.getMoTa())
+                        .ngayTaiLen(m.getNgayTaiLen())
+                        .build())
+                .collect(Collectors.toList());
+
+        BigDecimal tongTienDaPhanBo = dotPhanBoRepository.findByBaiTaiTro_MaBaiTaiTro(id).stream()
+                .filter(d -> d.getTrangThai() == TrangThaiDotPhanBo.DADUYET
+                        || d.getTrangThai() == TrangThaiDotPhanBo.DATRAO)
+                .map(d -> d.getTongTien() != null ? d.getTongTien() : BigDecimal.ZERO)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
         return CampaignDetailResponse.builder()
                 .maBaiTaiTro(campaign.getMaBaiTaiTro())
                 .tieuDe(campaign.getTieuDe())
@@ -94,6 +115,7 @@ public class CampaignService {
                 .anhBia(campaign.getAnhBia())
                 .mucTieu(campaign.getMucTieu())
                 .tongTienDaNhan(campaign.getTongTienDaNhan())
+                .tongTienDaPhanBo(tongTienDaPhanBo)
                 .phanTramHoanThanh(percent)
                 .trangThai(campaign.getTrangThai())
                 .ngayBatDau(campaign.getNgayBatDau())
@@ -102,6 +124,7 @@ public class CampaignService {
                 .tenCanBo(campaign.getCanBo() != null ? campaign.getCanBo().getHoTen() : null)
                 .tenHieuTruongDuyet(campaign.getHieuTruong() != null ? campaign.getHieuTruong().getHoTen() : null)
                 .danhSachNhaHaoTam(donationItems)
+                .danhSachMinhChung(evidenceItems)
                 .build();
     }
 

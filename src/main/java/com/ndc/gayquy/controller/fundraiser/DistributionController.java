@@ -10,6 +10,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -17,6 +18,7 @@ import java.util.List;
 @RestController("fundraiserDistributionController")
 @RequestMapping("/fundraiser/distributions")
 @RequiredArgsConstructor
+@PreAuthorize("hasAnyRole('CANBO', 'ADMIN')")
 @Tag(name = "Fundraiser", description = "Các API dành cho Cán bộ quản lý gây quỹ (Bài đăng, Duyệt đề xuất & xác nhận tiền, Phân bổ, Minh chứng, Phản hồi)")
 public class DistributionController {
 
@@ -43,10 +45,22 @@ public class DistributionController {
             description = "Lấy chi tiết đợt phân bổ theo ID kèm theo toàn bộ danh sách học sinh nhận kinh phí hỗ trợ.")
     @GetMapping("/{id}")
     public ApiResponse<DistributionResponse> getDistributionDetail(
-            @Parameter(description = "Mã đợt phân bổ", example = "1")
+            @Parameter(description = "Mã đợt phân bổ")
             @PathVariable("id") Long id
     ) {
         DistributionResponse response = distributionService.getDistributionDetail(id);
         return ApiResponse.success(response);
+    }
+
+    @Operation(summary = "Cập nhật tiến độ giải ngân (Xác nhận đã trao quà/tiền cho học sinh)",
+            description = "Cán bộ quản lý xác nhận đợt phân bổ đã trao thành công đến học sinh, chuyển trạng thái từ DADUYET sang DATRAO.")
+    @PutMapping("/{id}/disburse")
+    public ApiResponse<DistributionResponse> disburseDistribution(
+            @Parameter(description = "Mã đợt phân bổ")
+            @PathVariable("id") Long id
+    ) {
+        Long canBoId = SecurityUtils.getCurrentUserId();
+        DistributionResponse response = distributionService.markAsDisbursed(id, canBoId);
+        return ApiResponse.success("Đã xác nhận giải ngân thành công (trạng thái DATRAO)", response);
     }
 }

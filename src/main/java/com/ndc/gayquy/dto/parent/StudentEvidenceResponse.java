@@ -14,33 +14,33 @@ import java.time.LocalDateTime;
 @Schema(description = "Minh chứng trao tặng cho học sinh")
 public class StudentEvidenceResponse {
 
-    @Schema(description = "Mã tài liệu minh chứng", example = "1")
+    @Schema(description = "Mã tài liệu minh chứng")
     private Long maMinhChung;
 
-    @Schema(description = "Mã đợt phân bổ", example = "1")
+    @Schema(description = "Mã đợt phân bổ")
     private Long maDotPhanBo;
 
-    @Schema(description = "Tên đợt phân bổ trao tặng", example = "Đợt 1 - Trao 25 suất học bổng học kỳ 1 năm học 2025-2026")
+    @Schema(description = "Tên đợt phân bổ trao tặng")
     private String tenDotPhanBo;
 
-    @Schema(description = "Mã bài tài trợ liên quan", example = "2")
+    @Schema(description = "Mã bài tài trợ liên quan")
     private Long maBaiTaiTro;
 
-    @Schema(description = "Tiêu đề bài tài trợ liên quan", example = "Quỹ học bổng Ánh Sáng Tương Lai năm học 2026")
+    @Schema(description = "Tiêu đề bài tài trợ liên quan")
     private String tieuDeBaiTaiTro;
 
-    @Schema(description = "Loại tài liệu minh chứng", example = "HOADON")
+    @Schema(description = "Loại tài liệu minh chứng")
     private LoaiTaiLieu loaiTaiLieu;
 
-    @Schema(description = "Đường dẫn tải / xem tệp minh chứng", example = "/uploads/proofs/bien_ban_trao_hoc_bong_dot1.pdf")
+    @Schema(description = "Đường dẫn tải / xem tệp minh chứng")
     private String duongDanTep;
 
-    @Schema(description = "Mô tả minh chứng", example = "Biên bản có chữ ký của Hiệu trưởng, Cán bộ và Đại diện phụ huynh")
+    @Schema(description = "Mô tả minh chứng")
     private String moTa;
 
-    @Schema(description = "Thời gian tải lên minh chứng", example = "2026-02-10T11:30:00")
+    @Schema(description = "Thời gian tải lên minh chứng")
     private LocalDateTime ngayTaiLen;
 
-    @Schema(description = "Họ tên người đăng tải minh chứng", example = "Cô Lê Phương Thảo (Cán Bộ)")
+    @Schema(description = "Họ tên người đăng tải minh chứng")
     private String nguoiDang;
 }

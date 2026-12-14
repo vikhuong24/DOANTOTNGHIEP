@@ -43,6 +43,14 @@ public class DonationService {
         TTTaiTro campaign = ttTaiTroRepository.findById(request.getMaBaiTaiTro())
                 .orElseThrow(() -> new AppException(ErrorCode.BAI_TAI_TRO_NOT_FOUND));
 
+        if (campaign.getTrangThai() == TrangThaiBaiDang.KETTHUC) {
+            throw new AppException(ErrorCode.INVALID_STATUS_TRANSITION, "Bài đăng này đã kết thúc, không thể đăng ký ủng hộ!");
+        }
+
+        if (request.getSoTienDk() == null || request.getSoTienDk().compareTo(BigDecimal.ZERO) <= 0) {
+            throw new AppException(ErrorCode.INVALID_AMOUNT, "Số tiền đăng ký ủng hộ phải lớn hơn 0!");
+        }
+
         String tenHienThi = donor.getHoTen();
         if (request.getTenHienThi() != null && !request.getTenHienThi().trim().isEmpty() && !request.getTenHienThi().trim().equalsIgnoreCase("string")) {
             tenHienThi = request.getTenHienThi().trim();
@@ -81,10 +89,17 @@ public class DonationService {
         NguoiDung donor = nguoiDungRepository.findById(userId)
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
 
+        if (request.getSoTienDx() == null || request.getSoTienDx().compareTo(BigDecimal.ZERO) <= 0) {
+            throw new AppException(ErrorCode.INVALID_AMOUNT, "Số tiền đề xuất tài trợ phải lớn hơn 0!");
+        }
+
         TTTaiTro campaign = null;
         if (request.getMaBaiTaiTro() != null) {
             campaign = ttTaiTroRepository.findById(request.getMaBaiTaiTro())
                     .orElseThrow(() -> new AppException(ErrorCode.BAI_TAI_TRO_NOT_FOUND));
+            if (campaign.getTrangThai() == TrangThaiBaiDang.KETTHUC) {
+                throw new AppException(ErrorCode.INVALID_STATUS_TRANSITION, "Bài đăng này đã kết thúc, không thể đề xuất tài trợ vào bài đăng này!");
+            }
         }
 
         DeXuatTaiTro deXuat = DeXuatTaiTro.builder()
@@ -171,8 +186,12 @@ public class DonationService {
      */
     @Transactional(readOnly = true)
     public DonationHistoryResponse getDonationHistory(Long userId) {
-        List<TaiTro> taiTros = taiTroRepository.findByNguoiDung_MaNguoiDung(userId);
-        List<DeXuatTaiTro> deXuats = deXuatTaiTroRepository.findByNguoiDung_MaNguoiDung(userId);
+        if (userId == null) {
+            throw new AppException(ErrorCode.UNAUTHENTICATED);
+        }
+
+        List<TaiTro> taiTros = taiTroRepository.findByNguoiDungIdOrderByNgayGuiDesc(userId);
+        List<DeXuatTaiTro> deXuats = deXuatTaiTroRepository.findByNguoiDungIdOrderByNgayGuiDesc(userId);
 
         BigDecimal tongTienThanhCong = taiTros.stream()
                 .filter(t -> t.getTrangThai() == TrangThaiTaiTro.DANHAN)

@@ -19,6 +19,8 @@ public interface TTTaiTroRepository extends JpaRepository<TTTaiTro, Long> {
 
     List<TTTaiTro> findByTrangThai(TrangThaiBaiDang trangThai);
 
+    long countByTrangThai(TrangThaiBaiDang trangThai);
+
     List<TTTaiTro> findByTrangThaiInOrderByMaBaiTaiTroDesc(Collection<TrangThaiBaiDang> statuses);
 
     List<TTTaiTro> findByCanBo_MaNguoiDung(Long maCanBo);
@@ -27,6 +29,16 @@ public interface TTTaiTroRepository extends JpaRepository<TTTaiTro, Long> {
 
     @Query("SELECT t FROM TTTaiTro t WHERE t.trangThai IN (:statuses) AND (:keyword IS NULL OR LOWER(t.tieuDe) LIKE LOWER(CONCAT('%', :keyword, '%')))")
     Page<TTTaiTro> findActiveCampaigns(@Param("statuses") Collection<TrangThaiBaiDang> statuses, @Param("keyword") String keyword, Pageable pageable);
+
+    /**
+     * Thống kê số lượng bài đăng gây quỹ được khởi tạo / bắt đầu theo từng tháng.
+     */
+    @Query("SELECT YEAR(t.ngayBatDau), MONTH(t.ngayBatDau), COUNT(t) " +
+           "FROM TTTaiTro t " +
+           "WHERE t.ngayBatDau IS NOT NULL " +
+           "GROUP BY YEAR(t.ngayBatDau), MONTH(t.ngayBatDau) " +
+           "ORDER BY YEAR(t.ngayBatDau) DESC, MONTH(t.ngayBatDau) DESC")
+    List<Object[]> thongKeSoBaiDangTheoThang();
 
     /**
      * Cộng dồn số tiền vào tongtiendanhan của bài tài trợ tương ứng.

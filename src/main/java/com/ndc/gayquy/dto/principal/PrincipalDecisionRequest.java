@@ -13,12 +13,12 @@ import lombok.*;
 @Schema(description = "Yêu cầu phê duyệt hoặc từ chối của Hiệu trưởng")
 public class PrincipalDecisionRequest {
 
-    @Schema(description = "Trạng thái quyết định (DaDuyet hoặc TuChoi)", example = "DaDuyet")
+    @Schema(description = "Trạng thái quyết định (DaDuyet hoặc TuChoi)")
     @NotBlank(message = "Trạng thái không được để trống")
     @JsonAlias({"trangThai"})
     private String trangthai;
 
-    @Schema(description = "Lý do từ chối (nếu từ chối)", example = "Cần điều chỉnh lại kế hoạch phân bổ kinh phí chi tiết")
+    @Schema(description = "Lý do từ chối (nếu từ chối)")
     @JsonAlias({"lyDo", "lyDoTuChoi"})
     private String lydo;
 }

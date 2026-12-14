@@ -12,11 +12,11 @@ import lombok.*;
 @Schema(description = "Yêu cầu đăng nhập hệ thống")
 public class LoginRequest {
 
-    @Schema(description = "Email (đối với Nhà hảo tâm) hoặc Tên đăng nhập (đối với Phụ huynh, Cán bộ, Hiệu trưởng, Admin)", example = "minhtam.tran@gmail.com")
+    @Schema(description = "Email (đối với Nhà hảo tâm) hoặc Tên đăng nhập (đối với Phụ huynh, Cán bộ, Hiệu trưởng, Admin)")
     @NotBlank(message = "Tên đăng nhập hoặc Email không được để trống")
     private String usernameOrEmail;
 
-    @Schema(description = "Mật khẩu tài khoản", example = "123456")
+    @Schema(description = "Mật khẩu tài khoản")
     @NotBlank(message = "Mật khẩu không được để trống")
     private String matKhau;
 }

@@ -9,6 +9,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -16,6 +17,7 @@ import java.util.List;
 @RestController("parentFeedbackController")
 @RequestMapping("/parent/feedbacks")
 @RequiredArgsConstructor
+@PreAuthorize("hasAnyRole('PHUHUYNH', 'ADMIN')")
 @Tag(name = "Parent", description = "Các API dành cho Phụ huynh học sinh (Danh sách con, Lịch sử hỗ trợ, Minh chứng trao tặng, Phản hồi)")
 public class FeedbackController {
 

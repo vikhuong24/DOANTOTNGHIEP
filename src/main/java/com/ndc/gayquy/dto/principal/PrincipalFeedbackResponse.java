@@ -14,57 +14,57 @@ import java.time.LocalDateTime;
 @Schema(description = "Thông tin phản hồi người dùng dành cho Hiệu trưởng giám sát")
 public class PrincipalFeedbackResponse {
 
-    @Schema(description = "Mã phản hồi", example = "2")
+    @Schema(description = "Mã phản hồi")
     private Long maPhanHoi;
 
-    @Schema(description = "Mã người gửi phản hồi", example = "5")
+    @Schema(description = "Mã người gửi phản hồi")
     private Long maNguoiGui;
 
-    @Schema(description = "Họ tên người gửi", example = "Bà Hoàng Thị Mai (Phụ Huynh)")
+    @Schema(description = "Họ tên người gửi")
     private String tenNguoiGui;
 
-    @Schema(description = "Email người gửi", example = "hoangmai.ph@gmail.com")
+    @Schema(description = "Email người gửi")
     private String emailNguoiGui;
 
-    @Schema(description = "Số điện thoại người gửi", example = "0909999000")
+    @Schema(description = "Số điện thoại người gửi")
     private String sdtNguoiGui;
 
-    @Schema(description = "Vai trò người gửi", example = "PHUHUYNH")
+    @Schema(description = "Vai trò người gửi")
     private String vaiTroNguoiGui;
 
-    @Schema(description = "Mã bài tài trợ liên quan", example = "2")
+    @Schema(description = "Mã bài tài trợ liên quan")
     private Long maBaiTaiTro;
 
-    @Schema(description = "Tiêu đề bài tài trợ", example = "Quỹ học bổng Ánh Sáng Tương Lai năm học 2026")
+    @Schema(description = "Tiêu đề bài tài trợ")
     private String tieuDeBaiTaiTro;
 
-    @Schema(description = "Mã đợt phân bổ liên quan", example = "1")
+    @Schema(description = "Mã đợt phân bổ liên quan")
     private Long maDotPhanBo;
 
-    @Schema(description = "Tên đợt phân bổ", example = "Đợt 1 - Trao 25 suất học bổng học kỳ 1 năm học 2025-2026")
+    @Schema(description = "Tên đợt phân bổ")
     private String tenDotPhanBo;
 
-    @Schema(description = "Tiêu đề phản hồi", example = "Thời gian nhận học bổng đợt 2 của em Mai Anh")
+    @Schema(description = "Tiêu đề phản hồi")
     private String tieuDe;
 
-    @Schema(description = "Nội dung phản hồi / thắc mắc", example = "Cho tôi hỏi đợt 2 khi nào trao và địa điểm tổ chức ở đâu?")
+    @Schema(description = "Nội dung phản hồi / thắc mắc")
     private String noiDung;
 
-    @Schema(description = "Nội dung câu trả lời của cán bộ", example = "Chào chị Mai, đợt 2 dự kiến tổ chức tại Hội trường A lúc 09h00 sáng ngày 08/03/2026 ạ.")
+    @Schema(description = "Nội dung câu trả lời của cán bộ")
     private String noiDungTraLoi;
 
-    @Schema(description = "Mã cán bộ đã trả lời", example = "3")
+    @Schema(description = "Mã cán bộ đã trả lời")
     private Long maCanBo;
 
-    @Schema(description = "Tên cán bộ đã trả lời", example = "Cô Lê Phương Thảo (Cán Bộ)")
+    @Schema(description = "Tên cán bộ đã trả lời")
     private String tenCanBo;
 
-    @Schema(description = "Trạng thái xử lý phản hồi", example = "DAXULY")
+    @Schema(description = "Trạng thái xử lý phản hồi")
     private TrangThaiPhanHoi trangThai;
 
-    @Schema(description = "Thời gian gửi phản hồi", example = "2026-02-20T10:00:00")
+    @Schema(description = "Thời gian gửi phản hồi")
     private LocalDateTime ngayGui;
 
-    @Schema(description = "Thời gian cán bộ trả lời", example = "2026-02-20T16:00:00")
+    @Schema(description = "Thời gian cán bộ trả lời")
     private LocalDateTime ngayTraLoi;
 }

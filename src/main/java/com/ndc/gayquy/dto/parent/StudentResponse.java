@@ -14,24 +14,24 @@ import java.time.LocalDate;
 @Schema(description = "Thông tin học sinh con của phụ huynh")
 public class StudentResponse {
 
-    @Schema(description = "Mã học sinh", example = "1")
+    @Schema(description = "Mã học sinh")
     private Long maHocSinh;
 
-    @Schema(description = "Họ và tên học sinh", example = "Nguyễn Hoàng Đức")
+    @Schema(description = "Họ và tên học sinh")
     private String hoTen;
 
-    @Schema(description = "Ngày tháng năm sinh", example = "2015-05-12")
+    @Schema(description = "Ngày tháng năm sinh")
     private LocalDate ngaySinh;
 
-    @Schema(description = "Giới tính", example = "NAM")
+    @Schema(description = "Giới tính")
     private GioiTinh gioiTinh;
 
-    @Schema(description = "Lớp học hiện tại", example = "Lớp 3A-KT")
+    @Schema(description = "Lớp học hiện tại")
     private String lop;
 
-    @Schema(description = "Loại hình hỗ trợ / Khuyết tật chuyên biệt", example = "Khiếm thị hoàn toàn")
+    @Schema(description = "Loại hình hỗ trợ / Khuyết tật chuyên biệt")
     private String loaiHoTro;
 
-    @Schema(description = "Mô tả / Hoàn cảnh học sinh", example = "Học sinh có tinh thần vượt khó, đam mê học vi tính bằng phần mềm chuyên dụng")
+    @Schema(description = "Mô tả / Hoàn cảnh học sinh")
     private String moTa;
 }

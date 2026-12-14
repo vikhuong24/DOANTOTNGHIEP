@@ -11,6 +11,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -18,6 +19,7 @@ import java.util.List;
 @RestController("principalApprovalController")
 @RequestMapping("/principal/approvals")
 @RequiredArgsConstructor
+@PreAuthorize("hasAnyRole('HIEUTRUONG', 'ADMIN')")
 @Tag(name = "Principal", description = "Các API dành cho Hiệu trưởng (Phê duyệt bài đăng, Phê duyệt đợt phân bổ, Báo cáo tài chính, Giám sát phản hồi)")
 public class ApprovalController {
 
@@ -39,7 +41,7 @@ public class ApprovalController {
             description = "Hiệu trưởng xem xét và phê duyệt (trangthai = 'DaDuyet') hoặc từ chối (trangthai = 'TuChoi').")
     @PutMapping("/campaigns/{id}")
     public ApiResponse<PrincipalCampaignResponse> decideCampaign(
-            @Parameter(description = "Mã bài tài trợ", example = "1")
+            @Parameter(description = "Mã bài tài trợ")
             @PathVariable("id") Long id,
             @Valid @RequestBody PrincipalDecisionRequest request
     ) {
@@ -64,7 +66,7 @@ public class ApprovalController {
             description = "Hiệu trưởng xem xét danh sách học sinh thụ hưởng và phê duyệt (trangthai = 'DaDuyet') hoặc từ chối (trangthai = 'TuChoi').")
     @PutMapping("/distributions/{id}")
     public ApiResponse<PrincipalDistributionResponse> decideDistribution(
-            @Parameter(description = "Mã đợt phân bổ", example = "1")
+            @Parameter(description = "Mã đợt phân bổ")
             @PathVariable("id") Long id,
             @Valid @RequestBody PrincipalDecisionRequest request
     ) {

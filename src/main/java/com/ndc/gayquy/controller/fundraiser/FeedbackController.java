@@ -11,6 +11,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -18,6 +19,7 @@ import java.util.List;
 @RestController("fundraiserFeedbackController")
 @RequestMapping("/fundraiser/feedbacks")
 @RequiredArgsConstructor
+@PreAuthorize("hasAnyRole('CANBO', 'ADMIN')")
 @Tag(name = "Fundraiser", description = "Các API dành cho Cán bộ quản lý gây quỹ (Bài đăng, Duyệt đề xuất & xác nhận tiền, Phân bổ, Minh chứng, Phản hồi)")
 public class FeedbackController {
 
@@ -27,7 +29,7 @@ public class FeedbackController {
             description = "Trả về danh sách phản hồi của nhà hảo tâm và phụ huynh. Có thể lọc theo trạng thái (CHOXULY, DAXULY, TUCHOI).")
     @GetMapping
     public ApiResponse<List<FundraiserFeedbackResponse>> getFeedbacks(
-            @Parameter(description = "Trạng thái phản hồi", example = "CHOXULY")
+            @Parameter(description = "Trạng thái phản hồi")
             @RequestParam(value = "trangThai", required = false) TrangThaiPhanHoi trangThai
     ) {
         List<FundraiserFeedbackResponse> response = feedbackService.getFeedbacks(trangThai);
@@ -38,7 +40,7 @@ public class FeedbackController {
             description = "Lấy thông tin chi tiết của một phản hồi theo mã phản hồi.")
     @GetMapping("/{id}")
     public ApiResponse<FundraiserFeedbackResponse> getFeedbackDetail(
-            @Parameter(description = "Mã phản hồi", example = "2")
+            @Parameter(description = "Mã phản hồi")
             @PathVariable("id") Long id
     ) {
         FundraiserFeedbackResponse response = feedbackService.getFeedbackDetail(id);
@@ -49,7 +51,7 @@ public class FeedbackController {
             description = "Cán bộ nhập nội dung trả lời cho phản hồi. Hệ thống lưu câu trả lời, ghi nhận cán bộ xử lý và cập nhật trangthai='DAXULY'.")
     @PutMapping("/{id}/reply")
     public ApiResponse<FundraiserFeedbackResponse> replyFeedback(
-            @Parameter(description = "Mã phản hồi", example = "2")
+            @Parameter(description = "Mã phản hồi")
             @PathVariable("id") Long id,
             @Valid @RequestBody ReplyFeedbackRequest request
     ) {

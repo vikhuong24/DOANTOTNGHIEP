@@ -14,19 +14,19 @@ import java.util.List;
 @Schema(description = "Báo cáo tổng hợp tài chính gây quỹ và giải ngân")
 public class FinancialReportResponse {
 
-    @Schema(description = "Tổng tiền đã nhận quyên góp (VNĐ)", example = "220000000.00")
+    @Schema(description = "Tổng tiền đã nhận quyên góp (VNĐ)")
     private BigDecimal tongTienQuyenGop;
 
-    @Schema(description = "Tổng tiền đã giải ngân trao hỗ trợ (VNĐ)", example = "100000000.00")
+    @Schema(description = "Tổng tiền đã giải ngân trao hỗ trợ (VNĐ)")
     private BigDecimal tongTienGiaiNgan;
 
-    @Schema(description = "Số dư quỹ hiện tại (VNĐ)", example = "120000000.00")
+    @Schema(description = "Số dư quỹ hiện tại (VNĐ)")
     private BigDecimal soDuQuyHienTai;
 
-    @Schema(description = "Tổng số lượt đóng góp thành công", example = "4")
+    @Schema(description = "Tổng số lượt đóng góp thành công")
     private Long tongSoLuotQuyenGop;
 
-    @Schema(description = "Tổng số học sinh đã nhận hỗ trợ", example = "5")
+    @Schema(description = "Tổng số học sinh đã nhận hỗ trợ")
     private Long tongSoHocSinhNhanHoTro;
 
     @Schema(description = "Danh sách thống kê tài chính theo từng tháng (GROUP BY)")

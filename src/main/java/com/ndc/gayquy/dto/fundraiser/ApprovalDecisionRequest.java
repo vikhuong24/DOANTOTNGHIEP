@@ -13,12 +13,12 @@ import lombok.*;
 @Schema(description = "Yêu cầu phê duyệt hoặc từ chối đề xuất / đăng ký tài trợ")
 public class ApprovalDecisionRequest {
 
-    @Schema(description = "Trạng thái quyết định (DaDuyet hoặc TuChoi)", example = "DaDuyet")
+    @Schema(description = "Trạng thái quyết định (DaDuyet hoặc TuChoi)")
     @NotBlank(message = "Trạng thái quyết định không được để trống")
     @JsonAlias({"trangThai"})
     private String trangthai;
 
-    @Schema(description = "Lý do từ chối (nếu từ chối)", example = "Hiện nhà trường đã có kế hoạch nguồn tài trợ khác.")
+    @Schema(description = "Lý do từ chối (nếu từ chối)")
     @JsonAlias({"lyDo", "lyDoTuChoi"})
     private String lydo;
 }
