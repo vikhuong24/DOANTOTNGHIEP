@@ -446,14 +446,14 @@ const StudentList = () => {
             <table className="students-data-table">
               <thead>
                 <tr>
-                  <th style={{ width: '60px', textAlign: 'center' }}>STT</th>
-                  <th style={{ width: '100px', textAlign: 'center' }}>Mã HS</th>
-                  <th style={{ minWidth: '180px' }}>Họ và tên (Bảo mật)</th>
-                  <th style={{ width: '90px', textAlign: 'center' }}>Giới tính</th>
-                  <th style={{ width: '100px', textAlign: 'center' }}>Lớp</th>
-                  <th style={{ width: '180px' }}>Dạng tật / Hỗ trợ</th>
+                  <th className="guest-student-col-stt">STT</th>
+                  <th className="guest-student-col-code">Mã HS</th>
+                  <th className="guest-student-col-name">Họ và tên (Bảo mật)</th>
+                  <th className="guest-student-col-gender">Giới tính</th>
+                  <th className="guest-student-col-class">Lớp</th>
+                  <th className="guest-student-col-support">Dạng tật / Hỗ trợ</th>
                   <th>Hoàn cảnh & Đặc điểm chuyên biệt</th>
-                  <th style={{ width: '140px', textAlign: 'center' }}>Hành động</th>
+                  <th className="guest-student-col-action">Hành động</th>
                 </tr>
               </thead>
               <tbody>
@@ -464,10 +464,10 @@ const StudentList = () => {
 
                   return (
                     <tr key={stu.mahocsinh || stu.id || index}>
-                      <td style={{ textAlign: 'center', color: '#6b7280', fontWeight: 600 }}>
+                      <td className="guest-student-cell-stt">
                         {stt}
                       </td>
-                      <td style={{ textAlign: 'center' }}>
+                      <td className="text-center">
                         <span className="code-badge">#{studentCode}</span>
                       </td>
                       <td>
@@ -478,12 +478,12 @@ const StudentList = () => {
                           <span className="name-text">{stu.hoten || 'Học sinh'}</span>
                         </div>
                       </td>
-                      <td style={{ textAlign: 'center' }}>
+                      <td className="text-center">
                         <span className={`gender-pill ${isFemale ? 'pill-female' : 'pill-male'}`}>
                           {isFemale ? 'Nữ' : 'Nam'}
                         </span>
                       </td>
-                      <td style={{ textAlign: 'center' }}>
+                      <td className="text-center">
                         <span className="class-tag">Lớp {String(stu.lop || 'CB').replace(/^Lớp\s+/i, '')}</span>
                       </td>
                       <td>
@@ -494,7 +494,7 @@ const StudentList = () => {
                           {stu.mota || stu.moTa || 'Đang theo học tại trường chuyên biệt Nguyễn Đình Chiểu.'}
                         </p>
                       </td>
-                      <td style={{ textAlign: 'center' }}>
+                      <td className="text-center">
                         <button
                           type="button"
                           className="btn-table-action"

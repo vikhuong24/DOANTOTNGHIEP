@@ -310,19 +310,13 @@ const SuppliesDistribution = () => {
     }
     if (s === "DADUYET") {
       return (
-        <span
-          className="status-badge"
-          style={{ background: "#e7f5ff", color: "#1971c2" }}
-        >
+        <span className="status-badge dist-status-approved">
           <FiCheck /> Đã duyệt (Chờ trao)
         </span>
       );
     }
     return (
-      <span
-        className="status-badge badge--pending"
-        style={{ background: "#fff3bf", color: "#d9480f" }}
-      >
+      <span className="status-badge badge--pending dist-status-pending">
         <FiClock /> Chờ Hiệu trưởng duyệt
       </span>
     );
@@ -381,7 +375,7 @@ const SuppliesDistribution = () => {
         const id = row.maDotPhanBo || row.id;
         const st = String(row.trangThai || row.trangthai || "").toUpperCase();
         return (
-          <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
+          <div className="dist-actions-cell">
             <Button
               size="sm"
               variant="outline"
@@ -453,15 +447,9 @@ const SuppliesDistribution = () => {
                   })}
                 </select>
                 {selectedCampaign && (
-                  <div
-                    style={{
-                      fontSize: "0.82rem",
-                      color: "#495057",
-                      marginTop: "4px",
-                    }}
-                  >
+                  <div className="dist-budget-hint">
                     Ngân sách đã tiếp nhận của chiến dịch:{" "}
-                    <strong style={{ color: "var(--success)" }}>
+                    <strong className="dist-budget-ok">
                       {formatCurrency(campaignFundAvailable)}
                     </strong>
                   </div>
@@ -518,20 +506,8 @@ const SuppliesDistribution = () => {
               </div>
 
               {isOverBudget && (
-                <div
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "6px",
-                    background: "#fff3bf",
-                    color: "#d9480f",
-                    padding: "0.6rem 0.85rem",
-                    borderRadius: "6px",
-                    fontSize: "0.85rem",
-                    marginBottom: "0.75rem",
-                  }}
-                >
-                  <FiAlertTriangle style={{ flexShrink: 0 }} />
+                <div className="dist-overbudget-alert">
+                  <FiAlertTriangle className="dist-overbudget-icon" />
                   <span>
                     Tổng tiền phân bổ vượt quá quỹ đã nhận (
                     {formatCurrency(campaignFundAvailable)})!
@@ -579,20 +555,11 @@ const SuppliesDistribution = () => {
               </div>
             }
           >
-            <div style={{ marginBottom: "0.75rem", position: "relative" }}>
-              <FiSearch
-                style={{
-                  position: "absolute",
-                  left: "10px",
-                  top: "50%",
-                  transform: "translateY(-50%)",
-                  color: "#888",
-                }}
-              />
+            <div className="dist-student-search-wrap">
+              <FiSearch className="dist-student-search-icon" />
               <input
                 type="text"
-                className="input-field"
-                style={{ paddingLeft: "32px", fontSize: "0.9rem" }}
+                className="input-field dist-student-search-input"
                 placeholder="Tìm học sinh theo tên, lớp hoặc hoàn cảnh..."
                 value={studentKeyword}
                 onChange={(e) => handleSearchStudents(e.target.value)}
@@ -656,7 +623,7 @@ const SuppliesDistribution = () => {
                         checked={isChecked}
                         onChange={() => {}}
                       />
-                      <div className="student-check-info" style={{ flex: 1 }}>
+                      <div className="student-check-info">
                         <div className="student-check-name">
                           {st.hoTen || st.hoten}
                         </div>
@@ -727,46 +694,15 @@ const SuppliesDistribution = () => {
           <Loading text="Đang tải chi tiết phân bổ..." />
         ) : (
           selectedDist && (
-            <div
-              style={{ display: "flex", flexDirection: "column", gap: "1rem" }}
-            >
-              <div
-                style={{
-                  background: "#f8f9fa",
-                  padding: "1rem",
-                  borderRadius: "8px",
-                  border: "1px solid #e9ecef",
-                }}
-              >
-                <div
-                  style={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                    marginBottom: "0.5rem",
-                    flexWrap: "wrap",
-                    gap: "0.5rem",
-                  }}
-                >
-                  <h3
-                    style={{
-                      margin: 0,
-                      fontSize: "1.05rem",
-                      color: "var(--primary)",
-                    }}
-                  >
+            <div className="dist-detail-body">
+              <div className="dist-detail-summary">
+                <div className="dist-detail-header">
+                  <h3 className="dist-detail-title">
                     {selectedDist.tenDot}
                   </h3>
                   {renderStatusBadge(selectedDist.trangThai)}
                 </div>
-                <div
-                  style={{
-                    display: "grid",
-                    gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
-                    gap: "0.5rem",
-                    fontSize: "0.88rem",
-                  }}
-                >
+                <div className="dist-detail-grid">
                   <div>
                     Chiến dịch:{" "}
                     <strong>
@@ -776,7 +712,7 @@ const SuppliesDistribution = () => {
                   </div>
                   <div>
                     Tổng giá trị:{" "}
-                    <strong style={{ color: "var(--success)" }}>
+                    <strong className="dist-budget-ok">
                       {formatCurrency(selectedDist.tongTien || 0)}
                     </strong>
                   </div>
@@ -801,7 +737,7 @@ const SuppliesDistribution = () => {
               </div>
 
               <div>
-                <h4 style={{ fontSize: "0.95rem", marginBottom: "0.5rem" }}>
+                <h4 className="dist-detail-table-title">
                   Danh sách học sinh thụ hưởng (
                   {(selectedDist.chiTietPhanBo || []).length} em)
                 </h4>
@@ -814,12 +750,12 @@ const SuppliesDistribution = () => {
                     <table className="statement-table">
                       <thead>
                         <tr>
-                          <th style={{ width: "50px", textAlign: "center" }}>
+                          <th className="dist-col-stt">
                             STT
                           </th>
                           <th>Học sinh</th>
                           <th>Lớp</th>
-                          <th style={{ textAlign: "right" }}>Giá trị (VNĐ)</th>
+                          <th className="dist-col-amount">Giá trị (VNĐ)</th>
                           <th>Người nhận thay</th>
                           <th>Ghi chú</th>
                         </tr>
@@ -827,22 +763,16 @@ const SuppliesDistribution = () => {
                       <tbody>
                         {selectedDist.chiTietPhanBo.map((ct, idx) => (
                           <tr key={ct.maChiTietPhanBo || idx}>
-                            <td style={{ textAlign: "center" }}>{idx + 1}</td>
-                            <td style={{ fontWeight: 600 }}>
+                            <td className="text-center">{idx + 1}</td>
+                            <td className="font-semibold">
                               {ct.tenHocSinh || `#HS${ct.maHocSinh}`}
                             </td>
                             <td>{ct.lop || "—"}</td>
-                            <td
-                              style={{
-                                textAlign: "right",
-                                fontWeight: 700,
-                                color: "var(--success)",
-                              }}
-                            >
+                            <td className="dist-cell-amount">
                               {formatCurrency(ct.soTien || 0)}
                             </td>
                             <td>{ct.nguoiNhan || "—"}</td>
-                            <td style={{ fontSize: "0.85rem", color: "#555" }}>
+                            <td className="dist-cell-note">
                               {ct.ghiChu || "—"}
                             </td>
                           </tr>
@@ -870,9 +800,7 @@ const SuppliesDistribution = () => {
         }
       >
         {detailStudent && (
-          <div
-            style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}
-          >
+          <div className="dist-student-modal-body">
             <div>
               <strong>Họ và tên:</strong>{" "}
               {detailStudent.hoTen || detailStudent.hoten}
@@ -899,26 +827,15 @@ const SuppliesDistribution = () => {
                 <strong>Mô tả:</strong> {detailStudent.moTa}
               </div>
             )}
-            <div
-              style={{
-                background: "#e7f5ff",
-                padding: "0.75rem",
-                borderRadius: "6px",
-                marginTop: "0.25rem",
-              }}
-            >
+            <div className="dist-student-parent-box">
               <div>
-                <FiUser
-                  style={{ verticalAlign: "middle", marginRight: "6px" }}
-                />
+                <FiUser className="dist-inline-icon" />
                 <strong>Phụ huynh:</strong>{" "}
                 {detailStudent.tenPhuHuynh || "Chưa cập nhật"}
               </div>
               {detailStudent.sdtPhuHuynh && (
                 <div>
-                  <FiPhone
-                    style={{ verticalAlign: "middle", marginRight: "6px" }}
-                  />
+                  <FiPhone className="dist-inline-icon" />
                   <strong>SĐT:</strong> {detailStudent.sdtPhuHuynh}
                 </div>
               )}

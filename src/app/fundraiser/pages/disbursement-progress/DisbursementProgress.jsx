@@ -17,7 +17,7 @@ import Modal from '../../../../components/Modal/Modal';
 import Lightbox from '../../../../components/Lightbox/Lightbox';
 import EmptyState from '../../../../components/EmptyState/EmptyState';
 import { useNotification } from '../../../../components/Notification/Notification';
-import { formatCurrency, formatDate } from '../../../../utils/formatters';
+import { formatCurrency, formatDate, DEFAULT_FALLBACK_IMAGE } from '../../../../utils/formatters';
 import {
   FiUpload,
   FiPlus,
@@ -271,20 +271,20 @@ const DisbursementProgress = () => {
     const s = String(status || '').toUpperCase();
     if (s === 'DATRAO') {
       return (
-        <span className="status-badge badge--approved" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+        <span className="status-badge badge--approved status-badge--inline">
           <FiCheckCircle /> Đã giải ngân
         </span>
       );
     }
     if (s === 'DADUYET') {
       return (
-        <span className="status-badge badge--primary" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', background: '#e7f5ff', color: '#1971c2' }}>
+        <span className="status-badge badge--primary status-badge--inline status-badge--approved-wait">
           <FiCheckCircle /> Đã duyệt (Chờ trao)
         </span>
       );
     }
     return (
-      <span className="status-badge badge--pending" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+      <span className="status-badge badge--pending status-badge--inline">
         <FiClock /> Chờ Hiệu trưởng duyệt
       </span>
     );
@@ -340,7 +340,7 @@ const DisbursementProgress = () => {
         const count = (evidencesByDist[distId] || []).length;
         const isApproved = String(row.trangThai || '').toUpperCase() === 'DADUYET';
         return (
-          <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+          <div className="evidence-actions-cell">
             <Button
               size="sm"
               variant="outline"
@@ -508,19 +508,8 @@ const DisbursementProgress = () => {
             <label className="input-label">
               Chọn tệp hóa đơn / ảnh trao quà / biên bản (JPG, PNG, PDF) <span className="input-required">*</span>
             </label>
-            <div
-              style={{
-                border: '2px dashed #cbd5e1',
-                borderRadius: '8px',
-                padding: '1.25rem',
-                textAlign: 'center',
-                backgroundColor: '#f8fafc',
-              }}
-            >
-              <label
-                className="btn btn--outline btn--sm"
-                style={{ cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
-              >
+            <div className="upload-dropzone">
+              <label className="btn btn--outline btn--sm upload-trigger-btn">
                 <FiUpload /> {selectedFile ? 'Đổi tệp khác' : 'Chọn tệp từ máy tính'}
                 <input
                   type="file"
@@ -531,31 +520,25 @@ const DisbursementProgress = () => {
               </label>
 
               {selectedFile ? (
-                <div style={{ marginTop: '0.75rem' }}>
-                  <div style={{ fontWeight: 600, fontSize: '0.9rem', color: 'var(--primary)' }}>
+                <div className="upload-selected-wrap">
+                  <div className="upload-selected-name">
                     {selectedFile.name} ({(selectedFile.size / 1024).toFixed(1)} KB)
                   </div>
                   {filePreview ? (
                     <img
                       src={filePreview}
                       alt="Xem trước chứng từ"
-                      style={{
-                        maxHeight: '160px',
-                        maxWidth: '100%',
-                        marginTop: '0.5rem',
-                        borderRadius: '6px',
-                        border: '1px solid #ddd',
-                      }}
+                      className="upload-preview-img"
                     />
                   ) : (
-                    <div style={{ marginTop: '0.5rem', color: '#495057', fontSize: '0.85rem' }}>
-                      <FiFileText style={{ verticalAlign: 'middle', marginRight: '4px' }} />
+                    <div className="upload-pdf-ready">
+                      <FiFileText className="upload-pdf-icon" />
                       Tệp tài liệu PDF sẵn sàng tải lên
                     </div>
                   )}
                 </div>
               ) : (
-                <div style={{ marginTop: '0.5rem', fontSize: '0.82rem', color: '#64748b' }}>
+                <div className="upload-hint">
                   Hỗ trợ ảnh chụp hóa đơn (JPG, PNG, WEBP) hoặc chứng từ PDF (tối đa 20MB)
                 </div>
               )}
@@ -572,7 +555,7 @@ const DisbursementProgress = () => {
           />
 
           {canMarkDisbursed && (
-            <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontSize: '0.9rem', background: '#ebfbee', padding: '0.65rem 0.85rem', borderRadius: '6px', color: '#2b8a3e' }}>
+            <label className="upload-mark-disbursed">
               <input
                 type="checkbox"
                 checked={uploadForm.markDisbursed}
@@ -593,7 +576,7 @@ const DisbursementProgress = () => {
         title={`Minh chứng giải ngân — Đợt #PB${viewingDistribution?.maDotPhanBo || viewingDistribution?.id || ''}`}
         size="lg"
         footer={
-          <div style={{ display: 'flex', justifyContent: 'space-between', width: '100%', flexWrap: 'wrap', gap: '0.5rem' }}>
+          <div className="evidence-modal-footer">
             <Button
               variant="primary"
               size="sm"
@@ -612,12 +595,12 @@ const DisbursementProgress = () => {
         }
       >
         {viewingDistribution && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-            <div style={{ background: '#f8f9fa', padding: '0.85rem 1rem', borderRadius: '8px', border: '1px solid #e9ecef' }}>
-              <div style={{ fontWeight: 700, color: 'var(--primary)', marginBottom: '4px' }}>
+          <div className="evidence-modal-body">
+            <div className="evidence-dist-summary">
+              <div className="evidence-dist-title">
                 {viewingDistribution.tenDot || viewingDistribution.tendot}
               </div>
-              <div style={{ fontSize: '0.88rem', color: '#555', display: 'flex', gap: '1.25rem', flexWrap: 'wrap' }}>
+              <div className="evidence-dist-meta">
                 <span>Số tiền: <strong>{formatCurrency(viewingDistribution.tongTien ?? viewingDistribution.tongtien ?? 0)}</strong></span>
                 <span>Ngày trao: <strong>{viewingDistribution.ngayTrao ? formatDate(viewingDistribution.ngayTrao) : '—'}</strong></span>
                 <span>Trạng thái: <strong>{String(viewingDistribution.trangThai || '').toUpperCase()}</strong></span>
@@ -633,37 +616,16 @@ const DisbursementProgress = () => {
                 description={`Đợt phân bổ #PB${viewingDistribution.maDotPhanBo || viewingDistribution.id} chưa có hóa đơn hoặc hình ảnh nào trong bảng MINHCHUNG.`}
               />
             ) : (
-              <div
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))',
-                  gap: '1rem',
-                }}
-              >
+              <div className="evidence-cards-grid">
                 {viewingEvidences.map((evi, idx) => {
                   const isPdf = evi.duongDanTep?.toLowerCase().endsWith('.pdf');
                   return (
                     <div
                       key={evi.maMinhChung || idx}
-                      style={{
-                        border: '1px solid #e2e8f0',
-                        borderRadius: '8px',
-                        overflow: 'hidden',
-                        background: '#fff',
-                        display: 'flex',
-                        flexDirection: 'column',
-                      }}
+                      className="evidence-card"
                     >
                       <div
-                        style={{
-                          height: '150px',
-                          background: '#f8fafc',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          cursor: 'pointer',
-                          overflow: 'hidden',
-                        }}
+                        className="evidence-card-media"
                         onClick={() => {
                           if (isPdf) {
                             window.open(evi.duongDanTep, '_blank', 'noopener,noreferrer');
@@ -673,45 +635,44 @@ const DisbursementProgress = () => {
                         }}
                       >
                         {isPdf ? (
-                          <div style={{ textAlign: 'center', color: 'var(--primary)', padding: '1rem' }}>
+                          <div className="evidence-card-pdf">
                             <FiFileText size={38} />
-                            <div style={{ fontSize: '0.8rem', fontWeight: 600, marginTop: '6px' }}>
+                            <div className="evidence-card-pdf-label">
                               Tài liệu PDF
                             </div>
                           </div>
                         ) : (
                           <img
-                            src={evi.duongDanTep || '/images/minhchungmau.jpg'}
+                            src={evi.duongDanTep || DEFAULT_FALLBACK_IMAGE}
                             alt={evi.moTa || 'Minh chứng'}
-                            style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                             onError={(e) => {
                               e.currentTarget.onerror = null;
-                              e.currentTarget.src = '/images/minhchungmau.jpg';
+                              e.currentTarget.src = DEFAULT_FALLBACK_IMAGE;
                             }}
                           />
                         )}
                       </div>
 
-                      <div style={{ padding: '0.75rem', flex: 1, display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                          <span className="badge badge--primary" style={{ fontSize: '0.7rem' }}>
+                      <div className="evidence-card-body">
+                        <div className="evidence-card-top">
+                          <span className="badge badge--primary evidence-card-type">
                             {evi.loaiTaiLieu || 'HINHANH'}
                           </span>
                           {evi.ngayTaiLen && (
-                            <span style={{ fontSize: '0.72rem', color: '#888' }}>
+                            <span className="evidence-card-date">
                               {formatDate(evi.ngayTaiLen)}
                             </span>
                           )}
                         </div>
-                        <div style={{ fontSize: '0.85rem', fontWeight: 600, color: '#1e293b' }}>
+                        <div className="evidence-card-desc">
                           {evi.moTa || 'Tài liệu minh chứng'}
                         </div>
                         {evi.nguoiDang && (
-                          <div style={{ fontSize: '0.75rem', color: '#64748b' }}>
+                          <div className="evidence-card-author">
                             Đăng bởi: {evi.nguoiDang}
                           </div>
                         )}
-                        <div style={{ marginTop: 'auto', paddingTop: '6px' }}>
+                        <div className="evidence-card-action">
                           {isPdf ? (
                             <Button
                               size="sm"

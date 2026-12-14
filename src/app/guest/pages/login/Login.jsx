@@ -6,7 +6,7 @@ import { useNotification } from '../../../../components/Notification/Notificatio
 import Input from '../../../../components/Input/Input';
 import Button from '../../../../components/Button/Button';
 import {
-  FiHeart, FiCheckCircle, FiShield, FiUsers, FiLock, FiArrowLeft,
+  FiHeart, FiFileText, FiCheckCircle, FiShield, FiUsers, FiLock, FiArrowLeft, FiArrowRight,
 } from 'react-icons/fi';
 import './Login.css';
 
@@ -23,7 +23,6 @@ const Login = () => {
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState({});
 
-  // Nếu người dùng đã đăng nhập, tự động chuyển về trang phù hợp
   useEffect(() => {
     if (isAuthenticated && currentUser) {
       const code = (currentUser.maVaiTro || currentUser.role || currentUser.vaiTro || '').toUpperCase();
@@ -66,7 +65,6 @@ const Login = () => {
       const roleCode = (user.maVaiTro || user.role || user.vaiTro || '').toUpperCase();
       addToast(`Đăng nhập thành công! Chào mừng ${user.hoten || user.name || user.email}`, 'success');
 
-      // Nếu có redirect state trước đó từ trang người dùng muốn truy cập
       const targetFrom = location.state?.from?.pathname;
 
       if (roleCode === 'ADMIN') {
@@ -78,7 +76,6 @@ const Login = () => {
       } else if (roleCode === 'PHUHUYNH' || roleCode === 'PH' || roleCode === 'PARENT') {
         navigate(targetFrom?.startsWith('/parent') ? targetFrom : '/parent/student-support-history', { replace: true });
       } else {
-        // Mặc định là Nhà hảo tâm (NHATAITRO / NHT / DONOR)
         navigate(targetFrom?.startsWith('/donor') ? targetFrom : (targetFrom || '/campaigns'), { replace: true });
       }
     } catch (err) {
@@ -91,85 +88,95 @@ const Login = () => {
   };
 
   return (
-    <div className="unified-login-page">
-      <div className="unified-login-container">
-        {/* Cột trái: Giới thiệu sứ mệnh trường chuyên biệt */}
-        <div className="login-showcase-panel">
-          <div className="showcase-content">
-            <div className="showcase-badge">
-              <FiHeart /> Trường Phổ Thông Chuyên Biệt Nguyễn Đình Chiểu
-            </div>
-            <h1 className="showcase-title">
-              Chung Tay Tiếp Sức Cho Các Em Học Sinh Khiếm Thị Đà Nẵng
-            </h1>
-            <p className="showcase-desc">
-              Cổng thông tin tiếp nhận tài trợ minh bạch 100%, đồng hành cùng các em học sinh khiếm thị, khiếm thính và đa tật trên hành trình học tập và hòa nhập cộng đồng.
-            </p>
+    <div className="auth-split-page">
+      <div className="auth-split-wrapper">
+        {/* Sub-header */}
+        <div className="auth-sub-header">
+          <Link to="/campaigns" className="auth-brand">
+            <span className="auth-brand-icon">
+              <FiHeart />
+            </span>
+            <span className="auth-brand-text">
+              <strong>Quỹ Trường PT Chuyên Biệt Nguyễn Đình Chiểu</strong>
+              <small>Thành phố Đà Nẵng</small>
+            </span>
+          </Link>
 
-            <div className="showcase-highlights">
-              <div className="highlight-item">
-                <FiCheckCircle className="highlight-icon" />
-                <div>
-                  <div className="highlight-title">Minh bạch 100% dòng tiền</div>
-                  <div className="highlight-sub">Sao kê ngân hàng công khai, cập nhật biên bản trao học bổng và thiết bị</div>
-                </div>
-              </div>
-              <div className="highlight-item">
-                <FiShield className="highlight-icon" />
-                <div>
-                  <div className="highlight-title">Bảo mật thông tin trẻ em</div>
-                  <div className="highlight-sub">Tôn trọng nhân phẩm và bảo vệ quyền riêng tư học sinh theo quy chế</div>
-                </div>
-              </div>
-              <div className="highlight-item">
-                <FiUsers className="highlight-icon" />
-                <div>
-                  <div className="highlight-title">Hệ thống đồng hành 5 trong 1</div>
-                  <div className="highlight-sub">Nhà hảo tâm • Phụ huynh • Cán bộ giáo viên • Ban Giám Hiệu • Quản trị viên</div>
-                </div>
-              </div>
-            </div>
-
-            <div className="showcase-footer">
-              <span>Đà Nẵng • Nơi yêu thương hội tụ và lan tỏa</span>
-            </div>
+          <div className="auth-sub-actions">
+            <Link to="/statement" className="auth-sub-link">Sao kê công khai</Link>
+            <Link to="/campaigns" className="auth-home-btn">
+              <FiArrowLeft /> Trang chủ
+            </Link>
           </div>
         </div>
 
-        {/* Cột phải: Form Đăng nhập duy nhất */}
-        <div className="login-form-panel">
-          <div className="form-panel-inner">
-            <div className="form-header">
-              <span className="form-pill">Cổng Đăng Nhập Toàn Hệ Thống</span>
-              <h2 className="form-title">Đăng Nhập Tài Khoản</h2>
-              <p className="form-subtitle">
-                Đăng nhập bằng Email hoặc Tên đăng nhập để truy cập đúng phân hệ của bạn
-              </p>
+        <div className="auth-split-grid">
+          {/* Cột trái: Giới thiệu */}
+          <div className="auth-info-panel">
+            <h1 className="auth-info-title">
+              Kết nối tấm lòng vàng, <span className="auth-accent">chắp cánh tương lai</span>
+            </h1>
+            <p className="auth-info-desc">
+              Nền tảng gây quỹ giáo dục dành riêng cho học sinh khiếm thị, khiếm thính và đa tật tại Đà Nẵng với quy trình minh bạch khép kín.
+            </p>
+
+            <div className="auth-feature-grid">
+              <div className="auth-feature-card">
+                <span className="auth-feature-icon auth-feature-icon--indigo"><FiFileText /></span>
+                <div>
+                  <div className="auth-feature-title">Sao kê 100%</div>
+                  <div className="auth-feature-sub">Công khai từng khoản thu chi theo thời gian thực</div>
+                </div>
+              </div>
+
+              <div className="auth-feature-card">
+                <span className="auth-feature-icon auth-feature-icon--teal"><FiCheckCircle /></span>
+                <div>
+                  <div className="auth-feature-title">Phê duyệt 2 cấp</div>
+                  <div className="auth-feature-sub">Cán bộ quỹ & Hiệu trưởng kiểm duyệt chặt chẽ</div>
+                </div>
+              </div>
+
+              <div className="auth-feature-card">
+                <span className="auth-feature-icon auth-feature-icon--amber"><FiShield /></span>
+                <div>
+                  <div className="auth-feature-title">Phụ huynh đối soát</div>
+                  <div className="auth-feature-sub">Xác nhận minh chứng trao học bổng & hiện vật</div>
+                </div>
+              </div>
+
+              <div className="auth-feature-card">
+                <span className="auth-feature-icon auth-feature-icon--indigo"><FiUsers /></span>
+                <div>
+                  <div className="auth-feature-title">5 phân hệ kết nối</div>
+                  <div className="auth-feature-sub">Nhà hảo tâm, Phụ huynh, Cán bộ, Hiệu trưởng, Admin</div>
+                </div>
+              </div>
+            </div>
+
+            <Link to="/statement" className="auth-info-cta">
+              Kiểm tra sao kê quỹ trường ngay <FiArrowRight />
+            </Link>
+          </div>
+
+          {/* Cột phải: Form Đăng nhập */}
+          <div className="auth-form-card">
+            <div className="auth-form-header">
+              <h2>Đăng Nhập Tài Khoản</h2>
+              <p>Sử dụng Email hoặc Tên đăng nhập để hệ thống tự động điều hướng về phân hệ của bạn.</p>
             </div>
 
             {errors.general && (
-              <div
-                style={{
-                  background: '#fef2f2',
-                  border: '1px solid #fecaca',
-                  color: '#dc2626',
-                  padding: '10px 14px',
-                  borderRadius: '8px',
-                  marginBottom: '16px',
-                  fontSize: '14px',
-                }}
-              >
-                {errors.general}
-              </div>
+              <div className="auth-error-alert">{errors.general}</div>
             )}
 
-            <form onSubmit={handleSubmit} className="auth-form-fields" noValidate>
+            <form onSubmit={handleSubmit} className="auth-form-body">
               <Input
                 label="Tên đăng nhập hoặc Email"
                 name="username"
                 value={formData.username}
                 onChange={handleChange}
-                placeholder="Nhập tên đăng nhập hoặc email"
+                placeholder="VD: email@example.com hoặc tendangnhap"
                 error={errors.username}
                 required
               />
@@ -180,34 +187,25 @@ const Login = () => {
                 name="password"
                 value={formData.password}
                 onChange={handleChange}
-                placeholder="••••••••"
+                placeholder="Nhập mật khẩu"
                 error={errors.password}
                 required
               />
 
-              <div className="form-action-row">
-                <Button
-                  type="submit"
-                  variant="primary"
-                  fullWidth
-                  loading={loading}
-                  size="lg"
-                >
-                  <FiLock /> Đăng nhập
-                </Button>
-              </div>
+              <Button
+                type="submit"
+                variant="primary"
+                size="lg"
+                fullWidth
+                loading={loading}
+              >
+                <FiLock /> Đăng nhập hệ thống
+              </Button>
             </form>
 
-            <div className="form-links-footer">
-              <p>
-                Bạn là Nhà hảo tâm mới chưa có tài khoản?{' '}
-                <Link to="/register" className="link-highlight">
-                  Đăng ký tài khoản tại đây
-                </Link>
-              </p>
-              <div className="portal-quick-links">
-                <Link to="/campaigns"><FiArrowLeft style={{ verticalAlign: 'middle', marginRight: 4 }} />Về trang chủ khám phá chiến dịch</Link>
-              </div>
+            <div className="auth-form-footer">
+              Bạn là Nhà hảo tâm mới chưa có tài khoản?{' '}
+              <Link to="/register" className="auth-link-strong">Đăng ký ngay</Link>
             </div>
           </div>
         </div>

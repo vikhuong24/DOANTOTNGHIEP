@@ -375,7 +375,7 @@ const StudentManagement = () => {
         <p>
           Bạn có chắc chắn muốn xóa học sinh <strong>{selectedStudent?.hoten}</strong> (Lớp {selectedStudent?.lop})?
         </p>
-        <p style={{ color: '#d32f2f', fontSize: '0.85rem' }}>
+        <p className="text-danger text-sm">
           Lưu ý: Dữ liệu phân bổ liên quan đến học sinh này sẽ bị ảnh hưởng.
         </p>
       </Modal>

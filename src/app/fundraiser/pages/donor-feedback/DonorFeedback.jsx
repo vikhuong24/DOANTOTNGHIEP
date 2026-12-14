@@ -230,7 +230,7 @@ const DonorFeedback = () => {
                 {selectedItem.sdtNguoiGui && ` • ${selectedItem.sdtNguoiGui}`}
               </div>
               {(selectedItem.tieuDeBaiTaiTro || selectedItem.tenDotPhanBo) && (
-                <div className="text-sm text-muted" style={{ marginBottom: 6 }}>
+                <div className="text-sm text-muted mb-sm">
                   {selectedItem.tieuDeBaiTaiTro && <span>Chiến dịch: <strong>{selectedItem.tieuDeBaiTaiTro}</strong></span>}
                   {selectedItem.tieuDeBaiTaiTro && selectedItem.tenDotPhanBo && ' • '}
                   {selectedItem.tenDotPhanBo && <span>Đợt phân bổ: <strong>{selectedItem.tenDotPhanBo}</strong></span>}
@@ -239,7 +239,7 @@ const DonorFeedback = () => {
               <div className="orig-title">{selectedItem.tieuDe}</div>
               <p className="orig-text">{selectedItem.noiDung}</p>
               {selectedItem.tenCanBo && (
-                <div className="text-sm text-muted" style={{ marginTop: 8 }}>
+                <div className="text-sm text-muted mt-sm">
                   Cán bộ xử lý: <strong>{selectedItem.tenCanBo}</strong>
                   {selectedItem.ngayTraLoi && ` • ${formatDate(selectedItem.ngayTraLoi)}`}
                 </div>

@@ -12,6 +12,7 @@ import EmptyState from '../../../../components/EmptyState/EmptyState';
 import { getCampaignsProgress, getDonationHistory } from '../../../../services/donationService';
 import { formatCurrency, formatCurrencyShort } from '../../../../utils/formatCurrency';
 import { formatDate } from '../../../../utils/formatDate';
+import { DEFAULT_FALLBACK_IMAGE } from '../../../../utils/formatters';
 import './CampaignProgress.css';
 
 const CampaignProgress = () => {
@@ -72,13 +73,13 @@ const CampaignProgress = () => {
         </div>
         <div className="summary-card">
           <span className="summary-card-label">Số dự án bạn đã đồng hành</span>
-          <span className="summary-card-value" style={{ color: 'var(--secondary)' }}>
+          <span className="summary-card-value progress-value--secondary">
             {campaigns.length} dự án
           </span>
         </div>
         <div className="summary-card">
           <span className="summary-card-label">Tổng số lượt đăng ký tài trợ</span>
-          <span className="summary-card-value" style={{ color: 'var(--accent)' }}>
+          <span className="summary-card-value progress-value--accent">
             {totalDonationCount} lượt
           </span>
         </div>
@@ -86,19 +87,19 @@ const CampaignProgress = () => {
 
       {/* Grid Projects */}
       {loading ? (
-        <div style={{ padding: '3rem 0' }}>
+        <div className="progress-loading-wrap">
           <Loading type="skeleton" rows={4} />
         </div>
       ) : error ? (
-        <div style={{ textAlign: 'center', padding: '3rem 1rem' }}>
-          <p style={{ color: 'var(--danger)', marginBottom: '1rem' }}>{error}</p>
+        <div className="progress-error-wrap">
+          <p className="progress-error-text">{error}</p>
           <Button variant="outline" onClick={fetchData}>
             Thử lại
           </Button>
         </div>
       ) : campaigns.length === 0 ? (
         <EmptyState
-          icon={<FiHeart size={44} style={{ color: 'var(--primary)' }} />}
+          icon={<FiHeart size={44} className="progress-empty-icon" />}
           title="Bạn chưa có khoản đóng góp nào"
           description="Hãy khám phá các chương trình gây quỹ của trường và cùng chung tay thắp sáng ước mơ cho các em học sinh có hoàn cảnh đặc biệt."
           actionLabel="Khám phá chương trình ngay"
@@ -125,11 +126,11 @@ const CampaignProgress = () => {
                 />
 
                 <div className="progress-item-content">
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <div className="progress-card-meta">
                     <span className={`badge ${isEnded ? 'badge--secondary' : 'badge--primary'}`}>
                       {isEnded ? 'Đã hoàn tất' : 'Đang gây quỹ'}
                     </span>
-                    <span style={{ fontSize: '0.8rem', color: '#888' }}>
+                    <span className="progress-percent-text">
                       Tiến độ: {percent.toFixed(1)}%
                     </span>
                   </div>
@@ -143,15 +144,7 @@ const CampaignProgress = () => {
 
                   <div>
                     <ProgressBar percent={percent} height={8} />
-                    <div
-                      style={{
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        fontSize: '0.8rem',
-                        marginTop: '4px',
-                        color: '#666',
-                      }}
-                    >
+                    <div className="progress-bar-meta">
                       <span>Đã nhận: {formatCurrencyShort(camp.tongTienDaNhan || 0)}</span>
                       <span>Mục tiêu: {formatCurrencyShort(camp.mucTieu || 0)}</span>
                     </div>
@@ -161,6 +154,7 @@ const CampaignProgress = () => {
                     variant="outline"
                     size="sm"
                     fullWidth
+                    className="progress-detail-btn"
                     onClick={() => handleOpenDetail(camp)}
                   >
                     <FiFileText /> Xem chi tiết & Minh chứng
@@ -180,7 +174,7 @@ const CampaignProgress = () => {
           title={`Tiến trình dự án: ${selectedCamp.tieuDe}`}
           size="lg"
           footer={
-            <div style={{ display: 'flex', justifyContent: 'space-between', width: '100%' }}>
+            <div className="progress-modal-footer">
               <Button
                 variant="primary"
                 size="sm"
@@ -197,34 +191,27 @@ const CampaignProgress = () => {
             </div>
           }
         >
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-            <div
-              style={{
-                background: '#f8faf8',
-                padding: '1rem',
-                borderRadius: '8px',
-                border: '1px solid var(--border)',
-              }}
-            >
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '0.75rem' }}>
+          <div className="progress-modal-body">
+            <div className="progress-modal-summary">
+              <div className="progress-modal-grid">
                 <div>
-                  <span style={{ fontSize: '0.85rem', color: '#666' }}>Mục tiêu gây quỹ:</span>
-                  <div style={{ fontWeight: 700 }}>{formatCurrency(selectedCamp.mucTieu || 0)}</div>
+                  <span className="progress-modal-label">Mục tiêu gây quỹ:</span>
+                  <div className="progress-modal-value">{formatCurrency(selectedCamp.mucTieu || 0)}</div>
                 </div>
                 <div>
-                  <span style={{ fontSize: '0.85rem', color: '#666' }}>Thực tế tiếp nhận:</span>
-                  <div style={{ fontWeight: 700, color: 'var(--success)' }}>
+                  <span className="progress-modal-label">Thực tế tiếp nhận:</span>
+                  <div className="progress-modal-value progress-modal-value--success">
                     {formatCurrency(selectedCamp.tongTienDaNhan || 0)}
                   </div>
                 </div>
                 <div>
-                  <span style={{ fontSize: '0.85rem', color: '#666' }}>Bạn đã đóng góp:</span>
-                  <div style={{ fontWeight: 700, color: 'var(--primary)' }}>
+                  <span className="progress-modal-label">Bạn đã đóng góp:</span>
+                  <div className="progress-modal-value progress-modal-value--primary">
                     {formatCurrency(selectedCamp.tongTienToiDaDongGop || 0)}
                   </div>
                 </div>
                 <div>
-                  <span style={{ fontSize: '0.85rem', color: '#666' }}>Trạng thái chiến dịch:</span>
+                  <span className="progress-modal-label">Trạng thái chiến dịch:</span>
                   <div>
                     <span className="badge badge--primary">
                       {String(selectedCamp.trangThai).toUpperCase() === 'KETTHUC' ? 'Hoàn tất' : 'Đang tiếp nhận'}
@@ -236,11 +223,11 @@ const CampaignProgress = () => {
 
             {/* Danh sách minh chứng từ Backend */}
             <div className="progress-modal-evidences">
-              <h4 style={{ fontSize: '1rem', marginBottom: '0.75rem', color: 'var(--text)' }}>
+              <h4 className="progress-modal-evi-title">
                 Hồ sơ minh chứng & giải ngân thực tế ({(selectedCamp.danhSachMinhChung || []).length})
               </h4>
               {(!selectedCamp.danhSachMinhChung || selectedCamp.danhSachMinhChung.length === 0) ? (
-                <p style={{ color: '#888', fontStyle: 'italic', marginTop: '0.5rem' }}>
+                <p className="progress-modal-evi-empty">
                   Ban quản lý nhà trường đang tổng hợp hóa đơn, chứng từ và hình ảnh trao quà. Minh chứng sẽ được cập nhật sớm nhất tại đây.
                 </p>
               ) : (
@@ -250,19 +237,19 @@ const CampaignProgress = () => {
                       <div className="evidence-thumb-img-wrap">
                         {evi.duongDanTep && evi.duongDanTep.toLowerCase().endsWith('.pdf') ? (
                           <div
-                            style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100%', color: 'var(--primary)', cursor: 'pointer' }}
+                            className="evidence-pdf-card"
                             onClick={() => window.open(evi.duongDanTep, '_blank', 'noopener,noreferrer')}
                           >
                             <FiFileText size={36} />
-                            <span style={{ fontSize: '0.75rem', marginTop: '4px' }}>Xem tài liệu PDF</span>
+                            <span className="evidence-pdf-label">Xem tài liệu PDF</span>
                           </div>
                         ) : (
                           <img
-                            src={evi.duongDanTep || '/images/minhchungmau.jpg'}
+                            src={evi.duongDanTep || DEFAULT_FALLBACK_IMAGE}
                             alt={evi.moTa}
                             onError={(e) => {
                               e.currentTarget.onerror = null;
-                              e.currentTarget.src = '/images/minhchungmau.jpg';
+                              e.currentTarget.src = DEFAULT_FALLBACK_IMAGE;
                             }}
                           />
                         )}
@@ -271,7 +258,7 @@ const CampaignProgress = () => {
                         {evi.loaiTaiLieu && <span className="evidence-type-tag">[{evi.loaiTaiLieu}]</span>}
                         <p>{evi.moTa}</p>
                         {evi.ngayTaiLen && (
-                          <span style={{ fontSize: '0.75rem', color: '#888' }}>
+                          <span className="evidence-date-text">
                             {formatDate(evi.ngayTaiLen)}
                           </span>
                         )}

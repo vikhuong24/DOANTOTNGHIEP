@@ -121,6 +121,18 @@
   margin-top: 0.25rem;
 }
 
+.campaign-distributed-amount {
+  font-size: 0.9rem;
+  color: #475569;
+  margin-top: 0.5rem;
+  padding-top: 0.5rem;
+  border-top: 1px dashed var(--border);
+}
+
+.campaign-distributed-amount strong {
+  color: #0f766e;
+}
+
 .campaign-sidebar-actions {
   display: flex;
   flex-direction: column;
@@ -231,6 +243,20 @@
   object-fit: cover;
 }
 
+.evidence-pdf-thumb {
+  height: 130px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  background: #f3f4f6;
+  color: var(--primary);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
 .evidence-caption {
   padding: 0.625rem;
   font-size: 0.8rem;
@@ -248,4 +274,69 @@
   .campaign-sidebar-card {
     position: static;
   }
+}
+
+.campaign-detail-state-wrap {
+  padding: 3rem 0;
+}
+
+.campaign-detail-heading {
+  margin-top: 0.5rem;
+}
+
+.campaign-cover-clickable {
+  cursor: pointer;
+}
+
+.campaign-detail-body-text {
+  white-space: pre-line;
+}
+
+.campaign-evidences-desc {
+  font-size: 0.875rem;
+  color: #666;
+}
+
+.recent-donors-list {
+  margin-top: 1rem;
+}
+
+.recent-donors-empty {
+  color: #888;
+  font-style: italic;
+}
+
+.campaign-raised-label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--primary);
+  margin-bottom: 2px;
+}
+
+.campaign-sidebar-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.9rem;
+  color: #666;
+}
+
+.campaign-days-left {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.campaign-guarantee-note {
+  font-size: 0.8rem;
+  color: #888;
+  text-align: center;
+  line-height: 1.4;
+}
+
+.campaign-guarantee-icon {
+  color: var(--success);
+  vertical-align: middle;
+  margin-right: 4px;
 }

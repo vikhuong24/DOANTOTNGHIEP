@@ -65,3 +65,35 @@
   margin: 0;
   font-style: italic;
 }
+
+.sponsor-donor-contact {
+  font-size: 0.78rem;
+  color: #666;
+}
+
+.sponsor-receipt-box {
+  margin-top: 1rem;
+  background: #f9fbf9;
+  padding: 1rem;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+}
+
+.sponsor-receipt-title {
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sponsor-receipt-img {
+  max-width: 100%;
+  max-height: 250px;
+  border-radius: 6px;
+  object-fit: contain;
+}
+
+.sponsor-note-box--spaced {
+  margin-top: 1rem;
+}

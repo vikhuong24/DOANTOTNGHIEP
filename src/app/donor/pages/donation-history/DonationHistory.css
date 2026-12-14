@@ -59,3 +59,155 @@
   overflow: hidden;
   box-shadow: var(--shadow-sm);
 }
+
+.history-value--secondary {
+  color: var(--secondary);
+}
+
+.history-value--accent {
+  color: var(--accent);
+}
+
+.history-tabs-wrap {
+  margin-bottom: 1.25rem;
+}
+
+.history-filter-search {
+  flex: 1;
+  min-width: 220px;
+}
+
+.history-clear-btn {
+  height: 42px;
+  margin-top: auto;
+}
+
+.history-loading-wrap {
+  padding: 3rem 0;
+}
+
+.history-empty-icon {
+  color: var(--primary);
+}
+
+.history-col-stt {
+  width: 50px;
+  text-align: center;
+}
+
+.history-col-date {
+  width: 120px;
+}
+
+.history-col-amount {
+  text-align: right;
+  width: 140px;
+}
+
+.history-col-estimate {
+  text-align: right;
+  width: 150px;
+}
+
+.history-col-receipt {
+  width: 100px;
+  text-align: center;
+}
+
+.history-col-status {
+  width: 130px;
+}
+
+.history-col-proposal-status {
+  width: 160px;
+}
+
+.history-cell-stt {
+  text-align: center;
+  color: #888;
+}
+
+.history-cell-campaign {
+  font-weight: 600;
+}
+
+.history-cell-note {
+  font-size: 0.8rem;
+  color: #777;
+  font-weight: 400;
+  margin-top: 2px;
+}
+
+.history-cell-donor {
+  font-size: 0.9rem;
+  color: #495057;
+}
+
+.history-cell-amount-reg {
+  text-align: right;
+  font-weight: 600;
+  color: #555;
+}
+
+.history-cell-amount-actual {
+  text-align: right;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.history-cell-pending {
+  font-style: italic;
+  font-weight: 400;
+  font-size: 0.85rem;
+}
+
+.history-receipt-btn {
+  padding: 4px 8px;
+  font-size: 0.75rem;
+}
+
+.history-proposal-title {
+  font-size: 0.95rem;
+}
+
+.history-proposal-purpose {
+  font-size: 0.8rem;
+  color: #666;
+  margin-top: 4px;
+  max-width: 400px;
+}
+
+.history-proposal-reject {
+  font-size: 0.8rem;
+  color: var(--danger);
+  margin-top: 4px;
+}
+
+.history-proposal-campaign {
+  font-size: 0.9rem;
+  color: #555;
+}
+
+.history-proposal-general {
+  font-style: italic;
+  color: #888;
+}
+
+.history-processed-at {
+  font-size: 0.75rem;
+  color: #888;
+  margin-top: 2px;
+}
+
+.history-preview-wrap {
+  text-align: center;
+  padding: 1rem;
+}
+
+.history-preview-img {
+  max-width: 100%;
+  max-height: 450px;
+  border-radius: 8px;
+  border: 1px solid #ddd;
+  margin: 0 auto;
+}

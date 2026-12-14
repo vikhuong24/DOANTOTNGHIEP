@@ -1,6 +1,6 @@
 // Header component - logo, nav, user menu, role-aware
 import { useState, useRef, useEffect } from 'react';
-import { NavLink, useNavigate } from 'react-router-dom';
+import { NavLink, useNavigate, useLocation } from 'react-router-dom';
 import {
   FiHome, FiLogOut, FiUser, FiSettings, FiMenu, FiX, FiHeart,
   FiClock, FiMessageSquare, FiBarChart2, FiFileText, FiCheckSquare, FiUsers,
@@ -97,6 +97,8 @@ const NAV_BY_ROLE = {
 const Header = () => {
   const { user, role, roleCode, isAuthenticated, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const isRegisterPage = location.pathname === '/register';
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const dropdownRef = useRef(null);
@@ -350,12 +352,12 @@ const Header = () => {
               )}
             </div>
           ) : (
-            <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+            <div className="flex items-center gap-sm">
               <NavLink to="/register">
-                <button className="btn btn--outline btn--sm">Đăng ký</button>
+                <button className={`btn btn--sm ${isRegisterPage ? 'btn--primary' : 'btn--outline'}`}>Đăng ký</button>
               </NavLink>
               <NavLink to="/login">
-                <button className="btn btn--primary btn--sm">Đăng nhập</button>
+                <button className={`btn btn--sm ${isRegisterPage ? 'btn--outline' : 'btn--primary'}`}>Đăng nhập</button>
               </NavLink>
             </div>
           )}

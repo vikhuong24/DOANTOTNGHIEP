@@ -49,6 +49,13 @@
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
   gap: 1.75rem;
+  align-items: stretch;
+}
+
+.progress-grid > * {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
 }
 
 .progress-item-thumb {
@@ -56,13 +63,19 @@
   width: 100%;
   object-fit: cover;
   background: #eaeae5;
+  flex-shrink: 0;
 }
 
 .progress-item-content {
   padding: 1.5rem;
   display: flex;
   flex-direction: column;
+  flex: 1;
   gap: 1rem;
+}
+
+.progress-detail-btn {
+  margin-top: auto;
 }
 
 .progress-item-title {
@@ -74,7 +87,7 @@
 }
 
 .progress-donation-badge {
-  background: rgba(46, 125, 91, 0.1);
+  background: rgba(55, 48, 163, 0.1);
   color: var(--primary);
   padding: 0.625rem 0.875rem;
   border-radius: var(--radius-sm);
@@ -153,4 +166,123 @@
   .progress-summary-cards {
     grid-template-columns: 1fr;
   }
+}
+
+.progress-value--secondary {
+  color: var(--secondary);
+}
+
+.progress-value--accent {
+  color: var(--accent);
+}
+
+.progress-loading-wrap {
+  padding: 3rem 0;
+}
+
+.progress-error-wrap {
+  text-align: center;
+  padding: 3rem 1rem;
+}
+
+.progress-error-text {
+  color: var(--danger);
+  margin-bottom: 1rem;
+}
+
+.progress-empty-icon {
+  color: var(--primary);
+}
+
+.progress-card-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.progress-percent-text {
+  font-size: 0.8rem;
+  color: #888;
+}
+
+.progress-bar-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  margin-top: 4px;
+  color: #666;
+}
+
+.progress-modal-footer {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.progress-modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.progress-modal-summary {
+  background: #f8faf8;
+  padding: 1rem;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+}
+
+.progress-modal-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0.75rem;
+}
+
+.progress-modal-label {
+  font-size: 0.85rem;
+  color: #666;
+}
+
+.progress-modal-value {
+  font-weight: 700;
+}
+
+.progress-modal-value--success {
+  color: var(--success);
+}
+
+.progress-modal-value--primary {
+  color: var(--primary);
+}
+
+.progress-modal-evi-title {
+  font-size: 1rem;
+  margin-bottom: 0.75rem;
+  color: var(--text);
+}
+
+.progress-modal-evi-empty {
+  color: #888;
+  font-style: italic;
+  margin-top: 0.5rem;
+}
+
+.evidence-pdf-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: var(--primary);
+  cursor: pointer;
+}
+
+.evidence-pdf-label {
+  font-size: 0.75rem;
+  margin-top: 4px;
+}
+
+.evidence-date-text {
+  font-size: 0.75rem;
+  color: #888;
 }

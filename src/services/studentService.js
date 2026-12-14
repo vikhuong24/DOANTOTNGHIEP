@@ -235,5 +235,6 @@ export const distributeSupplies = async (data) => {
  * Nhập danh sách học sinh từ file Excel
  */
 export const importStudentsFromExcel = async (studentsList) => {
-  return api.post('/fundraiser/students/import', studentsList);
+  const res = await api.post('/fundraiser/students/import', studentsList);
+  return unwrap(res);
 };

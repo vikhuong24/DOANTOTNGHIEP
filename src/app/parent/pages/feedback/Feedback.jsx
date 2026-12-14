@@ -287,7 +287,7 @@ const Feedback = () => {
                         <div>
                           <span className="feedback-item-title">{item.tieuDe || 'Phản ánh thông tin'}</span>
                           {(item.tenDotPhanBo || item.tieuDeBaiTaiTro) && (
-                            <div style={{ fontSize: '0.78rem', color: 'var(--primary)', marginTop: '2px' }}>
+                            <div className="feedback-item-target">
                               {item.tenDotPhanBo ? `Đợt: ${item.tenDotPhanBo}` : ''}
                               {item.tenDotPhanBo && item.tieuDeBaiTaiTro ? ' • ' : ''}
                               {item.tieuDeBaiTaiTro ? `Chiến dịch: ${item.tieuDeBaiTaiTro}` : ''}
@@ -297,7 +297,7 @@ const Feedback = () => {
                         {renderStatusBadge(item.trangThai)}
                       </div>
 
-                      <p className="feedback-item-desc" style={{ whiteSpace: 'pre-line' }}>
+                      <p className="feedback-item-desc">
                         {item.noiDung}
                       </p>
 
@@ -315,7 +315,7 @@ const Feedback = () => {
                                 : 'Phản hồi từ Nhà trường:'}
                             </strong>
                             {item.ngayTraLoi && (
-                              <span style={{ marginLeft: '8px', fontSize: '0.75rem', color: '#888' }}>
+                              <span className="feedback-reply-date">
                                 ({formatDate(item.ngayTraLoi)})
                               </span>
                             )}

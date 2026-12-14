@@ -152,51 +152,41 @@ const ProposeSponsor = () => {
   if (successInfo) {
     return (
       <div className="propose-page">
-        <div className="propose-card" style={{ textAlign: 'center', padding: '2.5rem 1.5rem' }}>
-          <div style={{ color: '#2b8a3e', fontSize: '3.5rem', marginBottom: '1rem' }}>
+        <div className="propose-card propose-success-card">
+          <div className="propose-success-icon">
             <FiCheckCircle />
           </div>
-          <h2 style={{ color: '#2b8a3e', marginBottom: '0.5rem' }}>Đã Gửi Đề Xuất Tài Trợ Thành Công!</h2>
-          <p style={{ color: '#495057', fontSize: '1rem', maxWidth: '540px', margin: '0 auto 1.5rem' }}>
+          <h2 className="propose-success-title">Đã Gửi Đề Xuất Tài Trợ Thành Công!</h2>
+          <p className="propose-success-desc">
             {successInfo.message}
           </p>
 
-          <div
-            style={{
-              backgroundColor: '#f8f9fa',
-              border: '1px solid #e9ecef',
-              borderRadius: '8px',
-              padding: '1.25rem',
-              maxWidth: '500px',
-              margin: '0 auto 2rem',
-              textAlign: 'left',
-            }}
-          >
-            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
-              <span style={{ color: '#666' }}>Mã đề xuất:</span>
+          <div className="propose-success-box">
+            <div className="propose-success-row">
+              <span className="propose-success-label">Mã đề xuất:</span>
               <strong>#{successInfo.maDeXuat}</strong>
             </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
-              <span style={{ color: '#666' }}>Tiêu đề:</span>
-              <strong style={{ maxWidth: '300px', textAlign: 'right' }}>{successInfo.title}</strong>
+            <div className="propose-success-row">
+              <span className="propose-success-label">Tiêu đề:</span>
+              <strong className="propose-success-value-title">{successInfo.title}</strong>
             </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
-              <span style={{ color: '#666' }}>Dự toán kinh phí:</span>
-              <strong style={{ color: 'var(--primary)', fontSize: '1.1rem' }}>
+            <div className="propose-success-row">
+              <span className="propose-success-label">Dự toán kinh phí:</span>
+              <strong className="propose-success-amount">
                 {formatCurrency(successInfo.amount)}
               </strong>
             </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
-              <span style={{ color: '#666' }}>Thuộc chiến dịch:</span>
+            <div className="propose-success-row">
+              <span className="propose-success-label">Thuộc chiến dịch:</span>
               <span>{successInfo.campaignTitle}</span>
             </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-              <span style={{ color: '#666' }}>Trạng thái tiếp nhận:</span>
+            <div className="propose-success-row">
+              <span className="propose-success-label">Trạng thái tiếp nhận:</span>
               <span className="badge badge--warning">Chờ ban giám hiệu thẩm định</span>
             </div>
           </div>
 
-          <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center', flexWrap: 'wrap' }}>
+          <div className="propose-success-actions">
             <Button
               variant="outline"
               onClick={() => {
@@ -225,7 +215,7 @@ const ProposeSponsor = () => {
         </p>
 
         <div className="propose-guidelines">
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 700 }}>
+          <div className="propose-guidelines-title">
             <FiInfo /> Quy trình xét duyệt đề xuất tài trợ:
           </div>
           <ul>
@@ -237,20 +227,7 @@ const ProposeSponsor = () => {
 
         {/* Cảnh báo nếu chiến dịch gắn kèm đã kết thúc */}
         {isSelectedCampaignEnded && (
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px',
-              padding: '0.85rem 1rem',
-              backgroundColor: '#fff3bf',
-              border: '1px solid #ffe066',
-              borderRadius: '8px',
-              color: '#d9480f',
-              marginBottom: '1.25rem',
-              fontWeight: 600,
-            }}
-          >
+          <div className="propose-ended-alert">
             <FiAlertTriangle /> Chiến dịch được chọn đã kết thúc. Vui lòng chọn chiến dịch đang hoạt động khác hoặc chọn mục "Đề xuất cho toàn trường".
           </div>
         )}
@@ -320,7 +297,7 @@ const ProposeSponsor = () => {
             helpText="Tối thiểu 10 ký tự và tối đa 2,000 ký tự"
           />
 
-          <div style={{ marginTop: '1.25rem' }}>
+          <div className="propose-submit-wrap">
             <Button
               type="submit"
               variant="primary"

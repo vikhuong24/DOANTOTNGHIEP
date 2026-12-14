@@ -64,3 +64,10 @@
 .um-form__req { color: var(--danger); margin-left: 2px; }
 .um-warn { color: var(--danger); font-size: 0.875rem; }
 @media (max-width: 600px) { .um-form__row { grid-template-columns: 1fr; } }
+
+.um-detail-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  font-size: 0.92rem;
+}

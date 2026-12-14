@@ -42,6 +42,10 @@
   flex-shrink: 0;
 }
 
+.campaign-preview-info {
+  flex: 1;
+}
+
 .campaign-preview-info h4 {
   font-size: 1.05rem;
   color: var(--text);
@@ -97,7 +101,7 @@
 .quick-amount-btn:hover {
   border-color: var(--primary);
   color: var(--primary);
-  background: rgba(46, 125, 91, 0.05);
+  background: rgba(55, 48, 163, 0.05);
 }
 
 .sponsor-anonymous-box {
@@ -109,14 +113,135 @@
 
 .sponsor-bank-info {
   background: #eef7f2;
-  border: 1px solid rgba(46, 125, 91, 0.3);
+  border: 1px solid rgba(55, 48, 163, 0.3);
   border-radius: var(--radius-md);
   padding: 1rem 1.25rem;
   font-size: 0.875rem;
   line-height: 1.6;
-  color: #245f46;
+  color: #312E81;
 }
 
 .sponsor-bank-info strong {
   color: var(--primary);
+}
+
+.sponsor-bank-code {
+  background: #fff;
+  padding: 2px 6px;
+  border-radius: 4px;
+  border: 1px solid #ced4da;
+}
+
+.sponsor-success-card {
+  text-align: center;
+  padding: 2.5rem 1.5rem;
+}
+
+.sponsor-success-icon {
+  color: #2b8a3e;
+  font-size: 3.5rem;
+  margin-bottom: 1rem;
+}
+
+.sponsor-success-title {
+  color: #2b8a3e;
+  margin-bottom: 0.5rem;
+}
+
+.sponsor-success-desc {
+  color: #495057;
+  font-size: 1rem;
+  max-width: 540px;
+  margin: 0 auto 1.5rem;
+}
+
+.sponsor-success-box {
+  background-color: #f8f9fa;
+  border: 1px solid #e9ecef;
+  border-radius: 8px;
+  padding: 1.25rem;
+  max-width: 480px;
+  margin: 0 auto 2rem;
+  text-align: left;
+}
+
+.sponsor-success-row {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+}
+
+.sponsor-success-row:last-child {
+  margin-bottom: 0;
+}
+
+.sponsor-success-label {
+  color: #666;
+}
+
+.sponsor-success-campaign {
+  max-width: 280px;
+  text-align: right;
+}
+
+.sponsor-success-amount {
+  color: var(--primary);
+  font-size: 1.1rem;
+}
+
+.sponsor-success-actions {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.sponsor-ended-alert {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0.85rem 1rem;
+  background-color: #fff3bf;
+  border: 1px solid #ffe066;
+  border-radius: 8px;
+  color: #d9480f;
+  margin-bottom: 1.25rem;
+  font-weight: 600;
+}
+
+.sponsor-terms-label {
+  margin: 0;
+}
+
+.receipt-upload-hint {
+  font-size: 0.85rem;
+  color: #666;
+}
+
+.receipt-preview-box {
+  margin-top: 0.75rem;
+  position: relative;
+  display: inline-block;
+}
+
+.receipt-preview-img {
+  max-height: 180px;
+  border-radius: 8px;
+  border: 1px solid #ddd;
+}
+
+.receipt-remove-btn {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  border: none;
+  border-radius: 50%;
+  width: 24px;
+  height: 24px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }

@@ -11,9 +11,9 @@ import Lightbox from '../../../../components/Lightbox/Lightbox';
 import { useAuth } from '../../../../contexts/AuthContext';
 import { useNotification } from '../../../../components/Notification/Notification';
 import { getCampaignById } from '../../../../services/campaignService';
-import { getAllEvidences } from '../../../../services/evidenceService';
 import { formatCurrency } from '../../../../utils/formatCurrency';
 import { formatDate, daysRemaining, formatRelativeTime } from '../../../../utils/formatDate';
+import { formatImageUrl, DEFAULT_FALLBACK_IMAGE } from '../../../../utils/formatters';
 import { CAMPAIGN_STATUS_LABEL } from '../../../../utils/constants';
 import './CampaignDetail.css';
 
@@ -39,22 +39,16 @@ const CampaignDetail = () => {
         setLoading(true);
         setError(null);
 
-        // Lấy chi tiết chiến dịch từ Backend (đã kèm sẵn danh sách nhà hảo tâm danhSachNhaHaoTam)
+        // Lấy chi tiết chiến dịch từ Backend (đã kèm sẵn danh sách nhà hảo tâm & minh chứng)
         const campRes = await getCampaignById(id);
         setCampaign(campRes);
         setActiveImage(campRes?.anhBia || '');
 
-        // Chỉ gọi /fundraiser/evidences khi người dùng có quyền CANBO hoặc ADMIN để tránh 401/403 ở trang công khai
-        if (isAuthenticated && hasRole(['CANBO', 'ADMIN'])) {
-          try {
-            const evisRes = await getAllEvidences({ mabaitaitro: id });
-            setEvidences(evisRes.data || []);
-          } catch {
-            setEvidences([]);
-          }
-        } else {
-          setEvidences([]);
-        }
+        const publicEvidences = (campRes?.danhSachMinhChung || []).map((e) => ({
+          ...e,
+          duongDanTep: formatImageUrl(e.duongDanTep || e.duongdantep),
+        }));
+        setEvidences(publicEvidences);
       } catch (err) {
         console.error('Lỗi tải chi tiết bài tài trợ:', err);
         setError(err?.message || 'Không tìm thấy bài kêu gọi tài trợ');
@@ -105,20 +99,22 @@ const CampaignDetail = () => {
     navigate(`/donor/propose-sponsor?campaignId=${id}`);
   };
 
-  // Gallery list (ảnh bìa + ảnh minh chứng)
+  // Gallery list (ảnh bìa + ảnh minh chứng, loại trừ PDF)
   const allImages = useMemo(() => {
     const imgs = [];
     if (campaign?.anhBia) imgs.push(campaign.anhBia);
     evidences.forEach((e) => {
       const src = e.duongdantep || e.duongDanTep;
-      if (src && !imgs.includes(src)) imgs.push(src);
+      if (src && !src.toLowerCase().endsWith('.pdf') && !imgs.includes(src)) {
+        imgs.push(src);
+      }
     });
     return imgs;
   }, [campaign, evidences]);
 
   if (loading) {
     return (
-      <div className="container" style={{ padding: '3rem 0' }}>
+      <div className="container campaign-detail-state-wrap">
         <Loading />
       </div>
     );
@@ -126,7 +122,7 @@ const CampaignDetail = () => {
 
   if (error || !campaign) {
     return (
-      <div className="container" style={{ padding: '3rem 0' }}>
+      <div className="container campaign-detail-state-wrap">
         <EmptyState
           title="Không tìm thấy bài kêu gọi tài trợ"
           description={error || "Chương trình này có thể đã bị xóa hoặc không còn tồn tại trên hệ thống."}
@@ -147,7 +143,7 @@ const CampaignDetail = () => {
             <span className={`badge ${!isEnded ? 'badge--success' : 'badge--primary'}`}>
               {CAMPAIGN_STATUS_LABEL[statusKey] || (isEnded ? 'Kết thúc' : 'Đang vận động')}
             </span>
-            <h1 style={{ marginTop: '0.5rem' }}>{campaign.tieuDe}</h1>
+            <h1 className="campaign-detail-heading">{campaign.tieuDe}</h1>
             <div className="campaign-meta-bar">
               <div className="campaign-meta-item">
                 <FiCalendar />
@@ -168,13 +164,12 @@ const CampaignDetail = () => {
 
           {/* Main Photo */}
           <div
-            className="campaign-main-image-wrap"
+            className="campaign-main-image-wrap campaign-cover-clickable"
             onClick={() => {
               const idx = allImages.indexOf(activeImage);
               setLightboxIndex(idx >= 0 ? idx : 0);
               setLightboxOpen(true);
             }}
-            style={{ cursor: 'pointer' }}
             title="Nhấp để phóng to ảnh"
           >
             <img
@@ -206,30 +201,54 @@ const CampaignDetail = () => {
           {/* Detailed Content */}
           <div className="campaign-content-box">
             <h3>Nội dung chương trình tài trợ</h3>
-            <p style={{ whiteSpace: 'pre-line' }}>{campaign.noiDung}</p>
+            <p className="campaign-detail-body-text">{campaign.noiDung}</p>
           </div>
 
-          {/* Minh chứng nếu có */}
-          {evidences.length > 0 && (
-            <div className="evidences-card">
-              <h3>Minh chứng & Tài liệu giải ngân ({evidences.length})</h3>
-              <p style={{ fontSize: '0.875rem', color: '#666' }}>
-                Hóa đơn tài chính, chứng từ bàn giao và hình ảnh hoạt động trao tặng thực tế tại trường.
+          {/* Minh chứng trao tặng */}
+          <div className="evidences-card">
+            <h3>Minh chứng trao tặng & Tài liệu giải ngân ({evidences.length})</h3>
+            <p className="campaign-evidences-desc">
+              Hóa đơn tài chính, chứng từ bàn giao và hình ảnh hoạt động trao tặng thực tế tại trường.
+            </p>
+            {evidences.length === 0 ? (
+              <p className="recent-donors-empty">
+                Chưa có minh chứng trao tặng nào được cập nhật cho dự án này.
               </p>
+            ) : (
               <div className="evidence-grid">
                 {evidences.map((evi) => {
-                  const imgSrc = evi.duongdantep || evi.duongDanTep;
+                  const fileSrc = evi.duongdantep || evi.duongDanTep;
+                  const isPdf = fileSrc?.toLowerCase().endsWith('.pdf');
                   return (
                     <div
                       key={evi.maMinhchung || evi.maMinhChung}
                       className="evidence-item"
                       onClick={() => {
-                        const imgIdx = allImages.indexOf(imgSrc);
-                        setLightboxIndex(imgIdx >= 0 ? imgIdx : 0);
-                        setLightboxOpen(true);
+                        if (isPdf) {
+                          window.open(fileSrc, '_blank', 'noopener,noreferrer');
+                        } else {
+                          const imgIdx = allImages.indexOf(fileSrc);
+                          setLightboxIndex(imgIdx >= 0 ? imgIdx : 0);
+                          setLightboxOpen(true);
+                        }
                       }}
                     >
-                      <img src={imgSrc} alt={evi.mota || evi.moTa} className="evidence-thumb" />
+                      {isPdf ? (
+                        <div className="evidence-pdf-thumb">
+                          <FiFileText size={32} />
+                          <span>Xem tài liệu PDF</span>
+                        </div>
+                      ) : (
+                        <img
+                          src={fileSrc || DEFAULT_FALLBACK_IMAGE}
+                          alt={evi.mota || evi.moTa || 'Minh chứng'}
+                          className="evidence-thumb"
+                          onError={(e) => {
+                            e.currentTarget.onerror = null;
+                            e.currentTarget.src = DEFAULT_FALLBACK_IMAGE;
+                          }}
+                        />
+                      )}
                       <div className="evidence-caption">
                         <strong>[{evi.loaitailieu || evi.loaiTaiLieu}]</strong> {evi.mota || evi.moTa}
                       </div>
@@ -237,15 +256,15 @@ const CampaignDetail = () => {
                   );
                 })}
               </div>
-            </div>
-          )}
+            )}
+          </div>
 
           {/* Recent Donors - Dữ liệu thật từ Backend */}
           <div className="recent-donors-card">
             <h3>Nhà hảo tâm đã đồng hành ({donorsList.length})</h3>
-            <div style={{ marginTop: '1rem' }}>
+            <div className="recent-donors-list">
               {donorsList.length === 0 ? (
-                <p style={{ color: '#888', fontStyle: 'italic' }}>
+                <p className="recent-donors-empty">
                   Chưa có lượt tài trợ nào được ghi nhận. Hãy là người đầu tiên ủng hộ chương trình này!
                 </p>
               ) : (
@@ -259,7 +278,6 @@ const CampaignDetail = () => {
                         <div className="donor-name">{don.tenHienThi || 'Nhà hảo tâm ẩn danh'}</div>
                         <div className="donor-time">
                           {don.ngayNhan ? formatDate(don.ngayNhan) : 'Mới đây'}
-                          {don.ghiChu && ` • ${don.ghiChu}`}
                         </div>
                       </div>
                     </div>
@@ -275,22 +293,25 @@ const CampaignDetail = () => {
         <div>
           <div className="campaign-sidebar-card">
             <div>
-              <div style={{ fontSize: '0.875rem', fontWeight: 600, color: 'var(--primary)', marginBottom: '2px' }}>
+              <div className="campaign-raised-label">
                 Thực tế đã tiếp nhận:
               </div>
               <div className="campaign-raised-amount">{formatCurrency(totalRaised)}</div>
               <div className="campaign-target-amount">
                 trên mục tiêu vận động {formatCurrency(targetAmount)}
               </div>
+              <div className="campaign-distributed-amount">
+                Đã phân bổ (sử dụng): <strong>{formatCurrency(campaign?.tongTienDaPhanBo || 0)}</strong>
+              </div>
             </div>
 
             <ProgressBar percent={progressPercent} height={10} />
 
-            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.9rem', color: '#666' }}>
+            <div className="campaign-sidebar-meta">
               <div>
                 <strong>{donorsList.length}</strong> lượt tài trợ
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '4px', color: 'var(--accent)', fontWeight: 600 }}>
+              <div className="campaign-days-left">
                 <FiClock />
                 <span>{isEnded ? 'Đã hoàn tất' : (daysLeft > 0 ? `Còn ${daysLeft} ngày` : 'Hôm nay')}</span>
               </div>
@@ -319,8 +340,8 @@ const CampaignDetail = () => {
               </Button>
             </div>
 
-            <div style={{ fontSize: '0.8rem', color: '#888', textAlign: 'center', lineHeight: 1.4 }}>
-              <FiCheckCircle style={{ color: 'var(--success)', verticalAlign: 'middle', marginRight: '4px' }} />
+            <div className="campaign-guarantee-note">
+              <FiCheckCircle className="campaign-guarantee-icon" />
               100% kinh phí tài trợ được giải ngân minh bạch có biên nhận và chứng từ kiểm toán công khai.
             </div>
           </div>

@@ -172,7 +172,7 @@
 
 .quick-chip-btn {
   background: #f0f7f4;
-  border: 1px solid rgba(46, 125, 91, 0.2);
+  border: 1px solid rgba(55, 48, 163, 0.2);
   color: var(--primary);
   font-size: 0.8125rem;
   padding: 0.35rem 0.75rem;
@@ -188,7 +188,7 @@
 }
 
 .chat-input-bar {
-  padding: 1rem 1.25rem;
+  padding: 0.875rem 1.25rem;
   background: #fff;
   border-top: 1px solid var(--border);
   display: flex;
@@ -198,13 +198,18 @@
 
 .chat-textarea {
   flex: 1;
-  padding: 0.75rem 1rem;
+  padding: 0.625rem 0.875rem;
   border: 1.5px solid var(--border);
   border-radius: 8px;
   font-family: inherit;
   font-size: 0.9375rem;
+  line-height: 1.5;
+  min-height: 44px;
+  max-height: 150px;
+  overflow-y: auto;
   resize: none;
   box-sizing: border-box;
+  transition: border-color 0.2s;
 }
 
 .chat-textarea:focus {

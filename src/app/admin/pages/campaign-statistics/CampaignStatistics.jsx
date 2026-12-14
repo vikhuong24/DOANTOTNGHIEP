@@ -9,7 +9,7 @@ import { useNotification } from '../../../../components/Notification/Notificatio
 import { getAdminCampaignStatistics } from '../../../../services/reportService';
 import './CampaignStatistics.css';
 
-const PIE_COLORS = ['#2e7d5b', '#4361ee', '#f59e0b', '#dc2626', '#6b7280'];
+const PIE_COLORS = ['#3730A3', '#4361ee', '#f59e0b', '#dc2626', '#6b7280'];
 
 const KpiCard = ({ icon, label, value, color }) => (
   <div className="cs-kpi" style={{ '--kpi-c': color }}>
@@ -81,7 +81,7 @@ const CampaignStatistics = () => {
 
       <div className="cs-kpis">
         <KpiCard icon={<FiHeart />} label="Tổng chiến dịch" value={loading ? '...' : total} color="#4361ee" />
-        <KpiCard icon={<FiActivity />} label="Đang chạy (DADUYET)" value={loading ? '...' : active} color="#2e7d5b" />
+        <KpiCard icon={<FiActivity />} label="Đang chạy (DADUYET)" value={loading ? '...' : active} color="#3730A3" />
         <KpiCard icon={<FiClock />} label="Chờ duyệt (CHODUYET)" value={loading ? '...' : pending} color="#f59e0b" />
         <KpiCard icon={<FiCheckCircle />} label="Đã kết thúc (KETTHUC)" value={loading ? '...' : done} color="#4cc9f0" />
         <KpiCard icon={<FiFileText />} label="Lưu nháp (NHAP)" value={loading ? '...' : draft} color="#6b7280" />

@@ -91,11 +91,11 @@ const Footer = () => {
               </>
             )}
           </ul>
-          <div style={{ marginTop: '1.25rem', display: 'flex', gap: '0.75rem' }}>
-            <a href="https://facebook.com" target="_blank" rel="noreferrer" style={{ color: '#aaa' }} title="Facebook">
+          <div className="footer-socials">
+            <a href="https://facebook.com" target="_blank" rel="noreferrer" className="footer-social-link" title="Facebook">
               <FiFacebook size={20} />
             </a>
-            <a href="https://youtube.com" target="_blank" rel="noreferrer" style={{ color: '#aaa' }} title="Youtube">
+            <a href="https://youtube.com" target="_blank" rel="noreferrer" className="footer-social-link" title="Youtube">
               <FiYoutube size={20} />
             </a>
           </div>

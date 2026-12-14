@@ -136,3 +136,62 @@
   align-items: center;
   gap: 0.35rem;
 }
+
+.evidence-tabs-wrap {
+  margin-bottom: 1.25rem;
+}
+
+.evidence-pdf-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  background-color: #f8f9fa;
+  color: var(--primary);
+}
+
+.evidence-pdf-label {
+  margin-top: 0.5rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.evidence-card-body {
+  padding: 0.875rem 1rem;
+}
+
+.evidence-card-meta-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.4rem;
+}
+
+.evidence-card-type-badge {
+  font-size: 0.72rem;
+}
+
+.evidence-card-date-text {
+  font-size: 0.75rem;
+  color: #888;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.evidence-card-desc--bold {
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+
+.evidence-card-dist {
+  font-size: 0.8rem;
+  color: #555;
+}
+
+.evidence-card-author {
+  font-size: 0.75rem;
+  color: #888;
+  margin-top: 2px;
+}

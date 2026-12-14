@@ -1,6 +1,7 @@
 // Lightbox component - xem ảnh phóng to với navigation
 import { useEffect, useState, useCallback } from 'react';
 import { FiX, FiChevronLeft, FiChevronRight, FiZoomIn, FiZoomOut } from 'react-icons/fi';
+import { DEFAULT_FALLBACK_IMAGE } from '../../utils/formatters';
 import './Lightbox.css';
 
 const Lightbox = ({ images = [], initialIndex = 0, onClose }) => {
@@ -40,13 +41,13 @@ const Lightbox = ({ images = [], initialIndex = 0, onClose }) => {
         </button>
         <div className="lightbox-image-wrap">
           <img
-            src={images[current]?.src || images[current] || '/images/minhchungmau.jpg'}
+            src={images[current]?.src || images[current] || DEFAULT_FALLBACK_IMAGE}
             alt={images[current]?.alt || `Ảnh ${current + 1}`}
             style={{ transform: `scale(${scale})` }}
             className="lightbox-image"
             onError={(e) => {
               e.currentTarget.onerror = null;
-              e.currentTarget.src = '/images/minhchungmau.jpg';
+              e.currentTarget.src = DEFAULT_FALLBACK_IMAGE;
             }}
           />
         </div>

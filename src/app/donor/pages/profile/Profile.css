@@ -78,3 +78,55 @@
     text-align: center;
   }
 }
+
+.profile-loading-wrap {
+  padding: 2rem;
+  display: flex;
+  justify-content: center;
+}
+
+.profile-email-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.profile-badges-row {
+  margin-top: 0.5rem;
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.profile-joined-badge {
+  background: #e9ecef;
+  color: #495057;
+}
+
+.profile-joined-icon {
+  margin-right: 4px;
+}
+
+.profile-section-heading {
+  margin-bottom: 1.25rem;
+}
+
+.profile-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 1rem;
+}
+
+.profile-security-note {
+  padding: 0.85rem 1rem;
+  background-color: #e7f5ff;
+  border-left: 4px solid var(--primary);
+  border-radius: 4px;
+  font-size: 0.875rem;
+  color: #1864ab;
+  margin-bottom: 1.5rem;
+}
+
+.profile-form--narrow {
+  max-width: 480px;
+}

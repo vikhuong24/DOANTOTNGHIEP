@@ -113,3 +113,15 @@
   margin: 0;
   line-height: 1.4;
 }
+
+.feedback-item-target {
+  font-size: 0.78rem;
+  color: var(--primary);
+  margin-top: 2px;
+}
+
+.feedback-reply-date {
+  margin-left: 8px;
+  font-size: 0.75rem;
+  color: #888;
+}

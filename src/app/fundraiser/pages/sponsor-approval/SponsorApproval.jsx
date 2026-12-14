@@ -18,7 +18,7 @@ import Input from '../../../../components/Input/Input';
 import Tabs from '../../../../components/Tabs/Tabs';
 import Loading from '../../../../components/Loading/Loading';
 import { useNotification } from '../../../../components/Notification/Notification';
-import { formatDate, formatCurrency } from '../../../../utils/formatters';
+import { formatDate, formatCurrency, DEFAULT_FALLBACK_IMAGE } from '../../../../utils/formatters';
 import { FiCheck, FiX, FiEye, FiClock, FiCheckCircle, FiFileText, FiImage, FiArrowRight } from 'react-icons/fi';
 import './SponsorApproval.css';
 
@@ -189,7 +189,7 @@ const SponsorApproval = () => {
         <div>
           <div className="font-semibold text-primary">{val || row.tenNguoiDung || 'Ẩn danh'}</div>
           {(row.sdtNguoiDung || row.emailNguoiDung) && (
-            <div style={{ fontSize: '0.78rem', color: '#666' }}>
+            <div className="sponsor-donor-contact">
               {[row.sdtNguoiDung, row.emailNguoiDung].filter(Boolean).join(' • ')}
             </div>
           )}
@@ -419,24 +419,24 @@ const SponsorApproval = () => {
 
             {/* Ảnh giao dịch đính kèm */}
             {selectedDonation.anhGiaoDich && (
-              <div style={{ marginTop: '1rem', background: '#f9fbf9', padding: '1rem', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
-                <div style={{ fontWeight: 600, marginBottom: '0.5rem', display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <div className="sponsor-receipt-box">
+                <div className="sponsor-receipt-title">
                   <FiImage /> Biên lai / Ủy nhiệm chi đính kèm:
                 </div>
                 <img
                   src={selectedDonation.anhGiaoDich}
                   alt="Biên lai giao dịch"
-                  style={{ maxWidth: '100%', maxHeight: '250px', borderRadius: '6px', objectFit: 'contain' }}
+                  className="sponsor-receipt-img"
                   onError={(e) => {
                     e.currentTarget.onerror = null;
-                    e.currentTarget.src = '/images/minhchungmau.jpg';
+                    e.currentTarget.src = DEFAULT_FALLBACK_IMAGE;
                   }}
                 />
               </div>
             )}
 
             {(selectedDonation.ghiChu || selectedDonation.ghichu) && (
-              <div className="sponsor-note-box" style={{ marginTop: '1rem' }}>
+              <div className="sponsor-note-box sponsor-note-box--spaced">
                 <div className="note-title">
                   <FiFileText /> Ghi chú / Lời nhắn:
                 </div>

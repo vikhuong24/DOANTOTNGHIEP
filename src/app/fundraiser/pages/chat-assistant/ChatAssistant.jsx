@@ -1,103 +1,86 @@
-// Trợ lý AI đồng hành cùng Cán bộ Quản lý Gây quỹ (Fundraiser)
+// Trợ lý AI đồng hành cùng Cán bộ Quản lý Gây quỹ (CANBO)
 import { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useAuth } from '../../../../contexts/AuthContext';
-import { sendChatMessage, generateCampaignContent } from '../../../../services/assistantService';
+import { FiSend, FiCpu, FiUser, FiZap, FiCopy, FiCheck, FiArrowRight, FiTrash2, FiLock } from 'react-icons/fi';
 import Card from '../../../../components/Card/Card';
 import Button from '../../../../components/Button/Button';
+import ChatMessageText from '../../../../components/ChatBox/ChatMessageText';
 import { useNotification } from '../../../../components/Notification/Notification';
-import { FiSend, FiCpu, FiUser, FiZap, FiCopy, FiCheck, FiArrowRight } from 'react-icons/fi';
+import { useChat } from '../../../../contexts/ChatContext';
+import { formatRelativeTime } from '../../../../utils/formatDate';
 import './ChatAssistant.css';
 
 const QUICK_PROMPTS = [
-  'Viết thư cảm ơn gửi nhà hảo tâm ủng hộ 50 triệu tiền học bổng',
-  'Soạn thảo kế hoạch vận động đồ dùng học tập học kỳ 2',
-  'Gợi ý các tiêu chí thẩm định hoàn cảnh học sinh chuyên biệt',
-  'Viết thông cáo báo chí tổng kết chiến dịch gây quỹ máy trợ thính',
+  'Tóm tắt tình hình các chiến dịch gây quỹ hiện tại',
+  'Có đề xuất tài trợ hoặc phản hồi nào đang chờ xử lý?',
+  'Hướng dẫn quy trình đối soát và xác nhận đóng góp',
+  'Thống kê tiến độ giải ngân các đợt phân bổ gần đây',
 ];
 
 const ChatAssistant = () => {
-  const { user } = useAuth();
   const navigate = useNavigate();
   const { addToast } = useNotification();
-
-  const [messages, setMessages] = useState([
-    {
-      id: 1,
-      sender: 'assistant',
-      text: `Xin chào Cán bộ ${user?.hoten || 'Lê Minh Cường'}! Tôi là Trợ lý AI phụ trách nội dung và nghiệp vụ gây quỹ. Tôi có thể hỗ trợ bạn:\n- Viết nội dung bài kêu gọi gây quỹ truyền cảm hứng\n- Soạn thảo thư cảm ơn và báo cáo tài chính gửi nhà hảo tâm\n- Lên ý tưởng dự toán phân bổ học bổng và thiết bị chuyên biệt\n\nBạn muốn tôi hỗ trợ công việc gì hôm nay?`,
-      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-    },
-  ]);
+  const {
+    messages,
+    followUpSuggestions,
+    loading,
+    canUseAiChat,
+    sendMessage,
+    clearHistory,
+  } = useChat();
 
   const [inputText, setInputText] = useState('');
-  const [loading, setLoading] = useState(false);
   const [copiedId, setCopiedId] = useState(null);
   const messagesEndRef = useRef(null);
-
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  };
+  const textareaRef = useRef(null);
 
   useEffect(() => {
-    scrollToBottom();
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, loading]);
 
+  useEffect(() => {
+    const el = textareaRef.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${Math.min(el.scrollHeight, 150)}px`;
+  }, [inputText]);
+
+  if (!canUseAiChat) {
+    return (
+      <div className="fundraiser-chat-assistant-page">
+        <Card>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', color: '#991b1b' }}>
+            <FiLock size={20} />
+            <span>
+              Chức năng Trợ lý AI Chat chỉ dành cho Nhà tài trợ (NHATAITRO), Phụ huynh (PHUHUYNH) và Cán bộ gây quỹ (CANBO).
+            </span>
+          </div>
+        </Card>
+      </div>
+    );
+  }
+
+  const activePrompts =
+    followUpSuggestions && followUpSuggestions.length > 0
+      ? followUpSuggestions
+      : QUICK_PROMPTS;
+
   const handleSend = async (customPrompt) => {
-    const textToSend = customPrompt || inputText;
-    if (!textToSend.trim() || loading) return;
+    const text = (customPrompt !== undefined ? customPrompt : inputText).trim();
+    if (!text || loading) return;
+    if (customPrompt === undefined) setInputText('');
+    await sendMessage(text);
+  };
 
-    const userMessage = {
-      id: Date.now(),
-      sender: 'user',
-      text: textToSend,
-      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-    };
-
-    setMessages((prev) => [...prev, userMessage]);
-    if (!customPrompt) setInputText('');
-    setLoading(true);
-
+  const handleCopy = async (id, text) => {
     try {
-      let replyContent = '';
-      if (textToSend.toLowerCase().includes('bài kêu gọi') || textToSend.toLowerCase().includes('chiến dịch')) {
-        const res = await generateCampaignContent(textToSend);
-        replyContent = res.content || res.reply;
-      } else {
-        const res = await sendChatMessage(textToSend, 'fundraiser');
-        replyContent = res.reply;
-      }
-
-      const botMessage = {
-        id: Date.now() + 1,
-        sender: 'assistant',
-        text: replyContent,
-        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        canUseAsCampaign: textToSend.toLowerCase().includes('bài kêu gọi') || textToSend.toLowerCase().includes('kêu gọi'),
-      };
-      setMessages((prev) => [...prev, botMessage]);
+      await navigator.clipboard.writeText(text);
+      setCopiedId(id);
+      addToast('Đã sao chép nội dung vào bộ nhớ tạm', 'info');
+      setTimeout(() => setCopiedId(null), 2000);
     } catch {
-      const errorMessage = {
-        id: Date.now() + 1,
-        sender: 'assistant',
-        text: 'Hệ thống AI đang bận xử lý, vui lòng thử lại sau vài giây.',
-        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-      };
-      setMessages((prev) => [...prev, errorMessage]);
-    } finally {
-      setLoading(false);
+      addToast('Không thể sao chép tự động', 'warning');
     }
-  };
-
-  const handleCopy = (id, text) => {
-    navigator.clipboard.writeText(text);
-    setCopiedId(id);
-    addToast('Đã sao chép nội dung vào bộ nhớ tạm', 'info');
-    setTimeout(() => setCopiedId(null), 2000);
-  };
-
-  const handleApplyToCampaign = () => {
-    navigate('/fundraiser/campaign-create');
   };
 
   const handleKeyDown = (e) => {
@@ -109,58 +92,85 @@ const ChatAssistant = () => {
 
   return (
     <div className="fundraiser-chat-assistant-page">
-      <div className="page-header">
+      <div className="page-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '1rem' }}>
         <div>
-          <h1 className="page-title">Trợ Lý AI Tạo Content & Nghiệp Vụ Gây Quỹ</h1>
+          <h1 className="page-title">Trợ Lý AI Nghiệp Vụ Gây Quỹ</h1>
           <p className="page-subtitle">
-            Tận dụng trí tuệ nhân tạo để soạn thảo bài kêu gọi truyền cảm hứng, viết thư cảm ơn và lên dự toán
+            Tra cứu nhanh số liệu chiến dịch, tiến độ giải ngân, đề xuất tài trợ và hướng dẫn nghiệp vụ
           </p>
+        </div>
+        <div style={{ display: 'flex', gap: '0.5rem' }}>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => navigate('/fundraiser/campaign-create')}
+          >
+            <FiArrowRight /> Tạo chiến dịch mới
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={clearHistory}
+            disabled={loading || messages.length === 0}
+          >
+            <FiTrash2 /> Xóa lịch sử
+          </Button>
         </div>
       </div>
 
       <div className="chat-container-layout">
         <Card className="chat-main-card" padding={false}>
-          {/* Vùng chat */}
           <div className="chat-messages-area">
-            {messages.map((msg) => (
-              <div
-                key={msg.id}
-                className={`chat-bubble-row ${msg.sender === 'user' ? 'row-user' : 'row-assistant'}`}
-              >
-                <div className="chat-avatar">
-                  {msg.sender === 'user' ? <FiUser /> : <FiCpu />}
-                </div>
-                <div className="chat-bubble-content">
-                  <div className="chat-bubble-text">{msg.text}</div>
-                  <div className="chat-bubble-meta">
-                    <span className="chat-bubble-time">{msg.time}</span>
-                    {msg.sender === 'assistant' && (
-                      <div className="bubble-actions">
-                        <button
-                          type="button"
-                          className="btn-bubble-action"
-                          onClick={() => handleCopy(msg.id, msg.text)}
-                          title="Sao chép nội dung này"
-                        >
-                          {copiedId === msg.id ? <FiCheck /> : <FiCopy />}
-                          {copiedId === msg.id ? 'Đã chép' : 'Sao chép'}
-                        </button>
-                        {msg.canUseAsCampaign && (
+            {messages.length === 0 ? (
+              <div style={{ margin: 'auto', textAlign: 'center', color: '#666', padding: '2rem 1rem' }}>
+                <FiCpu size={32} style={{ color: 'var(--primary)', marginBottom: '0.5rem' }} />
+                <p style={{ margin: 0, fontWeight: 600, color: 'var(--text)' }}>
+                  Xin chào Cán bộ gây quỹ! Tôi sẵn sàng hỗ trợ tra cứu và giải đáp nghiệp vụ.
+                </p>
+                <p style={{ margin: '0.35rem 0 0', fontSize: '0.85rem' }}>
+                  Chọn gợi ý bên dưới hoặc nhập câu hỏi của bạn để bắt đầu.
+                </p>
+              </div>
+            ) : (
+              messages.map((msg) => (
+                <div
+                  key={msg.id}
+                  className={`chat-bubble-row ${msg.from === 'user' ? 'row-user' : 'row-assistant'}`}
+                >
+                  <div className="chat-avatar">
+                    {msg.from === 'user' ? <FiUser /> : <FiCpu />}
+                  </div>
+                  <div className="chat-bubble-content">
+                    <div
+                      className="chat-bubble-text"
+                      style={
+                        msg.isError
+                          ? { background: '#fde8e8', color: '#991b1b', borderColor: '#f5c6c6' }
+                          : undefined
+                      }
+                    >
+                      <ChatMessageText text={msg.text} />
+                    </div>
+                    <div className="chat-bubble-meta">
+                      <span className="chat-bubble-time">{formatRelativeTime(msg.timestamp)}</span>
+                      {msg.from === 'bot' && !msg.isError && (
+                        <div className="bubble-actions">
                           <button
                             type="button"
-                            className="btn-bubble-action text-primary"
-                            onClick={handleApplyToCampaign}
-                            title="Chuyển sang trang tạo chiến dịch"
+                            className="btn-bubble-action"
+                            onClick={() => handleCopy(msg.id, msg.text)}
+                            title="Sao chép nội dung này"
                           >
-                            <FiArrowRight /> Tạo chiến dịch ngay
+                            {copiedId === msg.id ? <FiCheck /> : <FiCopy />}
+                            {copiedId === msg.id ? 'Đã chép' : 'Sao chép'}
                           </button>
-                        )}
-                      </div>
-                    )}
+                        </div>
+                      )}
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))}
+              ))
+            )}
 
             {loading && (
               <div className="chat-bubble-row row-assistant">
@@ -179,13 +189,12 @@ const ChatAssistant = () => {
             <div ref={messagesEndRef} />
           </div>
 
-          {/* Prompt gợi ý */}
           <div className="chat-quick-questions">
             <span className="quick-label">
               <FiZap /> Gợi ý nghiệp vụ:
             </span>
             <div className="quick-chips">
-              {QUICK_PROMPTS.map((q, idx) => (
+              {activePrompts.map((q, idx) => (
                 <button
                   key={idx}
                   type="button"
@@ -199,12 +208,14 @@ const ChatAssistant = () => {
             </div>
           </div>
 
-          {/* Ô nhập */}
           <div className="chat-input-bar">
             <textarea
+              ref={textareaRef}
               className="chat-textarea"
-              placeholder="Yêu cầu AI viết bài hoặc hỗ trợ nghiệp vụ... (Shift + Enter để xuống dòng, Enter để gửi)"
-              rows={2}
+              placeholder="Nhập câu hỏi nghiệp vụ... (Enter để gửi, Shift+Enter xuống dòng)"
+              rows={1}
+              maxLength={1000}
+              disabled={loading}
               value={inputText}
               onChange={(e) => setInputText(e.target.value)}
               onKeyDown={handleKeyDown}

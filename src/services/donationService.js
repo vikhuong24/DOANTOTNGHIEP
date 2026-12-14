@@ -31,8 +31,8 @@ export const normalizeDonation = (d) => {
     trangthai: status,
     trangThai: status,
     status,
-    anhgiaodich: d.anhGiaoDich || d.anhgiaodich ? formatImageUrl(d.anhGiaoDich || d.anhgiaodich, '/images/minhchungmau.jpg') : null,
-    anhGiaoDich: d.anhGiaoDich || d.anhgiaodich ? formatImageUrl(d.anhGiaoDich || d.anhgiaodich, '/images/minhchungmau.jpg') : null,
+    anhgiaodich: d.anhGiaoDich || d.anhgiaodich ? formatImageUrl(d.anhGiaoDich || d.anhgiaodich) : null,
+    anhGiaoDich: d.anhGiaoDich || d.anhgiaodich ? formatImageUrl(d.anhGiaoDich || d.anhgiaodich) : null,
     ghichu: d.ghiChu || d.ghichu || '',
     ghiChu: d.ghiChu || d.ghichu || '',
     ngaygui: d.ngayGui || d.ngaygui || receivedDate,
@@ -99,7 +99,7 @@ export const getCampaignsProgress = async () => {
     tongTienToiDaDongGop: Number(item.tongTienToiDaDongGop ?? 0),
     danhSachMinhChung: (item.danhSachMinhChung || []).map((m) => ({
       ...m,
-      duongDanTep: formatImageUrl(m.duongDanTep, '/images/minhchungmau.jpg'),
+      duongDanTep: formatImageUrl(m.duongDanTep),
     })),
   }));
 };
@@ -122,7 +122,7 @@ export const getDonationHistory = async () => {
     tenHienThi: t.tenHienThi || 'Nhà hảo tâm ẩn danh',
     soTienDk: Number(t.soTienDk || 0),
     soTienTt: t.soTienTt !== null && t.soTienTt !== undefined ? Number(t.soTienTt) : null,
-    anhGiaoDich: t.anhGiaoDich ? formatImageUrl(t.anhGiaoDich, '/images/minhchungmau.jpg') : null,
+    anhGiaoDich: t.anhGiaoDich ? formatImageUrl(t.anhGiaoDich) : null,
     trangThai: t.trangThai || 'CHODUYET',
     ghiChu: t.ghiChu || '',
     ngayGui: t.ngayGui,

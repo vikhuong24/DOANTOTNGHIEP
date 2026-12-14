@@ -113,3 +113,14 @@
   flex-direction: column;
   gap: 1rem;
 }
+
+.proposal-sender-contact {
+  font-weight: 400;
+  font-size: 0.85rem;
+  color: #666;
+  margin-left: 6px;
+}
+
+.detail-row--danger {
+  color: var(--danger);
+}

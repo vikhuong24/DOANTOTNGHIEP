@@ -54,13 +54,13 @@ const FinancialReport = () => {
 
   const columns = [
     { key: 'thangNam', title: 'Tháng / Năm', width: 140, render: (_, r) => r.thangNam || `${String(r.thang).padStart(2, '0')}/${r.nam}` },
-    { key: 'tongTienQuyenGop', title: 'Tổng quyên góp', align: 'right', render: (v) => <span style={{ display: 'block', textAlign: 'right' }}>{formatFull(v)}</span> },
-    { key: 'tongTienGiaiNgan', title: 'Tổng giải ngân', align: 'right', render: (v) => <span style={{ display: 'block', textAlign: 'right' }}>{formatFull(v)}</span> },
+    { key: 'tongTienQuyenGop', title: 'Tổng quyên góp', align: 'right', render: (v) => <span className="fr-num-cell">{formatFull(v)}</span> },
+    { key: 'tongTienGiaiNgan', title: 'Tổng giải ngân', align: 'right', render: (v) => <span className="fr-num-cell">{formatFull(v)}</span> },
     {
       key: 'chenhLech',
       title: 'Chênh lệch thu - chi',
       align: 'right',
-      render: (v) => <strong style={{ display: 'block', textAlign: 'right' }}>{formatFull(v)}</strong>,
+      render: (v) => <strong className="fr-num-cell">{formatFull(v)}</strong>,
     },
   ];
 
@@ -90,7 +90,7 @@ const FinancialReport = () => {
           label="Tổng tiền quyên góp"
           value={formatFull(totalDonated)}
           sub={`${totalDonationsCount} lượt đóng góp thành công`}
-          color="#2e7d5b"
+          color="#3730A3"
         />
         <KpiCard
           icon={<FiTrendingDown />}
@@ -125,7 +125,7 @@ const FinancialReport = () => {
               <YAxis tickFormatter={formatCurrency} tick={{ fontSize: 11 }} />
               <Tooltip formatter={(val) => formatFull(val)} />
               <Legend />
-              <Bar dataKey="Quyên góp" fill="#2e7d5b" radius={[6, 6, 0, 0]} />
+              <Bar dataKey="Quyên góp" fill="#3730A3" radius={[6, 6, 0, 0]} />
               <Bar dataKey="Giải ngân" fill="#4361ee" radius={[6, 6, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
@@ -133,20 +133,20 @@ const FinancialReport = () => {
 
         <div className="fr-chart-card">
           <h3>Chỉ số tổng hợp</h3>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem', paddingTop: '0.5rem' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid var(--border)', paddingBottom: '0.5rem' }}>
+          <div className="fr-summary-list">
+            <div className="fr-summary-row">
               <span>Tổng lượt quyên góp</span>
-              <strong><FiHeart style={{ verticalAlign: 'middle', marginRight: 4 }} />{totalDonationsCount}</strong>
+              <strong><FiHeart className="fr-summary-icon" />{totalDonationsCount}</strong>
             </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid var(--border)', paddingBottom: '0.5rem' }}>
+            <div className="fr-summary-row">
               <span>Học sinh thụ hưởng</span>
               <strong>{totalStudentsSupported} em</strong>
             </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid var(--border)', paddingBottom: '0.5rem' }}>
+            <div className="fr-summary-row">
               <span>Tổng thu</span>
               <strong>{formatFull(totalDonated)}</strong>
             </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+            <div className="fr-summary-row--last">
               <span>Tổng chi</span>
               <strong>{formatFull(totalDistributed)}</strong>
             </div>

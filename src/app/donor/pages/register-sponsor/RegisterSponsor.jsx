@@ -215,47 +215,37 @@ const RegisterSponsor = () => {
   if (successInfo) {
     return (
       <div className="sponsor-page">
-        <div className="sponsor-card" style={{ textAlign: 'center', padding: '2.5rem 1.5rem' }}>
-          <div style={{ color: '#2b8a3e', fontSize: '3.5rem', marginBottom: '1rem' }}>
+        <div className="sponsor-card sponsor-success-card">
+          <div className="sponsor-success-icon">
             <FiCheckCircle />
           </div>
-          <h2 style={{ color: '#2b8a3e', marginBottom: '0.5rem' }}>Đăng Ký Đóng Góp Thành Công!</h2>
-          <p style={{ color: '#495057', fontSize: '1rem', maxWidth: '540px', margin: '0 auto 1.5rem' }}>
+          <h2 className="sponsor-success-title">Đăng Ký Đóng Góp Thành Công!</h2>
+          <p className="sponsor-success-desc">
             {successInfo.message}
           </p>
 
-          <div
-            style={{
-              backgroundColor: '#f8f9fa',
-              border: '1px solid #e9ecef',
-              borderRadius: '8px',
-              padding: '1.25rem',
-              maxWidth: '480px',
-              margin: '0 auto 2rem',
-              textAlign: 'left',
-            }}
-          >
-            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
-              <span style={{ color: '#666' }}>Mã lượt tài trợ:</span>
+          <div className="sponsor-success-box">
+            <div className="sponsor-success-row">
+              <span className="sponsor-success-label">Mã lượt tài trợ:</span>
               <strong>#{successInfo.maTaiTro}</strong>
             </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
-              <span style={{ color: '#666' }}>Chương trình:</span>
-              <strong style={{ maxWidth: '280px', textAlign: 'right' }}>{successInfo.campaignTitle}</strong>
+            <div className="sponsor-success-row">
+              <span className="sponsor-success-label">Chương trình:</span>
+              <strong className="sponsor-success-campaign">{successInfo.campaignTitle}</strong>
             </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
-              <span style={{ color: '#666' }}>Số tiền đăng ký:</span>
-              <strong style={{ color: 'var(--primary)', fontSize: '1.1rem' }}>
+            <div className="sponsor-success-row">
+              <span className="sponsor-success-label">Số tiền đăng ký:</span>
+              <strong className="sponsor-success-amount">
                 {formatCurrency(successInfo.amount)}
               </strong>
             </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-              <span style={{ color: '#666' }}>Trạng thái xử lý:</span>
+            <div className="sponsor-success-row">
+              <span className="sponsor-success-label">Trạng thái xử lý:</span>
               <span className="badge badge--warning">Chờ nhà trường đối soát</span>
             </div>
           </div>
 
-          <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center', flexWrap: 'wrap' }}>
+          <div className="sponsor-success-actions">
             <Button
               variant="outline"
               onClick={() => {
@@ -288,20 +278,7 @@ const RegisterSponsor = () => {
 
         {/* Cảnh báo nếu chiến dịch đã kết thúc */}
         {isCampaignEnded && (
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px',
-              padding: '0.85rem 1rem',
-              backgroundColor: '#fff3bf',
-              border: '1px solid #ffe066',
-              borderRadius: '8px',
-              color: '#d9480f',
-              marginBottom: '1.25rem',
-              fontWeight: 600,
-            }}
-          >
+          <div className="sponsor-ended-alert">
             <FiAlertTriangle /> Chương trình này đã hoàn tất tiếp nhận tài trợ. Vui lòng chọn một chương trình đang hoạt động khác dưới đây.
           </div>
         )}
@@ -318,10 +295,9 @@ const RegisterSponsor = () => {
               alt={selectedCampaign.tieuDe || selectedCampaign.tieude}
               className="campaign-preview-thumb"
             />
-            <div className="campaign-preview-info" style={{ flex: 1 }}>
+            <div className="campaign-preview-info">
               <span
-                className={`badge ${isCampaignEnded ? 'badge--secondary' : 'badge--primary'}`}
-                style={{ marginBottom: '0.25rem' }}
+                className={`badge mb-sm ${isCampaignEnded ? 'badge--secondary' : 'badge--primary'}`}
               >
                 {isCampaignEnded ? 'Đã kết thúc' : 'Đang gây quỹ'}
               </span>
@@ -405,8 +381,8 @@ const RegisterSponsor = () => {
               onChange={(e) => setCustomName(e.target.value)}
               disabled={isAnonymous || isCampaignEnded}
             />
-            <div className="sponsor-anonymous-box" style={{ marginTop: '0.5rem' }}>
-              <label className="register-terms" style={{ margin: 0, cursor: isCampaignEnded ? 'not-allowed' : 'pointer' }}>
+            <div className="sponsor-anonymous-box mt-sm">
+              <label className="register-terms sponsor-terms-label" style={{ cursor: isCampaignEnded ? 'not-allowed' : 'pointer' }}>
                 <input
                   type="checkbox"
                   checked={isAnonymous}
@@ -428,8 +404,8 @@ const RegisterSponsor = () => {
             <div>Chủ tài khoản: <strong>TRUONG CHUYEN BIET NGUYEN DINH CHIEU</strong></div>
             <div>
               Nội dung chuyển khoản:{' '}
-              <code style={{ background: '#fff', padding: '2px 6px', borderRadius: '4px', border: '1px solid #ced4da' }}>
-                TT {selectedCampaign?.maBaiTaiTro || ''} {user?.sdt || user?.email || 'DONOR'}
+              <code className="sponsor-bank-code">
+                TT DUAN{selectedCampaign?.maBaiTaiTro || ''} {user?.sdt || user?.email || 'DONOR'}
               </code>
             </div>
           </div>
@@ -450,7 +426,7 @@ const RegisterSponsor = () => {
                   style={{ display: 'none' }}
                 />
               </label>
-              <span style={{ fontSize: '0.85rem', color: '#666' }}>Hoặc dán đường dẫn ảnh:</span>
+              <span className="receipt-upload-hint">Hoặc dán đường dẫn ảnh:</span>
               <Input
                 name="anhGiaoDichUrl"
                 placeholder="https://... (đường dẫn hình ảnh)"
@@ -468,14 +444,11 @@ const RegisterSponsor = () => {
 
             {/* Preview ảnh giao dịch */}
             {anhPreview && (
-              <div
-                className="receipt-preview-box"
-                style={{ marginTop: '0.75rem', position: 'relative', display: 'inline-block' }}
-              >
+              <div className="receipt-preview-box">
                 <img
                   src={anhPreview}
                   alt="Ảnh giao dịch"
-                  style={{ maxHeight: '180px', borderRadius: '8px', border: '1px solid #ddd' }}
+                  className="receipt-preview-img"
                 />
                 <button
                   type="button"
@@ -484,21 +457,7 @@ const RegisterSponsor = () => {
                     setReceiptFileName('');
                     setAnhGiaoDichUrl('');
                   }}
-                  style={{
-                    position: 'absolute',
-                    top: '6px',
-                    right: '6px',
-                    background: 'rgba(0,0,0,0.6)',
-                    color: '#fff',
-                    border: 'none',
-                    borderRadius: '50%',
-                    width: '24px',
-                    height: '24px',
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
+                  className="receipt-remove-btn"
                   title="Xóa ảnh"
                 >
                   <FiX />

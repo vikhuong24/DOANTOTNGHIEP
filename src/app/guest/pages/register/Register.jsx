@@ -6,7 +6,7 @@ import Button from '../../../../components/Button/Button';
 import { useNotification } from '../../../../components/Notification/Notification';
 import { useAuth } from '../../../../contexts/AuthContext';
 import { validateEmail, validatePhone, validatePassword, validateRequired } from '../../../../utils/validators';
-import { FiHeart, FiCheckCircle, FiShield, FiUserPlus, FiArrowRight } from 'react-icons/fi';
+import { FiHeart, FiFileText, FiCheckCircle, FiShield, FiUserPlus, FiArrowLeft, FiArrowRight } from 'react-icons/fi';
 import './Register.css';
 
 const Register = () => {
@@ -26,7 +26,6 @@ const Register = () => {
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
 
-  // Nếu đã đăng nhập thì chuyển hướng sang trang khám phá chiến dịch
   useEffect(() => {
     if (isAuthenticated) {
       navigate('/campaigns', { replace: true });
@@ -66,7 +65,7 @@ const Register = () => {
     }
 
     if (!formData.agreeTerms) {
-      newErrors.agreeTerms = 'Bạn cần đồng ý với điều khoản sử dụng và quy chế gây quỹ';
+      newErrors.agreeTerms = 'Bạn cần đồng ý với quy chế minh bạch tài trợ của trường';
     }
 
     setErrors(newErrors);
@@ -91,7 +90,6 @@ const Register = () => {
     } catch (err) {
       const newErrors = {};
 
-      // Xử lý lỗi theo trường từ Backend trả về
       if (err?.errors && typeof err.errors === 'object') {
         if (err.errors.hoTen) newErrors.hoten = err.errors.hoTen;
         if (err.errors.email) newErrors.email = err.errors.email;
@@ -99,7 +97,6 @@ const Register = () => {
         if (err.errors.matKhau) newErrors.matkhau = err.errors.matKhau;
       }
 
-      // Xử lý trường hợp email đã tồn tại (ErrorCode 1002)
       if (err?.code === 1002 || (err?.message && err.message.toLowerCase().includes('email'))) {
         newErrors.email = err.message || 'Email này đã được đăng ký trong hệ thống!';
       }
@@ -114,168 +111,164 @@ const Register = () => {
   };
 
   return (
-    <div className="register-split-page">
-      <div className="register-split-container">
-        {/* Cột trái: Giới thiệu sứ mệnh trường */}
-        <div className="register-showcase-panel">
-          <div className="register-showcase-content">
-            <div className="register-badge">
-              <FiHeart /> Trường PT Chuyên Biệt Nguyễn Đình Chiểu — Đà Nẵng
-            </div>
-            <h1 className="register-showcase-title">
-              Mỗi Tấm Lòng Vàng — Một Điểm Tựa Cho Tương Lai
-            </h1>
-            <p className="register-showcase-desc">
-              Gia nhập cộng đồng Nhà hảo tâm để trực tiếp theo dõi từng đồng đóng góp của bạn biến thành sách chữ nổi, máy trợ thính và những suất học bổng đầy yêu thương cho các em học sinh.
-            </p>
+    <div className="auth-split-page">
+      <div className="auth-split-wrapper">
+        {/* Sub-header */}
+        <div className="auth-sub-header">
+          <Link to="/campaigns" className="auth-brand">
+            <span className="auth-brand-icon">
+              <FiHeart />
+            </span>
+            <span className="auth-brand-text">
+              <strong>Quỹ Trường PT Chuyên Biệt Nguyễn Đình Chiểu</strong>
+              <small>Thành phố Đà Nẵng</small>
+            </span>
+          </Link>
 
-            <div className="register-benefit-list">
-              <div className="benefit-item">
-                <FiCheckCircle className="benefit-icon" />
-                <div>
-                  <strong>Minh bạch tuyệt đối:</strong> Tra cứu sao kê tự động theo thời gian thực và xem minh chứng trao quà có chữ ký xác nhận.
-                </div>
-              </div>
-              <div className="benefit-item">
-                <FiShield className="benefit-icon" />
-                <div>
-                  <strong>Bảo vệ quyền lợi học sinh:</strong> Tuân thủ tiêu chuẩn an toàn thông tin trẻ khuyết tật theo quy định pháp luật.
-                </div>
-              </div>
-              <div className="benefit-item">
-                <FiHeart className="benefit-icon" />
-                <div>
-                  <strong>Đề xuất hỗ trợ theo ý nguyện:</strong> Linh hoạt đăng ký tài trợ bằng tiền mặt, hiện vật hoặc dự án chuyên biệt.
-                </div>
-              </div>
-            </div>
-
-            <div className="register-quote">
-              <em>"Sự tử tế, dù nhỏ bé đến đâu, cũng không bao giờ là lãng phí."</em>
-            </div>
+          <div className="auth-sub-actions">
+            <Link to="/login" className="auth-sub-link">Đã có tài khoản? Đăng nhập</Link>
+            <Link to="/campaigns" className="auth-home-btn">
+              <FiArrowLeft /> Trang chủ
+            </Link>
           </div>
         </div>
 
-        {/* Cột phải: Form Đăng ký */}
-        <div className="register-form-panel">
-          <div className="register-form-inner">
-            <div className="register-header-box">
-              <span className="register-tag">Đăng Ký Thành Viên</span>
-              <h2 className="register-heading">Tạo Tài Khoản Nhà Hảo Tâm</h2>
-              <p className="register-subtext">
-                Điền thông tin để bắt đầu hành trình thiện nguyện cùng nhà trường
-              </p>
+        <div className="auth-split-grid">
+          {/* Cột trái: Giới thiệu lợi ích */}
+          <div className="auth-info-panel">
+            <h1 className="auth-info-title">
+              Mỗi tấm lòng vàng — <span className="auth-accent">Một điểm tựa cho tương lai</span>
+            </h1>
+            <p className="auth-info-desc">
+              Gia nhập cộng đồng Nhà hảo tâm để trực tiếp theo dõi từng khoản đóng góp biến thành sách chữ nổi Braille, thiết bị trợ thính và học bổng cho các em học sinh.
+            </p>
+
+            <div className="reg-benefit-list">
+              <div className="reg-benefit-card">
+                <span className="auth-feature-icon auth-feature-icon--indigo"><FiFileText /></span>
+                <div>
+                  <div className="auth-feature-title">Tra cứu sao kê thời gian thực</div>
+                  <div className="auth-feature-sub">Xem toàn bộ lịch sử tiếp nhận và chứng từ giải ngân của từng chiến dịch.</div>
+                </div>
+              </div>
+
+              <div className="reg-benefit-card">
+                <span className="auth-feature-icon auth-feature-icon--teal"><FiCheckCircle /></span>
+                <div>
+                  <div className="auth-feature-title">Theo dõi tiến trình dự án đã ủng hộ</div>
+                  <div className="auth-feature-sub">Nhận cập nhật minh chứng trao quà có đối soát từ nhà trường và phụ huynh.</div>
+                </div>
+              </div>
+
+              <div className="reg-benefit-card">
+                <span className="auth-feature-icon auth-feature-icon--amber"><FiShield /></span>
+                <div>
+                  <div className="auth-feature-title">Đề xuất tài trợ linh hoạt</div>
+                  <div className="auth-feature-sub">Chủ động gửi đề xuất hỗ trợ tiền mặt, hiện vật hoặc thiết bị chuyên biệt.</div>
+                </div>
+              </div>
+            </div>
+
+            <div className="reg-quote-box">
+              "Sự tử tế, dù nhỏ bé đến đâu, cũng không bao giờ là lãng phí."
+            </div>
+          </div>
+
+          {/* Cột phải: Form Đăng ký */}
+          <div className="auth-form-card">
+            <div className="auth-form-header">
+              <h2>Tạo Tài Khoản Nhà Hảo Tâm</h2>
+              <p>Điền thông tin cá nhân hoặc tổ chức để bắt đầu đồng hành cùng nhà trường.</p>
             </div>
 
             {errors.general && (
-              <div
-                style={{
-                  background: '#fef2f2',
-                  border: '1px solid #fecaca',
-                  color: '#dc2626',
-                  padding: '10px 14px',
-                  borderRadius: '8px',
-                  marginBottom: '16px',
-                  fontSize: '14px',
-                }}
-              >
-                {errors.general}
-              </div>
+              <div className="auth-error-alert">{errors.general}</div>
             )}
 
-            <form onSubmit={handleSubmit} className="register-form-body" noValidate>
+            <form onSubmit={handleSubmit} className="auth-form-body">
               <Input
                 label="Họ và tên của bạn hoặc Tổ chức"
                 name="hoten"
-                placeholder="Ví dụ: Nguyễn Văn An / Quỹ Thiện Tâm"
                 value={formData.hoten}
                 onChange={handleChange}
+                placeholder="Ví dụ: Nguyễn Văn An / Quỹ Thiện Tâm"
                 error={errors.hoten}
                 required
               />
 
-              <div className="form-two-fields">
+              <div className="reg-two-cols">
                 <Input
+                  type="email"
                   label="Địa chỉ Email"
                   name="email"
-                  type="email"
-                  placeholder="name@example.com"
                   value={formData.email}
                   onChange={handleChange}
+                  placeholder="email@example.com"
                   error={errors.email}
                   required
                 />
-
                 <Input
                   label="Số điện thoại"
                   name="sdt"
-                  type="tel"
-                  placeholder="0905xxxxxx"
                   value={formData.sdt}
                   onChange={handleChange}
+                  placeholder="0905xxxxxx"
                   error={errors.sdt}
                   required
                 />
               </div>
 
-              <div className="form-two-fields">
+              <div className="reg-two-cols">
                 <Input
+                  type="password"
                   label="Mật khẩu"
                   name="matkhau"
-                  type="password"
-                  placeholder="Tối thiểu 6 ký tự"
                   value={formData.matkhau}
                   onChange={handleChange}
+                  placeholder="Tối thiểu 6 ký tự"
                   error={errors.matkhau}
                   required
                 />
-
                 <Input
+                  type="password"
                   label="Xác nhận mật khẩu"
                   name="xacnhanMatkhau"
-                  type="password"
-                  placeholder="Nhập lại mật khẩu"
                   value={formData.xacnhanMatkhau}
                   onChange={handleChange}
+                  placeholder="Nhập lại mật khẩu"
                   error={errors.xacnhanMatkhau}
                   required
                 />
               </div>
 
-              {/* Điều khoản */}
-              <div className="terms-checkbox-wrap">
-                <label className="terms-label">
-                  <input
-                    type="checkbox"
-                    name="agreeTerms"
-                    checked={formData.agreeTerms}
-                    onChange={handleChange}
-                  />
-                  <span>
-                    Tôi cam kết thông tin cung cấp là chính xác và đồng ý với{' '}
-                    <Link to="/statement" target="_blank" className="terms-link">
-                      quy chế minh bạch tài trợ
-                    </Link>{' '}
-                    của trường.
-                  </span>
-                </label>
-                {errors.agreeTerms && <p className="input-error">{errors.agreeTerms}</p>}
-              </div>
+              <label className="reg-checkbox-wrap">
+                <input
+                  type="checkbox"
+                  name="agreeTerms"
+                  checked={formData.agreeTerms}
+                  onChange={handleChange}
+                />
+                <span>
+                  Tôi cam kết thông tin cung cấp là chính xác và đồng ý với{' '}
+                  <strong>quy chế minh bạch tài trợ</strong> của trường.
+                </span>
+              </label>
+              {errors.agreeTerms && <span className="reg-terms-err">{errors.agreeTerms}</span>}
 
               <Button
                 type="submit"
                 variant="primary"
-                fullWidth
                 size="lg"
+                fullWidth
                 loading={loading}
               >
                 <FiUserPlus /> Hoàn tất đăng ký tài khoản
               </Button>
             </form>
 
-            <div className="register-footer-links">
-              <span>Đã có tài khoản trên hệ thống?</span>
-              <Link to="/login" className="login-now-link">
+            <div className="auth-form-footer">
+              Đã có tài khoản trên hệ thống?{' '}
+              <Link to="/login" className="auth-link-strong">
                 Đăng nhập ngay <FiArrowRight />
               </Link>
             </div>

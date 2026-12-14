@@ -18,7 +18,7 @@ import Loading from '../../../../components/Loading/Loading';
 import EmptyState from '../../../../components/EmptyState/EmptyState';
 import ProgressBar from '../../../../components/ProgressBar/ProgressBar';
 import { useNotification } from '../../../../components/Notification/Notification';
-import { formatDate, formatCurrency, formatImageUrl } from '../../../../utils/formatters';
+import { formatDate, formatCurrency, formatImageUrl, DEFAULT_FALLBACK_IMAGE } from '../../../../utils/formatters';
 import {
   FiEdit2,
   FiExternalLink,
@@ -179,7 +179,7 @@ const CampaignUpdate = () => {
       }
     } catch (err) {
       addToast(
-        err?.message || 'Backend chưa hỗ trợ upload trực tiếp, vui lòng dán URL ảnh hoặc đường dẫn /images/...',
+        err?.message || 'Tải ảnh lên thất bại, vui lòng dán URL ảnh hoặc đường dẫn /uploads/...',
         'warning'
       );
     } finally {
@@ -242,7 +242,7 @@ const CampaignUpdate = () => {
       case 'NHAP':
         return <span className="status-badge badge--draft">Bản nháp</span>;
       case 'TUCHOI':
-        return <span className="status-badge badge--danger" style={{ background: '#ffe3e3', color: '#c92a2a' }}>Từ chối</span>;
+        return <span className="status-badge badge--danger campaign-reject-badge">Từ chối</span>;
       default:
         return <span className="status-badge">{s}</span>;
     }
@@ -266,7 +266,7 @@ const CampaignUpdate = () => {
             className="campaign-mini-thumb"
             onError={(e) => {
               e.currentTarget.onerror = null;
-              e.currentTarget.src = '/images/minhchungmau.jpg';
+              e.currentTarget.src = DEFAULT_FALLBACK_IMAGE;
             }}
           />
           <div>
@@ -384,14 +384,13 @@ const CampaignUpdate = () => {
         </div>
       </div>
 
-      <div className="tabs-container" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
+      <div className="tabs-container campaign-toolbar">
         <Tabs tabs={TABS} active={activeTab} onChange={setActiveTab} />
-        <div style={{ position: 'relative', minWidth: '250px' }}>
-          <FiSearch style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: '#888' }} />
+        <div className="campaign-search-wrap">
+          <FiSearch className="campaign-search-icon" />
           <input
             type="text"
-            className="input-field"
-            style={{ paddingLeft: '36px' }}
+            className="input-field campaign-search-input"
             placeholder="Tìm theo tên hoặc mã bài..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
@@ -403,7 +402,7 @@ const CampaignUpdate = () => {
         {loading ? (
           <Loading rows={5} type="skeleton" />
         ) : error ? (
-          <div style={{ padding: '2rem' }}>
+          <div className="campaign-error-wrap">
             <EmptyState
               title="Lỗi tải danh sách chiến dịch"
               description={error}
@@ -450,51 +449,51 @@ const CampaignUpdate = () => {
         {detailLoading && !detailItem ? (
           <Loading text="Đang tải chi tiết chiến dịch..." />
         ) : detailItem && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-            <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap', alignItems: 'flex-start' }}>
+          <div className="campaign-detail-body">
+            <div className="campaign-detail-top">
               <img
                 src={formatImageUrl(detailItem.anhBia || detailItem.anhbia)}
                 alt={detailItem.tieuDe}
-                style={{ width: '200px', height: '130px', objectFit: 'cover', borderRadius: '8px', border: '1px solid #e9ecef' }}
+                className="campaign-detail-cover"
                 onError={(e) => {
                   e.currentTarget.onerror = null;
-                  e.currentTarget.src = '/images/minhchungmau.jpg';
+                  e.currentTarget.src = DEFAULT_FALLBACK_IMAGE;
                 }}
               />
-              <div style={{ flex: 1, minWidth: '240px' }}>
-                <div style={{ marginBottom: '0.5rem' }}>
+              <div className="campaign-detail-info">
+                <div className="mb-sm">
                   {getStatusBadge(detailItem.trangThai || detailItem.trangthai)}
                 </div>
-                <h3 style={{ margin: '0 0 0.5rem 0', fontSize: '1.15rem' }}>{detailItem.tieuDe || detailItem.tieude}</h3>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '0.9rem', color: '#555' }}>
+                <h3 className="campaign-detail-title">{detailItem.tieuDe || detailItem.tieude}</h3>
+                <div className="campaign-detail-meta">
                   <div>
-                    <FiUser style={{ verticalAlign: 'middle', marginRight: '6px' }} />
+                    <FiUser className="campaign-detail-icon" />
                     Cán bộ phụ trách: <strong>{detailItem.tenCanBo || 'Cán bộ gây quỹ'}</strong>
                   </div>
                   <div>
-                    <FiCalendar style={{ verticalAlign: 'middle', marginRight: '6px' }} />
+                    <FiCalendar className="campaign-detail-icon" />
                     Thời gian: <strong>{formatDate(detailItem.ngayBatDau)}</strong> đến <strong>{formatDate(detailItem.ngayKetThuc)}</strong>
                   </div>
                 </div>
               </div>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', background: '#f8f9fa', padding: '0.85rem 1rem', borderRadius: '8px' }}>
+            <div className="campaign-detail-stats">
               <div>
-                <div style={{ fontSize: '0.8rem', color: '#666' }}>Mục tiêu vận động</div>
-                <div style={{ fontSize: '1.1rem', fontWeight: 700 }}>{formatCurrency(detailItem.mucTieu || 0)}</div>
+                <div className="campaign-detail-stat-label">Mục tiêu vận động</div>
+                <div className="campaign-detail-stat-value">{formatCurrency(detailItem.mucTieu || 0)}</div>
               </div>
               <div>
-                <div style={{ fontSize: '0.8rem', color: '#666' }}>Đã tiếp nhận thực tế</div>
-                <div style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--success)' }}>
+                <div className="campaign-detail-stat-label">Đã tiếp nhận thực tế</div>
+                <div className="campaign-detail-stat-value campaign-detail-stat-value--success">
                   {formatCurrency(detailItem.tongTienDaNhan || 0)}
                 </div>
               </div>
             </div>
 
             <div>
-              <h4 style={{ fontSize: '0.95rem', marginBottom: '0.4rem' }}>Nội dung kêu gọi chi tiết:</h4>
-              <p style={{ whiteSpace: 'pre-line', color: '#333', lineHeight: 1.6, margin: 0 }}>
+              <h4 className="campaign-detail-content-title">Nội dung kêu gọi chi tiết:</h4>
+              <p className="campaign-detail-content-text">
                 {detailItem.noiDung || detailItem.noidung}
               </p>
             </div>
@@ -573,10 +572,10 @@ const CampaignUpdate = () => {
 
           <div className="input-wrap">
             <label className="input-label">Ảnh bìa chiến dịch</label>
-            <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', marginBottom: '0.5rem' }}>
+            <div className="campaign-edit-cover-row">
               <label
-                className="btn btn--outline btn--sm"
-                style={{ cursor: uploadingCover ? 'not-allowed' : 'pointer', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+                className="btn btn--outline btn--sm campaign-edit-cover-btn"
+                style={{ cursor: uploadingCover ? 'not-allowed' : 'pointer' }}
               >
                 <FiUpload /> {uploadingCover ? 'Đang tải lên...' : 'Chọn ảnh mới từ máy'}
                 <input
@@ -591,10 +590,10 @@ const CampaignUpdate = () => {
                 <img
                   src={formatImageUrl(editForm.anhbia)}
                   alt="Preview"
-                  style={{ height: '36px', width: '54px', objectFit: 'cover', borderRadius: '4px', border: '1px solid #ddd' }}
+                  className="campaign-edit-cover-thumb"
                   onError={(e) => {
                     e.currentTarget.onerror = null;
-                    e.currentTarget.src = '/images/minhchungmau.jpg';
+                    e.currentTarget.src = DEFAULT_FALLBACK_IMAGE;
                   }}
                 />
               )}
@@ -602,7 +601,7 @@ const CampaignUpdate = () => {
             <Input
               value={editForm.anhbia}
               onChange={(e) => setEditForm({ ...editForm, anhbia: e.target.value })}
-              placeholder="https://... hoặc /images/... hoặc /uploads/..."
+              placeholder="https://... hoặc /uploads/campaigns/..."
             />
           </div>
 

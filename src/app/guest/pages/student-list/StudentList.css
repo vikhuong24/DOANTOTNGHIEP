@@ -10,11 +10,11 @@
    ==================================================== */
 .student-hero-section {
   background: linear-gradient(135deg, #f0f7f3 0%, #ffffff 60%, #e8f4ec 100%);
-  border: 1px solid rgba(46, 125, 91, 0.15);
+  border: 1px solid rgba(55, 48, 163, 0.15);
   border-radius: 20px;
   padding: 2.5rem 2rem;
   margin-bottom: 2rem;
-  box-shadow: 0 4px 20px rgba(46, 125, 91, 0.05);
+  box-shadow: 0 4px 20px rgba(55, 48, 163, 0.05);
   position: relative;
   overflow: hidden;
 }
@@ -26,7 +26,7 @@
   right: -60px;
   width: 220px;
   height: 220px;
-  background: radial-gradient(circle, rgba(46, 125, 91, 0.08) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(55, 48, 163, 0.08) 0%, transparent 70%);
   border-radius: 50%;
   pointer-events: none;
 }
@@ -39,8 +39,8 @@
 
 .school-indicator {
   display: inline-block;
-  background: rgba(46, 125, 91, 0.12);
-  color: var(--primary, #2e7d5b);
+  background: rgba(55, 48, 163, 0.12);
+  color: var(--primary, #3730A3);
   font-weight: 700;
   font-size: 0.8rem;
   text-transform: uppercase;
@@ -48,7 +48,7 @@
   padding: 0.35rem 0.95rem;
   border-radius: 100px;
   margin-bottom: 0.85rem;
-  border: 1px solid rgba(46, 125, 91, 0.2);
+  border: 1px solid rgba(55, 48, 163, 0.2);
 }
 
 .student-hero-heading {
@@ -84,19 +84,19 @@
   background: #ffffff;
   padding: 0.5rem 1.15rem;
   border-radius: 50px;
-  border: 1px solid rgba(46, 125, 91, 0.2);
+  border: 1px solid rgba(55, 48, 163, 0.2);
   font-size: 0.875rem;
   color: #2d3748;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
 }
 
 .quick-kpi-pill .kpi-icon {
-  color: var(--primary, #2e7d5b);
+  color: var(--primary, #3730A3);
   font-size: 1.05rem;
 }
 
 .quick-kpi-pill strong {
-  color: var(--primary, #2e7d5b);
+  color: var(--primary, #3730A3);
   font-weight: 700;
 }
 
@@ -133,7 +133,7 @@
 }
 
 .filter-title-icon {
-  color: var(--primary, #2e7d5b);
+  color: var(--primary, #3730A3);
   font-size: 1.2rem;
 }
 
@@ -189,7 +189,7 @@
 
 .toggle-btn.active {
   background: #ffffff;
-  color: var(--primary, #2e7d5b);
+  color: var(--primary, #3730A3);
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
 }
 
@@ -217,7 +217,7 @@
 }
 
 .form-control-label svg {
-  color: var(--primary, #2e7d5b);
+  color: var(--primary, #3730A3);
 }
 
 /* Ô Input Tìm kiếm - Không bị che chữ */
@@ -258,12 +258,12 @@
 
 .search-input-field:focus {
   background: #ffffff;
-  border-color: var(--primary, #2e7d5b);
-  box-shadow: 0 0 0 3px rgba(46, 125, 91, 0.12);
+  border-color: var(--primary, #3730A3);
+  box-shadow: 0 0 0 3px rgba(55, 48, 163, 0.12);
 }
 
 .search-input-wrapper:focus-within .search-field-icon {
-  color: var(--primary, #2e7d5b);
+  color: var(--primary, #3730A3);
 }
 
 .search-clear-btn {
@@ -329,8 +329,8 @@
 
 .custom-select-input:focus {
   background: #ffffff;
-  border-color: var(--primary, #2e7d5b);
-  box-shadow: 0 0 0 3px rgba(46, 125, 91, 0.12);
+  border-color: var(--primary, #3730A3);
+  box-shadow: 0 0 0 3px rgba(55, 48, 163, 0.12);
 }
 
 .custom-select-input option {
@@ -353,7 +353,7 @@
 }
 
 .result-count strong {
-  color: var(--primary, #2e7d5b);
+  color: var(--primary, #3730A3);
   font-weight: 700;
 }
 
@@ -367,7 +367,7 @@
 }
 
 .privacy-badge svg {
-  color: var(--primary, #2e7d5b);
+  color: var(--primary, #3730A3);
 }
 
 /* ====================================================
@@ -393,8 +393,8 @@
 
 .student-profile-card:hover {
   transform: translateY(-4px);
-  box-shadow: 0 10px 25px rgba(46, 125, 91, 0.1);
-  border-color: rgba(46, 125, 91, 0.35);
+  box-shadow: 0 10px 25px rgba(55, 48, 163, 0.1);
+  border-color: rgba(55, 48, 163, 0.35);
 }
 
 .student-card-header {
@@ -589,7 +589,7 @@
   align-items: center;
   justify-content: center;
   gap: 0.45rem;
-  background: var(--primary, #2e7d5b);
+  background: var(--primary, #3730A3);
   color: #ffffff;
   border: none;
   border-radius: 9px;
@@ -602,7 +602,7 @@
 
 .btn-support-student:hover {
   background: #236348;
-  box-shadow: 0 4px 12px rgba(46, 125, 91, 0.25);
+  box-shadow: 0 4px 12px rgba(55, 48, 163, 0.25);
 }
 
 /* ====================================================
@@ -697,9 +697,9 @@
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  background: rgba(46, 125, 91, 0.1);
-  color: var(--primary, #2e7d5b);
-  border: 1px solid rgba(46, 125, 91, 0.25);
+  background: rgba(55, 48, 163, 0.1);
+  color: var(--primary, #3730A3);
+  border: 1px solid rgba(55, 48, 163, 0.25);
   border-radius: 7px;
   padding: 0.4rem 0.75rem;
   font-size: 0.8rem;
@@ -709,7 +709,7 @@
 }
 
 .btn-table-action:hover {
-  background: var(--primary, #2e7d5b);
+  background: var(--primary, #3730A3);
   color: #ffffff;
 }
 
@@ -739,7 +739,7 @@
 
 .privacy-footer-card {
   background: #f0f7f3;
-  border: 1.5px solid rgba(46, 125, 91, 0.25);
+  border: 1.5px solid rgba(55, 48, 163, 0.25);
   border-radius: 14px;
   padding: 1.25rem 1.5rem;
   display: flex;
@@ -749,7 +749,7 @@
 
 .privacy-footer-icon-wrap {
   background: #ffffff;
-  color: var(--primary, #2e7d5b);
+  color: var(--primary, #3730A3);
   width: 36px;
   height: 36px;
   border-radius: 10px;
@@ -831,4 +831,43 @@
     flex-direction: column;
     gap: 0.75rem;
   }
+}
+
+.guest-student-col-stt {
+  width: 60px;
+  text-align: center;
+}
+
+.guest-student-col-code {
+  width: 100px;
+  text-align: center;
+}
+
+.guest-student-col-name {
+  min-width: 180px;
+}
+
+.guest-student-col-gender {
+  width: 90px;
+  text-align: center;
+}
+
+.guest-student-col-class {
+  width: 100px;
+  text-align: center;
+}
+
+.guest-student-col-support {
+  width: 180px;
+}
+
+.guest-student-col-action {
+  width: 140px;
+  text-align: center;
+}
+
+.guest-student-cell-stt {
+  text-align: center;
+  color: #6b7280;
+  font-weight: 600;
 }

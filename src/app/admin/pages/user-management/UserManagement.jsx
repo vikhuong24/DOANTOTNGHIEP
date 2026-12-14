@@ -102,7 +102,7 @@ const UserFormFields = ({ form, formErrors, roles, modalType, isSelfEdit, onChan
           ))}
         </select>
         {isSelfEdit && (
-          <small style={{ color: '#888' }}>Không thể tự thay đổi vai trò của chính tài khoản đang đăng nhập.</small>
+          <small className="text-muted">Không thể tự thay đổi vai trò của chính tài khoản đang đăng nhập.</small>
         )}
       </div>
       <div className="um-form__field">
@@ -372,7 +372,7 @@ const UserManagement = () => {
         footer={<Button variant="outline" onClick={closeModal}>Đóng</Button>}
       >
         {selectedUser && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem', fontSize: '0.92rem' }}>
+          <div className="um-detail-list">
             <div><strong>Mã người dùng:</strong> #{selectedUser.maNguoiDung}</div>
             <div><strong>Họ và tên:</strong> {selectedUser.hoten}</div>
             <div><strong>Tên đăng nhập:</strong> {selectedUser.tenDangNhap || '—'}</div>

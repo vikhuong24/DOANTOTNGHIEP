@@ -46,3 +46,91 @@
   margin-top: 0.5rem;
   list-style: disc;
 }
+
+.propose-guidelines-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+}
+
+.propose-success-card {
+  text-align: center;
+  padding: 2.5rem 1.5rem;
+}
+
+.propose-success-icon {
+  color: #2b8a3e;
+  font-size: 3.5rem;
+  margin-bottom: 1rem;
+}
+
+.propose-success-title {
+  color: #2b8a3e;
+  margin-bottom: 0.5rem;
+}
+
+.propose-success-desc {
+  color: #495057;
+  font-size: 1rem;
+  max-width: 540px;
+  margin: 0 auto 1.5rem;
+}
+
+.propose-success-box {
+  background-color: #f8f9fa;
+  border: 1px solid #e9ecef;
+  border-radius: 8px;
+  padding: 1.25rem;
+  max-width: 500px;
+  margin: 0 auto 2rem;
+  text-align: left;
+}
+
+.propose-success-row {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+}
+
+.propose-success-row:last-child {
+  margin-bottom: 0;
+}
+
+.propose-success-label {
+  color: #666;
+}
+
+.propose-success-value-title {
+  max-width: 300px;
+  text-align: right;
+}
+
+.propose-success-amount {
+  color: var(--primary);
+  font-size: 1.1rem;
+}
+
+.propose-success-actions {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.propose-ended-alert {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0.85rem 1rem;
+  background-color: #fff3bf;
+  border: 1px solid #ffe066;
+  border-radius: 8px;
+  color: #d9480f;
+  margin-bottom: 1.25rem;
+  font-weight: 600;
+}
+
+.propose-submit-wrap {
+  margin-top: 1.25rem;
+}

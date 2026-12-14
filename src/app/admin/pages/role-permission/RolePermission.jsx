@@ -75,13 +75,13 @@ const RolePermission = () => {
           <h1>Quản lý vai trò & phân quyền hệ thống</h1>
           <p>Danh mục vai trò thực tế từ hệ thống (GET /admin/roles) và ma trận phân quyền theo chuẩn bảo mật Backend</p>
         </div>
-        <div className="rp-actions" style={{ display: 'flex', alignItems: 'center', gap: 8, color: 'var(--primary)', fontWeight: 600 }}>
+        <div className="rp-actions rp-readonly-note">
           <FiShield /> Chỉ xem (Phân quyền cố định tại Backend)
         </div>
       </div>
 
-      <div className="rp-table-wrap" style={{ marginBottom: '1.5rem', padding: '1rem' }}>
-        <h3 style={{ marginTop: 0, marginBottom: '0.75rem' }}>Danh mục vai trò ({roles.length})</h3>
+      <div className="rp-table-wrap rp-roles-card">
+        <h3 className="rp-roles-title">Danh mục vai trò ({roles.length})</h3>
         <Table
           columns={roleTableColumns}
           data={roles}

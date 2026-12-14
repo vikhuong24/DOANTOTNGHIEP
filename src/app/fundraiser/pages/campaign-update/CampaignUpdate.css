@@ -100,3 +100,137 @@
   flex-direction: column;
   gap: 1.25rem;
 }
+
+.campaign-reject-badge {
+  background: #ffe3e3;
+  color: #c92a2a;
+}
+
+.campaign-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.campaign-search-wrap {
+  position: relative;
+  min-width: 250px;
+}
+
+.campaign-search-icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #888;
+}
+
+.campaign-search-input {
+  padding-left: 36px;
+}
+
+.campaign-error-wrap {
+  padding: 2rem;
+}
+
+.campaign-detail-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.campaign-detail-top {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+
+.campaign-detail-cover {
+  width: 200px;
+  height: 130px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid #e9ecef;
+}
+
+.campaign-detail-info {
+  flex: 1;
+  min-width: 240px;
+}
+
+.campaign-detail-title {
+  margin: 0 0 0.5rem 0;
+  font-size: 1.15rem;
+}
+
+.campaign-detail-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.9rem;
+  color: #555;
+}
+
+.campaign-detail-icon {
+  vertical-align: middle;
+  margin-right: 6px;
+}
+
+.campaign-detail-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  background: #f8f9fa;
+  padding: 0.85rem 1rem;
+  border-radius: 8px;
+}
+
+.campaign-detail-stat-label {
+  font-size: 0.8rem;
+  color: #666;
+}
+
+.campaign-detail-stat-value {
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.campaign-detail-stat-value--success {
+  color: var(--success);
+}
+
+.campaign-detail-content-title {
+  font-size: 0.95rem;
+  margin-bottom: 0.4rem;
+}
+
+.campaign-detail-content-text {
+  white-space: pre-line;
+  color: #333;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.campaign-edit-cover-row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+
+.campaign-edit-cover-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.campaign-edit-cover-thumb {
+  height: 36px;
+  width: 54px;
+  object-fit: cover;
+  border-radius: 4px;
+  border: 1px solid #ddd;
+}

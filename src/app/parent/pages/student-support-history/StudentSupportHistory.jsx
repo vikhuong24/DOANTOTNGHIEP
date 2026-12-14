@@ -13,7 +13,7 @@ import EmptyState from '../../../../components/EmptyState/EmptyState';
 import Modal from '../../../../components/Modal/Modal';
 import Lightbox from '../../../../components/Lightbox/Lightbox';
 import { useNotification } from '../../../../components/Notification/Notification';
-import { formatCurrency, formatDate } from '../../../../utils/formatters';
+import { formatCurrency, formatDate, DEFAULT_FALLBACK_IMAGE } from '../../../../utils/formatters';
 import { FiEye, FiAlertCircle, FiCheckCircle, FiUser, FiClock, FiFileText } from 'react-icons/fi';
 import './StudentSupportHistory.css';
 
@@ -399,21 +399,21 @@ const StudentSupportHistory = () => {
                         }}
                       >
                         {isPdf ? (
-                          <div style={{ padding: '1.5rem', textAlign: 'center', color: 'var(--primary)' }}>
+                          <div className="evidence-pdf-box">
                             <FiFileText size={32} />
-                            <div style={{ fontSize: '0.8rem', marginTop: '4px' }}>
+                            <div className="evidence-pdf-caption">
                               {evi.moTa || 'Xem tệp PDF'}
                             </div>
                           </div>
                         ) : (
                           <>
                             <img
-                              src={evi.duongDanTep || '/images/minhchungmau.jpg'}
+                              src={evi.duongDanTep || DEFAULT_FALLBACK_IMAGE}
                               alt={evi.moTa || 'Minh chứng'}
                               className="evidence-thumb-img"
                               onError={(e) => {
                                 e.currentTarget.onerror = null;
-                                e.currentTarget.src = '/images/minhchungmau.jpg';
+                                e.currentTarget.src = DEFAULT_FALLBACK_IMAGE;
                               }}
                             />
                             <span className="evidence-thumb-zoom">

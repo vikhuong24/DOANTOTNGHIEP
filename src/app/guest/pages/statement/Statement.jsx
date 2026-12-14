@@ -10,6 +10,17 @@ import { formatCurrency } from '../../../../utils/formatCurrency';
 import { formatDate } from '../../../../utils/formatDate';
 import './Statement.css';
 
+const RECONCILIATION_NOTE_REGEX = /(thực nhận|đối soát|khớp|đăng ký|sao kê)/i;
+
+const sanitizePublicNote = (note) => {
+  if (!note || typeof note !== 'string') return '';
+  const cleanedParts = note
+    .split('|')
+    .map((part) => part.trim())
+    .filter((part) => part && !RECONCILIATION_NOTE_REGEX.test(part));
+  return cleanedParts.join(' | ');
+};
+
 const Statement = () => {
   const [donations, setDonations] = useState([]);
   const [campaigns, setCampaigns] = useState([]);
@@ -142,8 +153,7 @@ const Statement = () => {
 
         {(selectedCampaign || fromDate || toDate) && (
           <button
-            className="btn btn--outline btn--sm"
-            style={{ height: '42px', marginTop: 'auto' }}
+            className="btn btn--outline btn--sm statement-clear-btn"
             onClick={() => {
               setSelectedCampaign('');
               setFromDate('');
@@ -159,7 +169,7 @@ const Statement = () => {
       {/* Table Card */}
       <div className="statement-table-card">
         {loading ? (
-          <div style={{ padding: '3rem 0' }}>
+          <div className="statement-loading-wrap">
             <Loading type="skeleton" rows={6} />
           </div>
         ) : error ? (
@@ -187,36 +197,30 @@ const Statement = () => {
               <table className="statement-table">
                 <thead>
                   <tr>
-                    <th style={{ width: '60px', textAlign: 'center' }}>STT</th>
-                    <th style={{ width: '130px' }}>Ngày tiếp nhận</th>
+                    <th className="statement-col-stt">STT</th>
+                    <th className="statement-col-date">Ngày tiếp nhận</th>
                     <th>Người ủng hộ</th>
-                    <th style={{ textAlign: 'right' }}>Số tiền (VNĐ)</th>
+                    <th className="statement-col-amount">Số tiền (VNĐ)</th>
                     <th>Chương trình / Dự án</th>
                     <th>Ghi chú</th>
-                    <th style={{ width: '150px', textAlign: 'center' }}>Trạng thái</th>
                   </tr>
                 </thead>
                 <tbody>
                   {filteredDonations.map((don, idx) => (
                     <tr key={don.maTaiTro}>
-                      <td style={{ textAlign: 'center', color: '#888' }}>{idx + 1}</td>
+                      <td className="statement-cell-stt">{idx + 1}</td>
                       <td>{don.ngayNhan ? formatDate(don.ngayNhan) : 'Mới đây'}</td>
-                      <td style={{ fontWeight: 600 }}>
+                      <td className="font-semibold">
                         {don.tenHienThi || 'Nhà hảo tâm ẩn danh'}
                       </td>
-                      <td style={{ textAlign: 'right', fontWeight: 700, color: 'var(--primary)' }}>
+                      <td className="statement-cell-amount">
                         {formatCurrency(don.soTienTt || 0)}
                       </td>
                       <td>
                         {don.tieuDeBaiTaiTro || `Dự án #${don.maBaiTaiTro || 'Toàn trường'}`}
                       </td>
-                      <td style={{ color: '#666', fontSize: '0.875rem' }}>
-                        {don.ghiChu || '—'}
-                      </td>
-                      <td style={{ textAlign: 'center' }}>
-                        <span className="badge badge--success">
-                          Đã tiếp nhận thực tế
-                        </span>
+                      <td className="statement-cell-note">
+                        {sanitizePublicNote(don.ghiChu) || '—'}
                       </td>
                     </tr>
                   ))}
@@ -234,7 +238,7 @@ const Statement = () => {
             </div>
 
             {totalPages > 1 && (
-              <div style={{ padding: '1rem', borderTop: '1px solid #f0f0f0' }}>
+              <div className="statement-pagination-wrap">
                 <Pagination
                   page={currentPage}
                   totalPages={totalPages}

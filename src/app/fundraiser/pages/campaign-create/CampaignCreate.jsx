@@ -5,26 +5,26 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../../../contexts/AuthContext';
 import { createCampaign } from '../../../../services/campaignService';
 import { uploadImage } from '../../../../services/fileService';
-import { generateCampaignContent } from '../../../../services/assistantService';
 import { useNotification } from '../../../../components/Notification/Notification';
 import { formatImageUrl } from '../../../../utils/formatters';
 import Card from '../../../../components/Card/Card';
 import Input from '../../../../components/Input/Input';
 import Button from '../../../../components/Button/Button';
-import Modal from '../../../../components/Modal/Modal';
-import { FiZap, FiSend, FiSave, FiInfo, FiUpload } from 'react-icons/fi';
+import AiCampaignDraftModal from './AiCampaignDraftModal';
+import { FiZap, FiSend, FiSave, FiUpload } from 'react-icons/fi';
 import './CampaignCreate.css';
 
 const CampaignCreate = () => {
-  const { user } = useAuth();
+  const { user, roleCode } = useAuth();
   const navigate = useNavigate();
   const { addToast } = useNotification();
 
+  const isCanBo =
+    String(roleCode || user?.maVaiTro || user?.role || user?.vaiTro || '').toUpperCase() === 'CANBO';
+
   const [loading, setLoading] = useState(false);
   const [uploadingCover, setUploadingCover] = useState(false);
-  const [aiGenerating, setAiGenerating] = useState(false);
   const [aiModalOpen, setAiModalOpen] = useState(false);
-  const [aiPrompt, setAiPrompt] = useState('');
 
   const [formData, setFormData] = useState({
     tieude: '',
@@ -67,35 +67,26 @@ const CampaignCreate = () => {
     }
   };
 
-  // AI Hỗ trợ viết bài
+  // AI Hỗ trợ viết bài (chỉ dành cho CANBO)
   const handleOpenAiModal = () => {
-    setAiPrompt(formData.tieude ? `Viết bài kêu gọi cho chiến dịch: "${formData.tieude}"` : '');
+    if (!isCanBo) {
+      addToast('Chức năng này chỉ dành cho Cán bộ gây quỹ (CANBO).', 'warning');
+      return;
+    }
     setAiModalOpen(true);
   };
 
-  const handleGenerateAi = async () => {
-    if (!aiPrompt.trim()) {
-      addToast('Vui lòng nhập định hướng bài viết để AI hỗ trợ', 'warning');
-      return;
-    }
-
-    try {
-      setAiGenerating(true);
-      const res = await generateCampaignContent(aiPrompt);
-      if (res && res.content) {
-        setFormData((prev) => ({
-          ...prev,
-          noidung: res.content,
-          tieude: prev.tieude || res.suggestedTitle || prev.tieude,
-        }));
-        addToast('AI đã hoàn thành bản thảo nội dung thành công!', 'success');
-        setAiModalOpen(false);
-      }
-    } catch (err) {
-      addToast(err.message || 'Không thể tạo bài bằng AI lúc này', 'error');
-    } finally {
-      setAiGenerating(false);
-    }
+  const handleApplyAiDraft = ({ tieude, noidung }) => {
+    setFormData((prev) => ({
+      ...prev,
+      ...(tieude !== undefined ? { tieude } : {}),
+      ...(noidung !== undefined ? { noidung } : {}),
+    }));
+    setErrors((prev) => ({
+      ...prev,
+      ...(tieude !== undefined ? { tieude: '' } : {}),
+      ...(noidung !== undefined ? { noidung: '' } : {}),
+    }));
   };
 
   const validate = () => {
@@ -166,15 +157,17 @@ const CampaignCreate = () => {
           </p>
         </div>
 
-        <div className="page-actions">
-          <Button
-            variant="outline"
-            onClick={handleOpenAiModal}
-            className="btn-ai-sparkle"
-          >
-            <FiZap /> Soạn thảo cùng Trợ lý AI
-          </Button>
-        </div>
+        {isCanBo && (
+          <div className="page-actions">
+            <Button
+              variant="outline"
+              onClick={handleOpenAiModal}
+              className="btn-ai-sparkle"
+            >
+              <FiZap /> Soạn thảo cùng Trợ lý AI
+            </Button>
+          </div>
+        )}
       </div>
 
       <div className="create-grid">
@@ -226,8 +219,8 @@ const CampaignCreate = () => {
 
               <div className="input-wrap">
                 <label className="input-label">Ảnh bìa chiến dịch (Tải từ máy hoặc nhập URL)</label>
-                <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', marginBottom: '0.5rem' }}>
-                  <label className="btn btn--outline btn--sm" style={{ cursor: uploadingCover ? 'not-allowed' : 'pointer', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                <div className="cover-upload-row">
+                  <label className="btn btn--outline btn--sm cover-upload-btn" style={{ cursor: uploadingCover ? 'not-allowed' : 'pointer' }}>
                     <FiUpload /> {uploadingCover ? 'Đang tải lên...' : 'Chọn ảnh từ máy'}
                     <input
                       type="file"
@@ -237,7 +230,7 @@ const CampaignCreate = () => {
                       style={{ display: 'none' }}
                     />
                   </label>
-                  <span style={{ fontSize: '0.8rem', color: '#666' }}>Hoặc dán URL bên dưới</span>
+                  <span className="cover-upload-hint">Hoặc dán URL bên dưới</span>
                 </div>
                 <Input
                   name="anhbia"
@@ -328,42 +321,16 @@ const CampaignCreate = () => {
         </div>
       </div>
 
-      {/* Modal Trợ lý AI tạo content */}
-      <Modal
-        isOpen={aiModalOpen}
-        onClose={() => setAiModalOpen(false)}
-        title="Trợ lý AI hỗ trợ viết bài kêu gọi"
-        size="md"
-        footer={
-          <div className="modal-buttons">
-            <Button variant="outline" onClick={() => setAiModalOpen(false)}>
-              Đóng
-            </Button>
-            <Button
-              variant="primary"
-              onClick={handleGenerateAi}
-              loading={aiGenerating}
-            >
-              <FiZap /> Khởi tạo nội dung
-            </Button>
-          </div>
-        }
-      >
-        <div className="ai-modal-content">
-          <div className="ai-hint-box">
-            <FiInfo /> Nhập tóm tắt ý tưởng, hoàn cảnh của các em học sinh đặc biệt hoặc mục tiêu mua sắm trang thiết bị. AI sẽ tự động sinh văn phong truyền cảm hứng, xúc động và minh bạch.
-          </div>
-
-          <Input
-            label="Định hướng / Chủ đề chiến dịch"
-            type="textarea"
-            rows={4}
-            value={aiPrompt}
-            onChange={(e) => setAiPrompt(e.target.value)}
-            placeholder="Ví dụ: Vận động kinh phí mua 10 máy trợ thính kỹ thuật số cho học sinh lớp 4B bị điếc bẩm sinh..."
-          />
-        </div>
-      </Modal>
+      {/* Modal Trợ lý AI hỗ trợ soạn thảo bài đăng (chỉ dành cho CANBO) */}
+      {isCanBo && (
+        <AiCampaignDraftModal
+          isOpen={aiModalOpen}
+          onClose={() => setAiModalOpen(false)}
+          currentFormTitle={formData.tieude}
+          currentFormContent={formData.noidung}
+          onApplyDraft={handleApplyAiDraft}
+        />
+      )}
     </div>
   );
 };

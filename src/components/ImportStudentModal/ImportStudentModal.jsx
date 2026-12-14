@@ -282,7 +282,7 @@ const ImportStudentModal = ({ isOpen, onClose, onImportSuccess }) => {
                   {previewData.slice(0, 15).map((row, idx) => (
                     <tr key={idx}>
                       <td>{idx + 1}</td>
-                      <td>{row.mahocsinh || <em style={{ color: '#888' }}>Tự tăng</em>}</td>
+                      <td>{row.mahocsinh || <em className="text-muted">Tự tăng</em>}</td>
                       <td>{row.mahuuhuynh || 2}</td>
                       <td><strong>{row.hoten}</strong></td>
                       <td>{row.ngaysinh || '—'}</td>

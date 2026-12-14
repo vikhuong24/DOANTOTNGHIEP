@@ -8,7 +8,7 @@ import Tabs from '../../../../components/Tabs/Tabs';
 import Lightbox from '../../../../components/Lightbox/Lightbox';
 import Loading from '../../../../components/Loading/Loading';
 import EmptyState from '../../../../components/EmptyState/EmptyState';
-import { formatDate } from '../../../../utils/formatters';
+import { formatDate, DEFAULT_FALLBACK_IMAGE } from '../../../../utils/formatters';
 import { FiEye, FiImage, FiFilter, FiCalendar, FiUser, FiFileText } from 'react-icons/fi';
 import './DonationEvidence.css';
 
@@ -163,7 +163,7 @@ const DonationEvidence = () => {
       </div>
 
       {/* Tabs chọn học sinh nếu có nhiều con */}
-      <div style={{ marginBottom: '1.25rem' }}>
+      <div className="evidence-tabs-wrap">
         <Tabs
           tabs={studentTabs}
           active={selectedStudentId}
@@ -201,19 +201,9 @@ const DonationEvidence = () => {
               >
                 <div className="evidence-card-img-wrap">
                   {isPdf ? (
-                    <div
-                      style={{
-                        display: 'flex',
-                        flexDirection: 'column',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        height: '100%',
-                        backgroundColor: '#f8f9fa',
-                        color: 'var(--primary)',
-                      }}
-                    >
+                    <div className="evidence-pdf-placeholder">
                       <FiFileText size={48} />
-                      <span style={{ marginTop: '0.5rem', fontSize: '0.85rem', fontWeight: 600 }}>
+                      <span className="evidence-pdf-label">
                         Tài liệu PDF
                       </span>
                     </div>
@@ -221,14 +211,14 @@ const DonationEvidence = () => {
                     <img
                       src={
                         item.duongDanTep ||
-                        '/images/minhchungmau.jpg'
+                        DEFAULT_FALLBACK_IMAGE
                       }
                       alt={item.moTa || 'Minh chứng'}
                       className="evidence-card-img"
                       loading="lazy"
                       onError={(e) => {
                         e.currentTarget.onerror = null;
-                        e.currentTarget.src = '/images/minhchungmau.jpg';
+                        e.currentTarget.src = DEFAULT_FALLBACK_IMAGE;
                       }}
                     />
                   )}
@@ -239,28 +229,28 @@ const DonationEvidence = () => {
                 </div>
 
                 <div className="evidence-card-body">
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.4rem' }}>
-                    <span className="badge badge--primary" style={{ fontSize: '0.72rem' }}>
+                  <div className="evidence-card-meta-row">
+                    <span className="badge badge--primary evidence-card-type-badge">
                       {item.loaiTaiLieu || 'HINHANH'}
                     </span>
                     {item.ngayTaiLen && (
-                      <span style={{ fontSize: '0.75rem', color: '#888', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                      <span className="evidence-card-date-text">
                         <FiCalendar /> {formatDate(item.ngayTaiLen)}
                       </span>
                     )}
                   </div>
 
-                  <p className="evidence-card-desc" style={{ fontWeight: 600, marginBottom: '0.25rem' }}>
+                  <p className="evidence-card-desc evidence-card-desc--bold">
                     {item.moTa || item.tenDotPhanBo || 'Minh chứng trao tặng'}
                   </p>
 
                   {item.tenDotPhanBo && (
-                    <div style={{ fontSize: '0.8rem', color: '#555' }}>
+                    <div className="evidence-card-dist">
                       Đợt: {item.tenDotPhanBo}
                     </div>
                   )}
                   {item.nguoiDang && (
-                    <div style={{ fontSize: '0.75rem', color: '#888', marginTop: '2px' }}>
+                    <div className="evidence-card-author">
                       Đăng bởi: {item.nguoiDang}
                     </div>
                   )}

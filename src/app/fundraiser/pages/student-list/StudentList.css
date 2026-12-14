@@ -1,0 +1,150 @@
+.fundraiser-student-list-page {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.student-desc-truncate {
+  max-width: 340px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.student-parent-name {
+  font-weight: 500;
+}
+
+.student-parent-phone {
+  font-size: 0.8rem;
+  color: #666;
+}
+
+.student-filter-form {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  align-items: flex-end;
+}
+
+.student-filter-keyword {
+  flex: 2;
+  min-width: 240px;
+}
+
+.student-search-wrap {
+  position: relative;
+}
+
+.student-search-icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #888;
+}
+
+.student-search-input {
+  padding-left: 36px;
+}
+
+.student-filter-class {
+  min-width: 150px;
+}
+
+.student-filter-gender {
+  min-width: 130px;
+}
+
+.student-card-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.student-loading-wrap {
+  padding: 1.5rem;
+}
+
+.student-error-wrap {
+  padding: 2rem;
+}
+
+.student-pagination-wrap {
+  padding: 1rem;
+  display: flex;
+  justify-content: center;
+}
+
+.student-detail-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.student-detail-summary {
+  background: #f8f9fa;
+  padding: 1rem;
+  border-radius: 8px;
+  border: 1px solid #e9ecef;
+}
+
+.student-detail-name {
+  margin: 0 0 0.5rem 0;
+  color: var(--primary);
+}
+
+.student-detail-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+}
+
+.student-detail-icon {
+  vertical-align: middle;
+  margin-right: 6px;
+}
+
+.student-detail-note-label {
+  font-size: 0.9rem;
+  display: block;
+  margin-bottom: 4px;
+}
+
+.student-detail-note-text {
+  margin: 0;
+  color: #495057;
+  line-height: 1.5;
+  background: #fff;
+  padding: 0.75rem;
+  border: 1px solid #e9ecef;
+  border-radius: 6px;
+}
+
+.student-parent-card {
+  background: #e7f5ff;
+  padding: 0.85rem 1rem;
+  border-radius: 8px;
+  border-left: 4px solid var(--primary);
+}
+
+.student-parent-card-title {
+  font-size: 0.9rem;
+  display: block;
+  margin-bottom: 4px;
+  color: #1864ab;
+}
+
+.student-parent-card-row {
+  font-size: 0.9rem;
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.student-parent-icon {
+  vertical-align: middle;
+  margin-right: 4px;
+}

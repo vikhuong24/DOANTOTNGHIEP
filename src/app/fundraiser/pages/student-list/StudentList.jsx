@@ -13,6 +13,7 @@ import Pagination from '../../../../components/Pagination/Pagination';
 import { useNotification } from '../../../../components/Notification/Notification';
 import { formatDate } from '../../../../utils/formatters';
 import { FiSearch, FiEye, FiUsers, FiPhone, FiUser, FiCalendar, FiBook, FiAward } from 'react-icons/fi';
+import './StudentList.css';
 
 const PAGE_SIZE = 10;
 
@@ -117,7 +118,7 @@ const StudentList = () => {
         <div>
           <div className="font-semibold text-primary">{val || row.hoten}</div>
           {row.moTa && (
-            <div className="text-muted text-sm" style={{ maxWidth: '340px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+            <div className="text-muted text-sm student-desc-truncate">
               {row.moTa}
             </div>
           )}
@@ -152,9 +153,9 @@ const StudentList = () => {
       title: 'Phụ huynh liên hệ',
       render: (val, row) => (
         <div>
-          <div style={{ fontWeight: 500 }}>{val || 'Chưa liên kết'}</div>
+          <div className="student-parent-name">{val || 'Chưa liên kết'}</div>
           {row.sdtPhuHuynh && (
-            <div style={{ fontSize: '0.8rem', color: '#666' }}>{row.sdtPhuHuynh}</div>
+            <div className="student-parent-phone">{row.sdtPhuHuynh}</div>
           )}
         </div>
       ),
@@ -172,7 +173,7 @@ const StudentList = () => {
   ];
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+    <div className="fundraiser-student-list-page">
       <div className="page-header">
         <div>
           <h1 className="page-title">Danh Mục Học Sinh Chuyên Biệt</h1>
@@ -192,16 +193,15 @@ const StudentList = () => {
       <Card>
         <form
           onSubmit={handleSearchSubmit}
-          style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', alignItems: 'flex-end' }}
+          className="student-filter-form"
         >
-          <div style={{ flex: 2, minWidth: '240px' }}>
+          <div className="student-filter-keyword">
             <label className="input-label">Tìm kiếm theo tên, lớp hoặc loại hỗ trợ</label>
-            <div style={{ position: 'relative' }}>
-              <FiSearch style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: '#888' }} />
+            <div className="student-search-wrap">
+              <FiSearch className="student-search-icon" />
               <input
                 type="text"
-                className="input-field"
-                style={{ paddingLeft: '36px' }}
+                className="input-field student-search-input"
                 placeholder="Nhập từ khóa (VD: Khang, 3A-KT, Khiếm thị)..."
                 value={keywordInput}
                 onChange={(e) => setKeywordInput(e.target.value)}
@@ -209,7 +209,7 @@ const StudentList = () => {
             </div>
           </div>
 
-          <div style={{ minWidth: '150px' }}>
+          <div className="student-filter-class">
             <label className="input-label">Lớp học</label>
             <select
               className="input-field"
@@ -228,7 +228,7 @@ const StudentList = () => {
             </select>
           </div>
 
-          <div style={{ minWidth: '130px' }}>
+          <div className="student-filter-gender">
             <label className="input-label">Giới tính</label>
             <select
               className="input-field"
@@ -259,18 +259,18 @@ const StudentList = () => {
       {/* Bảng danh sách học sinh */}
       <Card
         title={
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+          <span className="student-card-title">
             <FiUsers /> Danh sách học sinh ({filteredStudents.length})
           </span>
         }
         padding={false}
       >
         {loading ? (
-          <div style={{ padding: '1.5rem' }}>
+          <div className="student-loading-wrap">
             <Loading rows={5} type="skeleton" />
           </div>
         ) : error ? (
-          <div style={{ padding: '2rem' }}>
+          <div className="student-error-wrap">
             <EmptyState
               title="Lỗi tải danh sách học sinh"
               description={error}
@@ -288,7 +288,7 @@ const StudentList = () => {
               emptyDescription="Chưa có hồ sơ học sinh nào khớp với từ khóa hoặc bộ lọc đã chọn."
             />
             {totalPages > 1 && (
-              <div style={{ padding: '1rem', display: 'flex', justifyContent: 'center' }}>
+              <div className="student-pagination-wrap">
                 <Pagination page={page} totalPages={totalPages} onChange={setPage} />
               </div>
             )}
@@ -314,22 +314,22 @@ const StudentList = () => {
           <Loading text="Đang tải thông tin chi tiết..." />
         ) : (
           selectedStudent && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
-              <div style={{ background: '#f8f9fa', padding: '1rem', borderRadius: '8px', border: '1px solid #e9ecef' }}>
-                <h3 style={{ margin: '0 0 0.5rem 0', color: 'var(--primary)' }}>
+            <div className="student-detail-body">
+              <div className="student-detail-summary">
+                <h3 className="student-detail-name">
                   {selectedStudent.hoTen || selectedStudent.hoten}
                 </h3>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem', fontSize: '0.9rem' }}>
+                <div className="student-detail-grid">
                   <div>
-                    <FiBook style={{ verticalAlign: 'middle', marginRight: '6px' }} />
+                    <FiBook className="student-detail-icon" />
                     Lớp: <strong>{selectedStudent.lop || '—'}</strong>
                   </div>
                   <div>
-                    <FiUser style={{ verticalAlign: 'middle', marginRight: '6px' }} />
+                    <FiUser className="student-detail-icon" />
                     Giới tính: <strong>{String(selectedStudent.gioiTinh).toUpperCase() === 'NU' ? 'Nữ' : 'Nam'}</strong>
                   </div>
                   <div>
-                    <FiCalendar style={{ verticalAlign: 'middle', marginRight: '6px' }} />
+                    <FiCalendar className="student-detail-icon" />
                     Ngày sinh: <strong>{selectedStudent.ngaySinh ? formatDate(selectedStudent.ngaySinh) : '—'}</strong>
                   </div>
                   <div>
@@ -340,27 +340,27 @@ const StudentList = () => {
 
               {selectedStudent.moTa && (
                 <div>
-                  <strong style={{ fontSize: '0.9rem', display: 'block', marginBottom: '4px' }}>
+                  <strong className="student-detail-note-label">
                     Hoàn cảnh & Ghi chú chuyên biệt:
                   </strong>
-                  <p style={{ margin: 0, color: '#495057', lineHeight: 1.5, background: '#fff', padding: '0.75rem', border: '1px solid #e9ecef', borderRadius: '6px' }}>
+                  <p className="student-detail-note-text">
                     {selectedStudent.moTa}
                   </p>
                 </div>
               )}
 
-              <div style={{ background: '#e7f5ff', padding: '0.85rem 1rem', borderRadius: '8px', borderLeft: '4px solid var(--primary)' }}>
-                <strong style={{ fontSize: '0.9rem', display: 'block', marginBottom: '4px', color: '#1864ab' }}>
+              <div className="student-parent-card">
+                <strong className="student-parent-card-title">
                   Thông tin Phụ huynh / Người giám hộ:
                 </strong>
-                <div style={{ fontSize: '0.9rem', display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem' }}>
+                <div className="student-parent-card-row">
                   <span>
-                    <FiUser style={{ verticalAlign: 'middle', marginRight: '4px' }} />
+                    <FiUser className="student-parent-icon" />
                     {selectedStudent.tenPhuHuynh || 'Chưa cập nhật phụ huynh'}
                   </span>
                   {selectedStudent.sdtPhuHuynh && (
                     <span>
-                      <FiPhone style={{ verticalAlign: 'middle', marginRight: '4px' }} />
+                      <FiPhone className="student-parent-icon" />
                       <strong>{selectedStudent.sdtPhuHuynh}</strong>
                     </span>
                   )}

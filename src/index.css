@@ -7,7 +7,8 @@
 
 /* CSS Variables */
 :root {
-  --primary: #2E7D5B;
+  --primary: #3730A3;
+  --primary-dark: #312E81;
   --secondary: #F4A261;
   --bg: #FAFAF7;
   --text: #2B2B2B;
@@ -220,7 +221,7 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .btn--primary:hover {
-  background: #245f46;
+  background: #312E81;
   text-decoration: none;
 }
 
@@ -278,7 +279,7 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .badge--primary {
-  background: rgba(46, 125, 91, 0.12);
+  background: rgba(55, 48, 163, 0.12);
   color: var(--primary);
 }
 

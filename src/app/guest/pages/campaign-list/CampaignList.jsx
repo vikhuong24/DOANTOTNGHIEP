@@ -1,8 +1,8 @@
 // CampaignList: Danh sách bài kêu gọi tài trợ dành cho khách vãng lai
 // Kết nối trực tiếp API Backend Spring Boot: GET /guest/campaigns
-import { useState, useEffect, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { FiClock, FiSearch } from 'react-icons/fi';
+import { useState, useEffect, useCallback, useRef } from 'react';
+import { useNavigate, Link } from 'react-router-dom';
+import { FiClock, FiArrowRight, FiFileText } from 'react-icons/fi';
 import Card from '../../../../components/Card/Card';
 import ProgressBar from '../../../../components/ProgressBar/ProgressBar';
 import Pagination from '../../../../components/Pagination/Pagination';
@@ -18,8 +18,10 @@ const ITEMS_PER_PAGE = 6;
 
 const CampaignList = () => {
   const navigate = useNavigate();
+  const listSectionRef = useRef(null);
 
   const [campaigns, setCampaigns] = useState([]);
+  const [featuredCampaign, setFeaturedCampaign] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -40,7 +42,11 @@ const CampaignList = () => {
         size: ITEMS_PER_PAGE,
       });
 
-      setCampaigns(res.items || res.data || []);
+      const list = res.items || res.data || [];
+      setCampaigns(list);
+      if (!keyword && page === 1 && list.length > 0) {
+        setFeaturedCampaign(list[0]);
+      }
       setTotalPages(res.totalPages || 1);
       setTotalElements(res.totalElements ?? (res.items || []).length);
     } catch (err) {
@@ -65,19 +71,84 @@ const CampaignList = () => {
     navigate(`/campaigns/${id}`);
   };
 
+  const heroCamp = featuredCampaign || campaigns[0] || null;
+  const heroTarget = heroCamp?.mucTieu || 0;
+  const heroRaised = heroCamp?.tongTienDaNhan || 0;
+  const heroPercent = heroCamp?.phanTramHoanThanh !== undefined
+    ? heroCamp.phanTramHoanThanh
+    : (heroTarget > 0 ? (heroRaised / heroTarget) * 100 : 0);
+
   return (
     <div className="container campaign-list-page">
-      {/* Hero Banner */}
+      {/* Hero Banner theo mẫu */}
       <div className="campaign-hero">
-        <h1 className="campaign-hero-title">Chung tay vì nụ cười học sinh đặc biệt</h1>
-        <p className="campaign-hero-desc">
-          Mỗi sự đóng góp dù nhỏ bé đều là nguồn động viên to lớn giúp các em học sinh khiếm thị, khiếm thính và khuyết tật tại trường Nguyễn Đình Chiểu vững bước tới trường.
-        </p>
+        <div className="campaign-hero-left">
+          <h1 className="campaign-hero-title">
+            Chung tay vì nụ cười{' '}
+            <span className="campaign-hero-accent">học sinh đặc biệt</span>
+          </h1>
+          <p className="campaign-hero-desc">
+            Mỗi sự đóng góp đều là nguồn động viên thiết thực giúp các em học sinh khiếm thị, khiếm thính và đa tật tại Trường Phổ thông Chuyên biệt Nguyễn Đình Chiểu — Đà Nẵng vững bước tới trường.
+          </p>
+          <div className="campaign-hero-actions">
+            <button
+              type="button"
+              className="hero-btn-primary"
+              onClick={() => listSectionRef.current?.scrollIntoView({ behavior: 'smooth' })}
+            >
+              Khám phá chiến dịch <FiArrowRight />
+            </button>
+            <Link to="/statement" className="hero-btn-outline">
+              <FiFileText /> Xem sao kê minh bạch
+            </Link>
+          </div>
+        </div>
+
+        {heroCamp && (
+          <div
+            className="campaign-hero-featured"
+            onClick={() => handleCardClick(heroCamp.maBaiTaiTro)}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => { if (e.key === 'Enter') handleCardClick(heroCamp.maBaiTaiTro); }}
+          >
+            <div className="hero-featured-thumb-wrap">
+              <img
+                src={heroCamp.anhBia || 'https://images.unsplash.com/photo-1497633762265-9d179a990aa6?w=600'}
+                alt={heroCamp.tieuDe}
+                className="hero-featured-thumb"
+                onError={(e) => {
+                  e.target.onerror = null;
+                  e.target.src = 'https://images.unsplash.com/photo-1497633762265-9d179a990aa6?w=600';
+                }}
+              />
+              <span className="hero-featured-badge">Chiến dịch tiêu biểu</span>
+            </div>
+            <div className="hero-featured-body">
+              <h3 className="hero-featured-title">{heroCamp.tieuDe}</h3>
+              <ProgressBar percent={heroPercent} showLabel={false} height={6} />
+              <div className="hero-featured-stats">
+                <div>
+                  <span className="hero-stat-label">Đã tiếp nhận</span>
+                  <strong className="hero-stat-raised">{formatCurrencyShort(heroRaised)}</strong>
+                </div>
+                <div className="text-right">
+                  <span className="hero-stat-label">Mục tiêu</span>
+                  <strong className="hero-stat-target">{formatCurrencyShort(heroTarget)}</strong>
+                </div>
+              </div>
+              <div className="hero-featured-footer">
+                <span>Xem chi tiết & đồng hành</span>
+                <FiArrowRight />
+              </div>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Filters & Search */}
-      <div className="campaign-filters">
-        <div className="campaign-search-bar" style={{ width: '100%' }}>
+      <div className="campaign-filters" ref={listSectionRef}>
+        <div className="campaign-search-bar campaign-search-bar--full">
           <div className="input-field-wrap campaign-search-input">
             <input
               type="text"
@@ -161,7 +232,7 @@ const CampaignList = () => {
                         <span>Đã tiếp nhận</span>
                         <span>{formatCurrencyShort(raised)}</span>
                       </div>
-                      <div className="campaign-card-stats-item" style={{ alignItems: 'flex-end' }}>
+                      <div className="campaign-card-stats-item campaign-card-stats-item--end">
                         <span>Mục tiêu</span>
                         <span>{formatCurrencyShort(target)}</span>
                       </div>

@@ -15,7 +15,7 @@ import Modal from '../../../../components/Modal/Modal';
 import Input from '../../../../components/Input/Input';
 import Loading from '../../../../components/Loading/Loading';
 import { useNotification } from '../../../../components/Notification/Notification';
-import { formatDate, formatCurrency } from '../../../../utils/formatters';
+import { formatDate, formatCurrency, DEFAULT_FALLBACK_IMAGE } from '../../../../utils/formatters';
 import { FiCheckCircle, FiClock, FiDollarSign, FiCheck, FiInfo, FiImage, FiAlertTriangle, FiSearch } from 'react-icons/fi';
 import './DonationConfirm.css';
 
@@ -200,7 +200,7 @@ const DonationConfirm = () => {
         if (st === 'DANHAN' && val !== null && val !== undefined) {
           return <span className="font-bold text-success">{formatCurrency(val)}</span>;
         }
-        return <span className="text-muted" style={{ fontStyle: 'italic' }}>Chờ đối soát</span>;
+        return <span className="text-muted confirm-pending-text">Chờ đối soát</span>;
       },
     },
     {
@@ -313,13 +313,12 @@ const DonationConfirm = () => {
           <div className="stat-icon icon-money">
             <FiSearch />
           </div>
-          <div className="stat-info" style={{ width: '100%' }}>
+          <div className="stat-info stat-info--full">
             <span className="stat-label">Xác nhận nhanh theo Mã TT</span>
-            <div style={{ display: 'flex', gap: '0.5rem', marginTop: '4px' }}>
+            <div className="quick-confirm-row">
               <input
                 type="number"
-                className="input-field"
-                style={{ padding: '4px 8px', fontSize: '0.85rem', width: '110px' }}
+                className="input-field quick-confirm-input"
                 placeholder="Mã TT..."
                 value={quickId}
                 onChange={(e) => setQuickId(e.target.value)}
@@ -381,15 +380,15 @@ const DonationConfirm = () => {
             </div>
 
             {registeredAmt > 0 && (
-              <div style={{ display: 'flex', justifyContent: 'space-between', padding: '0.6rem 0.85rem', background: '#f8f9fa', borderRadius: '6px', marginBottom: '0.75rem', fontSize: '0.9rem' }}>
+              <div className="confirm-registered-row">
                 <span>Số tiền nhà hảo tâm đã đăng ký:</span>
                 <strong>{formatCurrency(registeredAmt)}</strong>
               </div>
             )}
 
             {isDifferentAmount && (
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '0.65rem 0.85rem', background: '#fff3bf', border: '1px solid #ffe066', borderRadius: '6px', color: '#d9480f', fontSize: '0.85rem', marginBottom: '0.75rem' }}>
-                <FiAlertTriangle style={{ flexShrink: 0 }} />
+              <div className="confirm-diff-alert">
+                <FiAlertTriangle className="confirm-diff-icon" />
                 <span>
                   Số tiền thực nhận (<strong>{formatCurrency(actualAmount)}</strong>) khác với số tiền đăng ký (<strong>{formatCurrency(registeredAmt)}</strong>). Hệ thống sẽ ghi nhận theo số tiền thực nhận!
                 </span>
@@ -397,17 +396,17 @@ const DonationConfirm = () => {
             )}
 
             {selectedDonation.anhGiaoDich && (
-              <div style={{ marginBottom: '1rem', background: '#f8fafc', padding: '0.75rem', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
-                <div style={{ fontWeight: 600, fontSize: '0.9rem', marginBottom: '0.5rem', display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <div className="confirm-receipt-box">
+                <div className="confirm-receipt-title">
                   <FiImage /> Biên lai nhà hảo tâm đính kèm:
                 </div>
                 <img
                   src={selectedDonation.anhGiaoDich}
                   alt="Biên lai đối soát"
-                  style={{ maxHeight: '200px', maxWidth: '100%', borderRadius: '4px', display: 'block', margin: '0 auto' }}
+                  className="confirm-receipt-img"
                   onError={(e) => {
                     e.currentTarget.onerror = null;
-                    e.currentTarget.src = '/images/minhchungmau.jpg';
+                    e.currentTarget.src = DEFAULT_FALLBACK_IMAGE;
                   }}
                 />
               </div>

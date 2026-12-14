@@ -20,7 +20,7 @@
 .btn--lg { padding: 0.875rem 1.75rem; font-size: 1rem; }
 /* Variants */
 .btn--primary { background: var(--primary); color: #fff; border-color: var(--primary); }
-.btn--primary:hover:not(:disabled) { background: #245f46; border-color: #245f46; }
+.btn--primary:hover:not(:disabled) { background: #312E81; border-color: #312E81; }
 .btn--secondary { background: var(--secondary); color: #fff; border-color: var(--secondary); }
 .btn--secondary:hover:not(:disabled) { background: #e08b3e; border-color: #e08b3e; }
 .btn--outline { background: transparent; color: var(--primary); border-color: var(--primary); }

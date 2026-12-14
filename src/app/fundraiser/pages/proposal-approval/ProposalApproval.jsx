@@ -305,7 +305,7 @@ const ProposalApproval = () => {
               <span className="detail-value font-bold">
                 {getUserName(selectedProposal.manguoidung, selectedProposal)}
                 {(selectedProposal.sdtNguoiDung || selectedProposal.emailNguoiDung) && (
-                  <span style={{ fontWeight: 400, fontSize: '0.85rem', color: '#666', marginLeft: '6px' }}>
+                  <span className="proposal-sender-contact">
                     ({[selectedProposal.sdtNguoiDung, selectedProposal.emailNguoiDung].filter(Boolean).join(' • ')})
                   </span>
                 )}
@@ -344,7 +344,7 @@ const ProposalApproval = () => {
               </div>
             )}
             {selectedProposal.lydotuchoi && (
-              <div className="detail-row" style={{ color: 'var(--danger)' }}>
+              <div className="detail-row detail-row--danger">
                 <span className="detail-label">Lý do từ chối:</span>
                 <span className="detail-value font-semibold">
                   {selectedProposal.lydotuchoi}

@@ -86,12 +86,12 @@
 }
 
 .header-nav-link:hover {
-  background: rgba(46, 125, 91, 0.08);
+  background: rgba(55, 48, 163, 0.08);
   color: var(--primary);
 }
 
 .header-nav-link--active {
-  background: rgba(46, 125, 91, 0.1);
+  background: rgba(55, 48, 163, 0.1);
   color: var(--primary);
   font-weight: 600;
 }

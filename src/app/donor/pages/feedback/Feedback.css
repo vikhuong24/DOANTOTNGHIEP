@@ -108,3 +108,62 @@
     grid-template-columns: 1fr;
   }
 }
+
+.feedback-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.feedback-section-title {
+  font-size: 1.2rem;
+  margin-bottom: 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.feedback-history-title {
+  font-size: 1.2rem;
+  margin: 0;
+}
+
+.feedback-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.feedback-submit-wrap {
+  margin-top: 0.5rem;
+}
+
+.feedback-loading-wrap {
+  padding: 2rem 0;
+}
+
+.feedback-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.feedback-item-campaign {
+  font-size: 0.8rem;
+  color: var(--primary);
+  margin-top: 2px;
+  font-weight: 500;
+}
+
+.feedback-response-date {
+  font-size: 0.75rem;
+  color: #888;
+}
+
+.feedback-pending-note {
+  font-size: 0.8rem;
+  color: #888;
+  font-style: italic;
+  margin-top: 0.5rem;
+}

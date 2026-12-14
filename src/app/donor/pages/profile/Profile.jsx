@@ -188,7 +188,7 @@ const Profile = () => {
 
   if (loading) {
     return (
-      <div className="profile-page" style={{ padding: '2rem', display: 'flex', justifyContent: 'center' }}>
+      <div className="profile-page profile-loading-wrap">
         <Loading text="Đang tải dữ liệu hồ sơ cá nhân..." />
       </div>
     );
@@ -203,14 +203,14 @@ const Profile = () => {
         </div>
         <div className="profile-header-info">
           <h2>{profileData.hoten || user?.hoten || 'Nhà hảo tâm'}</h2>
-          <p style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+          <p className="profile-email-line">
             <FiMail /> {profileData.email || user?.email}
           </p>
-          <div style={{ marginTop: '0.5rem', display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+          <div className="profile-badges-row">
             <span className="badge badge--success">Nhà hảo tâm đồng hành</span>
             {profileData.ngayTao && (
-              <span className="badge" style={{ background: '#e9ecef', color: '#495057' }}>
-                <FiCalendar style={{ marginRight: '4px' }} /> Tham gia: {formatDate(profileData.ngayTao)}
+              <span className="badge profile-joined-badge">
+                <FiCalendar className="profile-joined-icon" /> Tham gia: {formatDate(profileData.ngayTao)}
               </span>
             )}
           </div>
@@ -225,7 +225,7 @@ const Profile = () => {
       {/* Tab Content: Thông tin cá nhân */}
       {activeTab === 'info' && (
         <div className="profile-section-card">
-          <h3 style={{ marginBottom: '1.25rem' }}>Chỉnh sửa thông tin liên hệ</h3>
+          <h3 className="profile-section-heading">Chỉnh sửa thông tin liên hệ</h3>
           <form onSubmit={handleUpdateProfile} className="profile-form">
             <div className="profile-form-row">
               <Input
@@ -267,7 +267,7 @@ const Profile = () => {
               />
             </div>
 
-            <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '1rem' }}>
+            <div className="profile-form-actions">
               <Button type="submit" variant="primary" loading={loadingProfile}>
                 Lưu thay đổi thông tin
               </Button>
@@ -279,22 +279,12 @@ const Profile = () => {
       {/* Tab Content: Đổi mật khẩu */}
       {activeTab === 'security' && (
         <div className="profile-section-card">
-          <h3 style={{ marginBottom: '1.25rem' }}>Thiết lập mật khẩu mới</h3>
-          <div
-            style={{
-              padding: '0.85rem 1rem',
-              backgroundColor: '#e7f5ff',
-              borderLeft: '4px solid var(--primary)',
-              borderRadius: '4px',
-              fontSize: '0.875rem',
-              color: '#1864ab',
-              marginBottom: '1.5rem',
-            }}
-          >
+          <h3 className="profile-section-heading">Thiết lập mật khẩu mới</h3>
+          <div className="profile-security-note">
             <strong>Lưu ý bảo mật:</strong> Để đảm bảo an toàn tuyệt đối cho tài khoản đóng góp từ thiện, mật khẩu tài khoản được mã hóa một chiều Bcrypt trên hệ thống.
           </div>
 
-          <form onSubmit={handleChangePassword} className="profile-form" style={{ maxWidth: '480px' }}>
+          <form onSubmit={handleChangePassword} className="profile-form profile-form--narrow">
             <Input
               label="Mật khẩu hiện tại"
               name="oldPassword"
@@ -326,7 +316,7 @@ const Profile = () => {
               required
             />
 
-            <div style={{ marginTop: '1rem' }}>
+            <div className="mt-md">
               <Button type="submit" variant="primary" loading={loadingPassword}>
                 Cập nhật mật khẩu
               </Button>

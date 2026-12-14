@@ -112,3 +112,51 @@
   color: var(--primary);
   font-size: 1.25rem;
 }
+
+.statement-clear-btn {
+  height: 42px;
+  margin-top: auto;
+}
+
+.statement-loading-wrap {
+  padding: 3rem 0;
+}
+
+.statement-col-stt {
+  width: 60px;
+  text-align: center;
+}
+
+.statement-col-date {
+  width: 130px;
+}
+
+.statement-col-amount {
+  text-align: right;
+}
+
+.statement-col-status {
+  width: 150px;
+  text-align: center;
+}
+
+.statement-cell-stt {
+  text-align: center;
+  color: #888;
+}
+
+.statement-cell-amount {
+  text-align: right;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.statement-cell-note {
+  color: #666;
+  font-size: 0.875rem;
+}
+
+.statement-pagination-wrap {
+  padding: 1rem;
+  border-top: 1px solid #f0f0f0;
+}

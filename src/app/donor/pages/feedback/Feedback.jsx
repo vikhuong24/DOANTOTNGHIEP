@@ -107,13 +107,13 @@ const Feedback = () => {
     const s = String(status || '').toUpperCase();
     if (s === 'DATRALOI' || s === 'DAXULY') {
       return (
-        <span className="badge badge--success" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+        <span className="badge badge--success feedback-status-badge">
           <FiCheckCircle /> Đã có giải đáp
         </span>
       );
     }
     return (
-      <span className="badge badge--warning" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+      <span className="badge badge--warning feedback-status-badge">
         <FiClock /> Đang xử lý
       </span>
     );
@@ -129,11 +129,11 @@ const Feedback = () => {
       <div className="feedback-layout">
         {/* Form gửi phản hồi mới */}
         <div className="feedback-form-card">
-          <h2 style={{ fontSize: '1.2rem', marginBottom: '1.25rem', display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <h2 className="feedback-section-title">
             <FiHelpCircle /> Gửi thắc mắc hoặc ý kiến đóng góp
           </h2>
 
-          <form onSubmit={handleSubmit} noValidate style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+          <form onSubmit={handleSubmit} noValidate className="feedback-form">
             <div className="input-wrap">
               <label className="input-label">Chiến dịch gây quỹ liên quan (Tùy chọn)</label>
               <select
@@ -178,7 +178,7 @@ const Feedback = () => {
               helpText="Từ 10 đến 2,000 ký tự"
             />
 
-            <div style={{ marginTop: '0.5rem' }}>
+            <div className="feedback-submit-wrap">
               <Button type="submit" variant="primary" fullWidth loading={submitting}>
                 <FiSend /> Gửi phản hồi đến nhà trường
               </Button>
@@ -188,10 +188,10 @@ const Feedback = () => {
 
         {/* Danh sách phản hồi đã gửi */}
         <div className="feedback-list-card">
-          <h2 style={{ fontSize: '1.2rem', margin: 0 }}>Lịch sử phản hồi của bạn ({feedbacks.length})</h2>
+          <h2 className="feedback-history-title">Lịch sử phản hồi của bạn ({feedbacks.length})</h2>
 
           {loading ? (
-            <div style={{ padding: '2rem 0' }}>
+            <div className="feedback-loading-wrap">
               <Loading type="skeleton" rows={3} />
             </div>
           ) : feedbacks.length === 0 ? (
@@ -201,14 +201,14 @@ const Feedback = () => {
               description="Mọi thắc mắc của bạn gửi tại đây sẽ được cán bộ chuyên trách trả lời công khai và gửi thông báo trực tiếp."
             />
           ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', marginTop: '1rem' }}>
+            <div className="feedback-list">
               {feedbacks.map((fb) => (
                 <div key={fb.maPhanHoi || fb.maphanhoi} className="feedback-item">
                   <div className="feedback-item-header">
                     <div>
                       <h4 className="feedback-item-title">{fb.tieuDe || fb.tieude}</h4>
                       {fb.tieuDeBaiTaiTro && (
-                        <div style={{ fontSize: '0.8rem', color: 'var(--primary)', marginTop: '2px', fontWeight: 500 }}>
+                        <div className="feedback-item-campaign">
                           Về dự án: {fb.tieuDeBaiTaiTro}
                         </div>
                       )}
@@ -227,7 +227,7 @@ const Feedback = () => {
                           {fb.tenCanBoTraLoi ? `Cán bộ ${fb.tenCanBoTraLoi} trả lời:` : 'Ban Quản lý Quỹ trường trả lời:'}
                         </span>
                         {(fb.ngayTraLoi || fb.ngaytraloi) && (
-                          <span style={{ fontSize: '0.75rem', color: '#888' }}>
+                          <span className="feedback-response-date">
                             {formatDate(fb.ngayTraLoi || fb.ngaytraloi)}
                           </span>
                         )}
@@ -235,7 +235,7 @@ const Feedback = () => {
                       <p className="feedback-response-text">{fb.noiDungTraLoi || fb.noidungtraloi}</p>
                     </div>
                   ) : (
-                    <div style={{ fontSize: '0.8rem', color: '#888', fontStyle: 'italic', marginTop: '0.5rem' }}>
+                    <div className="feedback-pending-note">
                       Cán bộ quản lý đang tiếp nhận và sẽ sớm giải đáp thắc mắc của bạn.
                     </div>
                   )}
