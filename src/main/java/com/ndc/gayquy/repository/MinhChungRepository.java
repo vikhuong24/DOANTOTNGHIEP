@@ -12,6 +12,8 @@ public interface MinhChungRepository extends JpaRepository<MinhChung, Long> {
 
     List<MinhChung> findByBaiTaiTro_MaBaiTaiTro(Long maBaiTaiTro);
 
+    List<MinhChung> findByBaiTaiTro_MaBaiTaiTroIn(Collection<Long> maBaiTaiTros);
+
     List<MinhChung> findByDotPhanBo_MaDotPhanBo(Long maDotPhanBo);
 
     List<MinhChung> findByDotPhanBo_MaDotPhanBoInOrderByNgayTaiLenDesc(Collection<Long> dotPhanBoIds);

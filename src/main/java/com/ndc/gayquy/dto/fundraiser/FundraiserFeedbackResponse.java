@@ -1,5 +1,6 @@
 package com.ndc.gayquy.dto.fundraiser;
 
+import com.ndc.gayquy.common.enums.TenVaiTro;
 import com.ndc.gayquy.common.enums.TrangThaiPhanHoi;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
@@ -28,6 +29,9 @@ public class FundraiserFeedbackResponse {
 
     @Schema(description = "Số điện thoại người gửi")
     private String sdtNguoiGui;
+
+    @Schema(description = "Vai trò người gửi (PHUHUYNH hoặc NHATAITRO)")
+    private TenVaiTro vaiTroNguoiGui;
 
     @Schema(description = "Mã bài tài trợ liên quan")
     private Long maBaiTaiTro;

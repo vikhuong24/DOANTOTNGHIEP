@@ -91,10 +91,14 @@ public class ApprovalService {
      */
     @Transactional(readOnly = true)
     public List<PendingDonationResponse> getPendingDonations() {
-        List<TrangThaiTaiTro> pendingStatuses = List.of(
-                TrangThaiTaiTro.CHODUYET
-        );
-        List<TaiTro> list = taiTroRepository.findByTrangThaiInOrderByNgayGuiDesc(pendingStatuses);
+        return getPendingDonations(null);
+    }
+
+    @Transactional(readOnly = true)
+    public List<PendingDonationResponse> getPendingDonations(TrangThaiTaiTro trangThai) {
+        TrangThaiTaiTro targetStatus = (trangThai != null) ? trangThai : TrangThaiTaiTro.CHODUYET;
+        List<TrangThaiTaiTro> statuses = List.of(targetStatus);
+        List<TaiTro> list = taiTroRepository.findByTrangThaiInOrderByNgayGuiDesc(statuses);
 
         return list.stream()
                 .map(this::mapToDonationResponse)
@@ -123,18 +127,20 @@ public class ApprovalService {
 
         if (trangThaiStr.equalsIgnoreCase("DaDuyet") || trangThaiStr.equalsIgnoreCase("DADUYET")) {
             taiTro.setTrangThai(TrangThaiTaiTro.DADUYET);
+            taiTro.setLyDo(null);
             if (request.getLydo() != null && !request.getLydo().isBlank()) {
                 String ghiChuMoi = (taiTro.getGhiChu() != null ? taiTro.getGhiChu() + " | " : "") + request.getLydo().trim();
                 taiTro.setGhiChu(ghiChuMoi);
             }
             log.info("Cán bộ #{} đã PHÊ DUYỆT đăng ký tài trợ #{} (chuyển sang DADUYET)", canBoId, maTaiTro);
         } else if (trangThaiStr.equalsIgnoreCase("TuChoi") || trangThaiStr.equalsIgnoreCase("TUCHOI") || trangThaiStr.equalsIgnoreCase("TU_CHOI")) {
-            taiTro.setTrangThai(TrangThaiTaiTro.TUCHOI);
-            if (request.getLydo() != null && !request.getLydo().isBlank()) {
-                String ghiChuMoi = (taiTro.getGhiChu() != null ? taiTro.getGhiChu() + " | Lý do từ chối: " : "Lý do từ chối: ") + request.getLydo().trim();
-                taiTro.setGhiChu(ghiChuMoi);
+            String lyDo = request.getLydo() != null ? request.getLydo().trim() : "";
+            if (lyDo.isEmpty()) {
+                throw new AppException(ErrorCode.INVALID_KEY, "Vui lòng nhập lý do từ chối đăng ký tài trợ!");
             }
-            log.info("Cán bộ #{} đã TỪ CHỐI đăng ký tài trợ #{}, lý do: {}", canBoId, maTaiTro, request.getLydo());
+            taiTro.setTrangThai(TrangThaiTaiTro.TUCHOI);
+            taiTro.setLyDo(lyDo);
+            log.info("Cán bộ #{} đã TỪ CHỐI đăng ký tài trợ #{}, lý do: {}", canBoId, maTaiTro, lyDo);
         } else {
             throw new AppException(ErrorCode.INVALID_KEY, "Trạng thái quyết định không hợp lệ! Chỉ chấp nhận 'DADUYET' hoặc 'TUCHOI'.");
         }
@@ -146,47 +152,83 @@ public class ApprovalService {
     }
 
     /**
-     * 3. API Xác nhận đã nhận tiền:
-     * Chỉ được xác nhận "Đã nhận tiền" (DANHAN) khi trạng thái trước đó là "Đã duyệt" (DADUYET). Không được nhảy cóc.
-     * Cập nhật trangthai TAITRO = 'DANHAN', cộng dồn soitentt vào cột `tongtiendanhan` của bảng TT_TAITRO.
+     * 2.3 Yêu cầu Nhà hảo tâm bổ sung hoặc điều chỉnh minh chứng thanh toán
+     * Method: PUT /api/fundraiser/approvals/donations/{id}/request-supplement
      */
     @Transactional
-    public ConfirmDonationResponse confirmDonation(Long maTaiTro, Long canBoId, ConfirmDonationRequest request) {
-        log.info("Bắt đầu xác nhận nhận tiền tài trợ #{} bởi cán bộ #{}", maTaiTro, canBoId);
-
+    public PendingDonationResponse requestSupplement(Long maTaiTro, Long canBoId, RequestSupplementRequest request) {
         TaiTro taiTro = taiTroRepository.findById(maTaiTro)
                 .orElseThrow(() -> new AppException(ErrorCode.TAI_TRO_NOT_FOUND));
 
-        // Chỉ được xác nhận "Đã nhận tiền" (DANHAN) khi trạng thái trước đó là "Đã duyệt" (DADUYET). Không được nhảy cóc.
-        if (taiTro.getTrangThai() != TrangThaiTaiTro.DADUYET) {
+        if (taiTro.getTrangThai() != TrangThaiTaiTro.CHOXACNHAN) {
             throw new AppException(ErrorCode.INVALID_STATUS_TRANSITION,
-                    "Chỉ được xác nhận đã nhận tiền (DANHAN) khi đăng ký tài trợ đang ở trạng thái 'Đã duyệt' (DADUYET)! Không được nhảy cóc.");
+                    "Chỉ có thể yêu cầu bổ sung minh chứng khi khoản tài trợ đang ở trạng thái 'Chờ xác nhận' (CHOXACNHAN)!");
         }
 
         NguoiDung canBo = nguoiDungRepository.findById(canBoId)
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
 
-        // Số tiền thực nhận: nếu request có thì lấy request, nếu không thì lấy số tiền đăng ký
-        BigDecimal soTienTt = (request != null && request.getSoTienTt() != null)
-                ? request.getSoTienTt()
-                : taiTro.getSoTienDk();
-
-        if (soTienTt == null || soTienTt.compareTo(BigDecimal.ZERO) <= 0) {
-            throw new AppException(ErrorCode.INVALID_AMOUNT, "Số tiền thực nhận không hợp lệ, phải lớn hơn 0!");
+        String lyDo = request != null && request.getLydo() != null ? request.getLydo().trim() : "";
+        if (lyDo.isEmpty()) {
+            throw new AppException(ErrorCode.INVALID_KEY, "Vui lòng nhập lý do yêu cầu bổ sung hoặc điều chỉnh minh chứng!");
         }
 
-        // 1. Cập nhật bản ghi TAITRO
-        taiTro.setTrangThai(TrangThaiTaiTro.DANHAN);
-        taiTro.setSoTienTt(soTienTt);
+        taiTro.setTrangThai(TrangThaiTaiTro.CANBOSUNG);
+        taiTro.setLyDo(lyDo);
         taiTro.setCanBo(canBo);
-        taiTro.setNgayNhan(LocalDateTime.now());
-        if (request != null && request.getGhiChu() != null && !request.getGhiChu().isBlank()) {
-            String ghiChuMoi = (taiTro.getGhiChu() != null ? taiTro.getGhiChu() + " | " : "") + request.getGhiChu().trim();
-            taiTro.setGhiChu(ghiChuMoi);
-        }
-        taiTroRepository.save(taiTro);
 
-        // 2. Bắt buộc cộng dồn soitentt vào cột tongtiendanhan của TT_TAITRO
+        TaiTro saved = taiTroRepository.save(taiTro);
+        log.info("Cán bộ #{} yêu cầu NHT bổ sung minh chứng cho tài trợ #{}, lý do: {}", canBoId, maTaiTro, lyDo);
+        return mapToDonationResponse(saved);
+    }
+
+    /**
+     * 3. API Xác nhận đã nhận tiền:
+     * Chỉ được xác nhận "Đã nhận tiền" (DANHAN) khi trạng thái trước đó là "Chờ xác nhận" (CHOXACNHAN).
+     * Cán bộ bắt buộc phải nhập số tiền thực tế đã nhận (soTienTt), không tự động lấy số tiền dự kiến.
+     */
+    @Transactional
+    public ConfirmDonationResponse confirmDonation(Long maTaiTro, Long canBoId, ConfirmDonationRequest request) {
+        log.info("Bắt đầu xác nhận nhận tiền tài trợ #{} bởi cán bộ #{}", maTaiTro, canBoId);
+
+        TaiTro taiTro = taiTroRepository.findByIdForUpdate(maTaiTro)
+                .orElseThrow(() -> new AppException(ErrorCode.TAI_TRO_NOT_FOUND));
+
+        if (taiTro.getTrangThai() != TrangThaiTaiTro.CHOXACNHAN) {
+            throw new AppException(ErrorCode.INVALID_STATUS_TRANSITION,
+                    "Chỉ được xác nhận đã nhận tiền (DANHAN) khi NHT đã gửi minh chứng và đơn đang ở trạng thái 'Chờ xác nhận' (CHOXACNHAN)!");
+        }
+
+        NguoiDung canBo = nguoiDungRepository.findById(canBoId)
+                .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
+
+        if (request == null || request.getSoTienTt() == null || request.getSoTienTt().compareTo(BigDecimal.ZERO) <= 0) {
+            throw new AppException(ErrorCode.INVALID_AMOUNT, "Vui lòng nhập số tiền thực tế nhà trường đã nhận (lớn hơn 0)!");
+        }
+
+        BigDecimal soTienTt = request.getSoTienTt();
+
+        boolean diffFromExpected = taiTro.getSoTienDk() != null && soTienTt.compareTo(taiTro.getSoTienDk()) != 0;
+
+        if (diffFromExpected && (request.getGhiChu() == null || request.getGhiChu().isBlank())) {
+            throw new AppException(ErrorCode.INVALID_KEY,
+                    "Số tiền thực nhận khác với số tiền đăng ký, vui lòng nhập lý do/ghi chú đối soát!");
+        }
+
+        LocalDateTime ngayNhan = LocalDateTime.now();
+        String ghiChuMoi = taiTro.getGhiChu();
+        if (request.getGhiChu() != null && !request.getGhiChu().isBlank()) {
+            ghiChuMoi = (taiTro.getGhiChu() != null ? taiTro.getGhiChu() + " | " : "") + request.getGhiChu().trim();
+        }
+
+        // 1. Cập nhật nguyên tử (atomic conditional update) chỉ khi vẫn đang là CHOXACNHAN
+        int updatedTaiTro = taiTroRepository.markAsReceivedIfPendingConfirm(maTaiTro, soTienTt, canBo, ngayNhan, ghiChuMoi);
+        if (updatedTaiTro == 0) {
+            throw new AppException(ErrorCode.INVALID_STATUS_TRANSITION,
+                    "Khoản tài trợ này đã được xác nhận hoặc trạng thái đã thay đổi trước đó!");
+        }
+
+        // 2. Bắt buộc cộng dồn soitentt vào cột tongtiendanhan của TT_TAITRO (chỉ chạy đúng 1 lần)
         Long maBaiTaiTro = taiTro.getBaiTaiTro().getMaBaiTaiTro();
         int affectedRows = ttTaiTroRepository.congDonTongTienDaNhan(maBaiTaiTro, soTienTt);
         if (affectedRows == 0) {
@@ -206,11 +248,11 @@ public class ApprovalService {
                 .tieuDeBaiTaiTro(baiTaiTro != null ? baiTaiTro.getTieuDe() : null)
                 .soTienTt(soTienTt)
                 .tongTienDaNhanMoi(tongTienMoi)
-                .trangThai(taiTro.getTrangThai())
+                .trangThai(TrangThaiTaiTro.DANHAN)
                 .maCanBo(canBo.getMaNguoiDung())
                 .tenCanBo(canBo.getHoTen())
-                .ngayNhan(taiTro.getNgayNhan())
-                .ghiChu(taiTro.getGhiChu())
+                .ngayNhan(ngayNhan)
+                .ghiChu(ghiChuMoi)
                 .build();
     }
 
@@ -252,6 +294,7 @@ public class ApprovalService {
                 .anhGiaoDich(t.getAnhGiaoDich())
                 .trangThai(t.getTrangThai())
                 .ghiChu(t.getGhiChu())
+                .lyDo(t.getLyDo())
                 .ngayGui(t.getNgayGui())
                 .build();
     }

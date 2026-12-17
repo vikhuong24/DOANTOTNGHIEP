@@ -9,6 +9,7 @@ import com.ndc.gayquy.dto.fundraiser.ConfirmDonationRequest;
 import com.ndc.gayquy.dto.fundraiser.ConfirmDonationResponse;
 import com.ndc.gayquy.dto.fundraiser.PendingDonationResponse;
 import com.ndc.gayquy.dto.fundraiser.PendingProposalResponse;
+import com.ndc.gayquy.dto.fundraiser.RequestSupplementRequest;
 import com.ndc.gayquy.entity.DeXuatTaiTro;
 import com.ndc.gayquy.entity.NguoiDung;
 import com.ndc.gayquy.entity.TaiTro;
@@ -26,6 +27,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
 import java.util.Optional;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -90,16 +93,38 @@ class ApprovalServiceTest {
         when(nguoiDungRepository.findById(canBoId)).thenReturn(Optional.of(canBo));
         when(taiTroRepository.save(any(TaiTro.class))).thenAnswer(i -> i.getArgument(0));
 
-        ApprovalDecisionRequest request = new ApprovalDecisionRequest("TUCHOI", "Biên lai không hợp lệ");
+        ApprovalDecisionRequest request = new ApprovalDecisionRequest("TUCHOI", "Chiến dịch đã đủ kinh phí");
         PendingDonationResponse response = approvalService.processDonationApproval(taiTroId, canBoId, request);
 
         assertNotNull(response);
         assertEquals(TrangThaiTaiTro.TUCHOI, response.getTrangThai());
-        assertTrue(taiTro.getGhiChu().contains("Biên lai không hợp lệ"));
+        assertEquals("Chiến dịch đã đủ kinh phí", taiTro.getLyDo());
     }
 
     @Test
-    void testConfirmDonationAccumulatesMoney() {
+    void testRequestSupplementSuccess() {
+        Long taiTroId = 2L;
+        Long canBoId = 3L;
+        TaiTro taiTro = TaiTro.builder()
+                .maTaiTro(taiTroId)
+                .trangThai(TrangThaiTaiTro.CHOXACNHAN)
+                .soTienDk(BigDecimal.valueOf(1000000))
+                .build();
+        NguoiDung canBo = NguoiDung.builder().maNguoiDung(canBoId).hoTen("Cán bộ Test").build();
+
+        when(taiTroRepository.findById(taiTroId)).thenReturn(Optional.of(taiTro));
+        when(nguoiDungRepository.findById(canBoId)).thenReturn(Optional.of(canBo));
+        when(taiTroRepository.save(any(TaiTro.class))).thenAnswer(i -> i.getArgument(0));
+
+        PendingDonationResponse response = approvalService.requestSupplement(
+                taiTroId, canBoId, new RequestSupplementRequest("Ảnh biên lai bị mờ, vui lòng tải lại"));
+
+        assertEquals(TrangThaiTaiTro.CANBOSUNG, response.getTrangThai());
+        assertEquals("Ảnh biên lai bị mờ, vui lòng tải lại", response.getLyDo());
+    }
+
+    @Test
+    void testConfirmDonationAccumulatesActualAmountEvenWhenDifferentFromExpected() {
         Long taiTroId = 5L;
         Long canBoId = 3L;
         Long campaignId = 1L;
@@ -112,47 +137,135 @@ class ApprovalServiceTest {
         TaiTro taiTro = TaiTro.builder()
                 .maTaiTro(taiTroId)
                 .baiTaiTro(campaign)
-                .trangThai(TrangThaiTaiTro.DADUYET)
+                .trangThai(TrangThaiTaiTro.CHOXACNHAN)
                 .soTienDk(BigDecimal.valueOf(2000000))
                 .build();
 
         NguoiDung canBo = NguoiDung.builder().maNguoiDung(canBoId).hoTen("Cán bộ Test").build();
+        BigDecimal actualReceived = BigDecimal.valueOf(1500000);
 
-        when(taiTroRepository.findById(taiTroId)).thenReturn(Optional.of(taiTro));
+        when(taiTroRepository.findByIdForUpdate(taiTroId)).thenReturn(Optional.of(taiTro));
         when(nguoiDungRepository.findById(canBoId)).thenReturn(Optional.of(canBo));
-        when(ttTaiTroRepository.congDonTongTienDaNhan(campaignId, BigDecimal.valueOf(2000000))).thenReturn(1);
+        when(taiTroRepository.markAsReceivedIfPendingConfirm(eq(taiTroId), eq(actualReceived), eq(canBo), any(), any()))
+                .thenReturn(1);
+        when(ttTaiTroRepository.congDonTongTienDaNhan(campaignId, actualReceived)).thenReturn(1);
 
         TTTaiTro updatedCampaign = TTTaiTro.builder()
                 .maBaiTaiTro(campaignId)
-                .tongTienDaNhan(BigDecimal.valueOf(12000000))
+                .tongTienDaNhan(BigDecimal.valueOf(11500000))
                 .build();
         when(ttTaiTroRepository.findById(campaignId)).thenReturn(Optional.of(updatedCampaign));
 
-        ConfirmDonationRequest request = new ConfirmDonationRequest(BigDecimal.valueOf(2000000), "Đã nhận VCB");
+        ConfirmDonationRequest request = new ConfirmDonationRequest(actualReceived, "Sao kê VCB thực nhận 1.5tr");
         ConfirmDonationResponse response = approvalService.confirmDonation(taiTroId, canBoId, request);
 
         assertNotNull(response);
         assertEquals(TrangThaiTaiTro.DANHAN, response.getTrangThai());
-        assertEquals(BigDecimal.valueOf(2000000), response.getSoTienTt());
-        assertEquals(BigDecimal.valueOf(12000000), response.getTongTienDaNhanMoi());
-        verify(ttTaiTroRepository).congDonTongTienDaNhan(campaignId, BigDecimal.valueOf(2000000));
+        assertEquals(actualReceived, response.getSoTienTt());
+        assertEquals(BigDecimal.valueOf(11500000), response.getTongTienDaNhanMoi());
+        verify(ttTaiTroRepository, times(1)).congDonTongTienDaNhan(campaignId, actualReceived);
     }
 
     @Test
-    void testConfirmDonationFailsIfNotApprovedFirst() {
+    void testConfirmDonationFailsIfNotPendingConfirm() {
         Long taiTroId = 5L;
         Long canBoId = 3L;
 
         TaiTro taiTro = TaiTro.builder()
                 .maTaiTro(taiTroId)
-                .trangThai(TrangThaiTaiTro.CHODUYET) // chưa được duyệt
+                .trangThai(TrangThaiTaiTro.DADUYET) // chưa upload minh chứng -> không được xác nhận nhận tiền
                 .build();
 
-        when(taiTroRepository.findById(taiTroId)).thenReturn(Optional.of(taiTro));
+        when(taiTroRepository.findByIdForUpdate(taiTroId)).thenReturn(Optional.of(taiTro));
 
         ConfirmDonationRequest request = new ConfirmDonationRequest(BigDecimal.valueOf(2000000), "Nhận");
         AppException ex = assertThrows(AppException.class, () -> approvalService.confirmDonation(taiTroId, canBoId, request));
 
         assertEquals(ErrorCode.INVALID_STATUS_TRANSITION, ex.getErrorCode());
+    }
+
+    @Test
+    void testConfirmDonationTwiceRejectsSecondAttempt() {
+        Long taiTroId = 5L;
+        Long canBoId = 3L;
+
+        TaiTro alreadyReceived = TaiTro.builder()
+                .maTaiTro(taiTroId)
+                .trangThai(TrangThaiTaiTro.DANHAN)
+                .build();
+
+        when(taiTroRepository.findByIdForUpdate(taiTroId)).thenReturn(Optional.of(alreadyReceived));
+
+        ConfirmDonationRequest request = new ConfirmDonationRequest(BigDecimal.valueOf(2000000), "Xác nhận lại");
+        AppException ex = assertThrows(AppException.class, () -> approvalService.confirmDonation(taiTroId, canBoId, request));
+
+        assertEquals(ErrorCode.INVALID_STATUS_TRANSITION, ex.getErrorCode());
+        verify(ttTaiTroRepository, never()).congDonTongTienDaNhan(any(), any());
+    }
+
+    @Test
+    void testConcurrentConfirmDonationAccumulatesOnlyOnce() throws Exception {
+        Long taiTroId = 6L;
+        Long canBoId = 3L;
+        Long campaignId = 1L;
+
+        TTTaiTro campaign = TTTaiTro.builder().maBaiTaiTro(campaignId).tongTienDaNhan(BigDecimal.ZERO).build();
+        TaiTro taiTro = TaiTro.builder()
+                .maTaiTro(taiTroId)
+                .baiTaiTro(campaign)
+                .trangThai(TrangThaiTaiTro.CHOXACNHAN)
+                .soTienDk(BigDecimal.valueOf(2000000))
+                .build();
+        NguoiDung canBo = NguoiDung.builder().maNguoiDung(canBoId).hoTen("Cán bộ").build();
+
+        AtomicInteger atomicUpdates = new AtomicInteger(0);
+        when(taiTroRepository.findByIdForUpdate(taiTroId)).thenReturn(Optional.of(taiTro));
+        when(nguoiDungRepository.findById(canBoId)).thenReturn(Optional.of(canBo));
+        when(taiTroRepository.markAsReceivedIfPendingConfirm(eq(taiTroId), any(), any(), any(), any()))
+                .thenAnswer(inv -> atomicUpdates.compareAndSet(0, 1) ? 1 : 0);
+        when(ttTaiTroRepository.congDonTongTienDaNhan(campaignId, BigDecimal.valueOf(2000000))).thenReturn(1);
+        when(ttTaiTroRepository.findById(campaignId)).thenReturn(Optional.of(campaign));
+
+        ExecutorService pool = Executors.newFixedThreadPool(2);
+        CountDownLatch ready = new CountDownLatch(2);
+        CountDownLatch start = new CountDownLatch(1);
+
+        Callable<Boolean> task = () -> {
+            ready.countDown();
+            start.await(5, TimeUnit.SECONDS);
+            try {
+                approvalService.confirmDonation(taiTroId, canBoId, new ConfirmDonationRequest(BigDecimal.valueOf(2000000), null));
+                return true;
+            } catch (AppException ex) {
+                return false;
+            }
+        };
+
+        Future<Boolean> f1 = pool.submit(task);
+        Future<Boolean> f2 = pool.submit(task);
+        ready.await(5, TimeUnit.SECONDS);
+        start.countDown();
+
+        int successCount = (f1.get() ? 1 : 0) + (f2.get() ? 1 : 0);
+        pool.shutdown();
+
+        assertEquals(1, successCount);
+        verify(ttTaiTroRepository, times(1)).congDonTongTienDaNhan(campaignId, BigDecimal.valueOf(2000000));
+    }
+
+    @Test
+    void testConfirmDonationZeroOrNegativeThrowsInvalidAmount() {
+        Long taiTroId = 7L;
+        Long canBoId = 3L;
+        TaiTro taiTro = TaiTro.builder().maTaiTro(taiTroId).trangThai(TrangThaiTaiTro.CHOXACNHAN).soTienDk(BigDecimal.ZERO).build();
+        NguoiDung canBo = NguoiDung.builder().maNguoiDung(canBoId).build();
+
+        when(taiTroRepository.findByIdForUpdate(taiTroId)).thenReturn(Optional.of(taiTro));
+        when(nguoiDungRepository.findById(canBoId)).thenReturn(Optional.of(canBo));
+
+        assertThrows(AppException.class, () ->
+                approvalService.confirmDonation(taiTroId, canBoId, new ConfirmDonationRequest(BigDecimal.ZERO, null)));
+        assertThrows(AppException.class, () ->
+                approvalService.confirmDonation(taiTroId, canBoId, new ConfirmDonationRequest(BigDecimal.valueOf(-1000), null)));
     }
 }

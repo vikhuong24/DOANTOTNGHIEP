@@ -37,6 +37,9 @@ public class DistributionResponse {
     @Schema(description = "Trạng thái đợt phân bổ")
     private TrangThaiDotPhanBo trangThai;
 
+    @Schema(description = "Lý do từ chối (nếu bị Hiệu trưởng từ chối)")
+    private String lyDoTuChoi;
+
     @Schema(description = "Mã cán bộ lập đợt phân bổ")
     private Long maCanBo;
 

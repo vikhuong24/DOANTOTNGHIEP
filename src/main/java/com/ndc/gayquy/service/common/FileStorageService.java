@@ -8,6 +8,7 @@ import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -25,6 +26,9 @@ public class FileStorageService {
     );
     private static final Set<String> ALLOWED_EXTENSIONS = Set.of(
             "jpg", "jpeg", "png", "webp", "gif", "pdf"
+    );
+    private static final Set<String> ALLOWED_CONTENT_TYPES = Set.of(
+            "image/jpeg", "image/jpg", "image/png", "image/webp", "image/gif", "application/pdf"
     );
 
     /**
@@ -55,6 +59,17 @@ public class FileStorageService {
                     "Định dạng tệp không được hỗ trợ! Chỉ chấp nhận: jpg, jpeg, png, webp, gif, pdf.");
         }
 
+        String contentType = file.getContentType();
+        if (contentType != null && !contentType.isBlank()) {
+            String normalizedType = contentType.split(";")[0].trim().toLowerCase();
+            if (!ALLOWED_CONTENT_TYPES.contains(normalizedType)) {
+                throw new AppException(ErrorCode.INVALID_KEY,
+                        "Loại MIME của tệp không hợp lệ: " + normalizedType);
+            }
+        }
+
+        validateMagicBytes(file, ext);
+
         String uniqueFileName = UUID.randomUUID().toString().substring(0, 8) + "_" + baseName;
         try {
             Path targetDir = Paths.get(UPLOAD_ROOT, safeFolder).toAbsolutePath().normalize();
@@ -70,6 +85,36 @@ public class FileStorageService {
         } catch (IOException e) {
             log.error("Lỗi khi lưu tệp upload: {}", e.getMessage(), e);
             throw new AppException(ErrorCode.UNCATEGORIZED_EXCEPTION, "Không thể lưu tệp tin: " + e.getMessage());
+        }
+    }
+
+    private void validateMagicBytes(MultipartFile file, String ext) {
+        byte[] header = new byte[12];
+        int bytesRead;
+        try (InputStream is = file.getInputStream()) {
+            bytesRead = is.read(header);
+        } catch (IOException e) {
+            throw new AppException(ErrorCode.INVALID_KEY, "Không thể đọc nội dung tệp tin!");
+        }
+
+        if (bytesRead < 4) {
+            throw new AppException(ErrorCode.INVALID_KEY, "Tệp tin rỗng hoặc bị hỏng!");
+        }
+
+        boolean valid = switch (ext) {
+            case "jpg", "jpeg" -> (header[0] & 0xFF) == 0xFF && (header[1] & 0xFF) == 0xD8 && (header[2] & 0xFF) == 0xFF;
+            case "png" -> (header[0] & 0xFF) == 0x89 && header[1] == 0x50 && header[2] == 0x4E && header[3] == 0x47;
+            case "gif" -> header[0] == 0x47 && header[1] == 0x49 && header[2] == 0x46 && header[3] == 0x38;
+            case "pdf" -> header[0] == 0x25 && header[1] == 0x50 && header[2] == 0x44 && header[3] == 0x46;
+            case "webp" -> bytesRead >= 12
+                    && header[0] == 'R' && header[1] == 'I' && header[2] == 'F' && header[3] == 'F'
+                    && header[8] == 'W' && header[9] == 'E' && header[10] == 'B' && header[11] == 'P';
+            default -> false;
+        };
+
+        if (!valid) {
+            throw new AppException(ErrorCode.INVALID_KEY,
+                    "Nội dung thực tế của tệp không khớp với định dạng ." + ext + "!");
         }
     }
 }

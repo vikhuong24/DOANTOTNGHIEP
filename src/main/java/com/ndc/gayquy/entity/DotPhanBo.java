@@ -49,6 +49,9 @@ public class DotPhanBo {
     @JoinColumn(name = "mahieutruong")
     private NguoiDung hieuTruong;
 
+    @Column(name = "lydotuchoi", columnDefinition = "TEXT")
+    private String lyDoTuChoi;
+
     @PrePersist
     public void prePersist() {
         if (this.tongTien == null) {

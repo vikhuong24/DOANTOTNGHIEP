@@ -37,6 +37,9 @@ public class PrincipalDistributionResponse {
     @Schema(description = "Trạng thái đợt phân bổ")
     private TrangThaiDotPhanBo trangThai;
 
+    @Schema(description = "Lý do từ chối (nếu có)")
+    private String lyDoTuChoi;
+
     @Schema(description = "Mã cán bộ lập kế hoạch")
     private Long maCanBo;
 

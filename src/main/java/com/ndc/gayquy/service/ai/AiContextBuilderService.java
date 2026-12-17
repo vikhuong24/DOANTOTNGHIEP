@@ -11,7 +11,6 @@ import com.ndc.gayquy.dto.parent.ParentFeedbackResponse;
 import com.ndc.gayquy.dto.parent.StudentEvidenceResponse;
 import com.ndc.gayquy.dto.parent.StudentResponse;
 import com.ndc.gayquy.dto.parent.StudentSupportHistoryResponse;
-import com.ndc.gayquy.entity.HocSinh;
 import com.ndc.gayquy.repository.HocSinhRepository;
 import com.ndc.gayquy.service.donor.DonationService;
 import com.ndc.gayquy.service.fundraiser.ApprovalService;
@@ -27,7 +26,6 @@ import org.springframework.stereotype.Service;
 import java.text.NumberFormat;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
@@ -245,30 +243,24 @@ public class AiContextBuilderService {
         sb.append("[THÔNG TIN CHUNG & THỐNG KÊ CÔNG KHAI CỦA NHÀ TRƯỜNG]\n");
         sb.append("- Đơn vị: Trường Phổ thông Chuyên biệt Nguyễn Đình Chiểu (TP. Đà Nẵng) — chuyên nuôi dạy, giáo dục và hỗ trợ hòa nhập cho học sinh khiếm thị và đa tật.\n");
         try {
-            List<HocSinh> allStudents = hocSinhRepository.findAll();
-            long totalStudents = allStudents.size();
-            long distinctClasses = allStudents.stream()
-                    .map(HocSinh::getLop)
-                    .filter(l -> l != null && !l.isBlank())
-                    .map(String::trim)
-                    .distinct()
-                    .count();
+            long totalStudents = hocSinhRepository.count();
+            long distinctClasses = hocSinhRepository.countDistinctClasses();
             sb.append(String.format("- Tổng số học sinh hiện đang học tập và được quản lý trên hệ thống: %d em", totalStudents));
             if (distinctClasses > 0) {
                 sb.append(String.format(" (thuộc %d lớp)", distinctClasses));
             }
             sb.append(".\n");
 
-            Map<String, Long> supportCounts = allStudents.stream()
-                    .filter(s -> s.getLoaiHoTro() != null && !s.getLoaiHoTro().isBlank())
-                    .collect(Collectors.groupingBy(s -> s.getLoaiHoTro().trim(), Collectors.counting()));
-            if (!supportCounts.isEmpty()) {
-                String breakdown = supportCounts.entrySet().stream()
-                        .sorted(Map.Entry.<String, Long>comparingByValue().reversed())
+            List<Object[]> supportRows = hocSinhRepository.countStudentsGroupByLoaiHoTro();
+            if (supportRows != null && !supportRows.isEmpty()) {
+                String breakdown = supportRows.stream()
+                        .filter(r -> r[0] != null && r[1] != null)
                         .limit(6)
-                        .map(e -> e.getKey() + ": " + e.getValue() + " em")
+                        .map(r -> r[0] + ": " + r[1] + " em")
                         .collect(Collectors.joining("; "));
-                sb.append("- Thống kê tổng hợp theo nhóm hỗ trợ: ").append(breakdown).append(".\n");
+                if (!breakdown.isBlank()) {
+                    sb.append("- Thống kê tổng hợp theo nhóm hỗ trợ: ").append(breakdown).append(".\n");
+                }
             }
         } catch (Exception ex) {
             log.warn("Không thể tải thống kê học sinh công khai: {}", ex.getMessage());

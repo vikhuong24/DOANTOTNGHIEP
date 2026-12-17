@@ -1,8 +1,10 @@
 package com.ndc.gayquy.dto.guest;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.*;
 import org.springframework.data.domain.Page;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @Getter
@@ -18,6 +20,9 @@ public class PageCustomResponse<T> {
     private long totalElements;
     private int totalPages;
     private boolean isLast;
+
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private BigDecimal totalAmount;
 
     public static <T> PageCustomResponse<T> from(Page<T> page) {
         return PageCustomResponse.<T>builder()

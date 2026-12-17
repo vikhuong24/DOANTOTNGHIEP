@@ -34,8 +34,10 @@ public class DonationHistoryResponse {
         private String anhGiaoDich;
         private TrangThaiTaiTro trangThai;
         private String ghiChu;
+        private String lyDo;
         private LocalDateTime ngayGui;
         private LocalDateTime ngayNhan;
+        private PaymentInfoResponse thongTinThanhToan;
     }
 
     @Getter

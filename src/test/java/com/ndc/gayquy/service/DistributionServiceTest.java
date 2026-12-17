@@ -68,7 +68,8 @@ class DistributionServiceTest {
                 .build();
 
         when(nguoiDungRepository.findById(canBoId)).thenReturn(Optional.of(canBo));
-        when(ttTaiTroRepository.findById(campaignId)).thenReturn(Optional.of(campaign));
+        when(ttTaiTroRepository.findByIdForUpdate(campaignId)).thenReturn(Optional.of(campaign));
+        when(dotPhanBoRepository.sumAllocatedAmountByCampaignExcludingRejected(campaignId)).thenReturn(BigDecimal.ZERO);
 
         HocSinh hs = HocSinh.builder().maHocSinh(1L).hoTen("Em A").build();
         when(hocSinhRepository.findAllById(any())).thenReturn(List.of(hs));
@@ -121,5 +122,108 @@ class DistributionServiceTest {
 
         AppException ex = assertThrows(AppException.class, () -> distributionService.markAsDisbursed(dotId, canBoId));
         assertEquals(ErrorCode.INVALID_STATUS_TRANSITION, ex.getErrorCode());
+    }
+
+    @Test
+    void testCreateDistributionExceedingRemainingBudgetAfterPreviousAllocationsThrows() {
+        Long canBoId = 3L;
+        Long campaignId = 1L;
+        NguoiDung canBo = NguoiDung.builder().maNguoiDung(canBoId).build();
+        TTTaiTro campaign = TTTaiTro.builder()
+                .maBaiTaiTro(campaignId)
+                .trangThai(TrangThaiBaiDang.DADUYET)
+                .tongTienDaNhan(BigDecimal.valueOf(50_000_000))
+                .build();
+
+        when(nguoiDungRepository.findById(canBoId)).thenReturn(Optional.of(canBo));
+        when(ttTaiTroRepository.findByIdForUpdate(campaignId)).thenReturn(Optional.of(campaign));
+        when(dotPhanBoRepository.sumAllocatedAmountByCampaignExcludingRejected(campaignId))
+                .thenReturn(BigDecimal.valueOf(40_000_000)); // Đã phân bổ 40 triệu
+
+        HocSinh hs = HocSinh.builder().maHocSinh(1L).hoTen("Em A").build();
+        when(hocSinhRepository.findAllById(any())).thenReturn(List.of(hs));
+
+        CreateDistributionRequest request = new CreateDistributionRequest();
+        request.setMaBaiTaiTro(campaignId);
+        request.setTenDot("Đợt 2 - 20 triệu");
+        request.setNgayTrao(LocalDateTime.now());
+        DistributionDetailItemRequest item = new DistributionDetailItemRequest();
+        item.setMaHocSinh(1L);
+        item.setSoTien(BigDecimal.valueOf(20_000_000)); // 40 + 20 = 60 > 50 triệu
+        request.setChiTietPhanBo(List.of(item));
+
+        AppException ex = assertThrows(AppException.class, () -> distributionService.createDistribution(canBoId, request));
+        assertEquals(ErrorCode.INVALID_AMOUNT, ex.getErrorCode());
+    }
+
+    @Test
+    void testCreateDistributionExactlyMatchingRemainingBudgetSucceeds() {
+        Long canBoId = 3L;
+        Long campaignId = 1L;
+        NguoiDung canBo = NguoiDung.builder().maNguoiDung(canBoId).build();
+        TTTaiTro campaign = TTTaiTro.builder()
+                .maBaiTaiTro(campaignId)
+                .trangThai(TrangThaiBaiDang.DADUYET)
+                .tongTienDaNhan(BigDecimal.valueOf(50_000_000))
+                .build();
+
+        when(nguoiDungRepository.findById(canBoId)).thenReturn(Optional.of(canBo));
+        when(ttTaiTroRepository.findByIdForUpdate(campaignId)).thenReturn(Optional.of(campaign));
+        when(dotPhanBoRepository.sumAllocatedAmountByCampaignExcludingRejected(campaignId))
+                .thenReturn(BigDecimal.valueOf(30_000_000)); // Đã phân bổ 30 triệu
+
+        HocSinh hs = HocSinh.builder().maHocSinh(1L).hoTen("Em A").build();
+        when(hocSinhRepository.findAllById(any())).thenReturn(List.of(hs));
+        when(dotPhanBoRepository.save(any(DotPhanBo.class))).thenAnswer(i -> {
+            DotPhanBo d = i.getArgument(0);
+            d.setMaDotPhanBo(10L);
+            return d;
+        });
+        when(ctPhanBoRepository.saveAll(any())).thenAnswer(i -> i.getArgument(0));
+
+        CreateDistributionRequest request = new CreateDistributionRequest();
+        request.setMaBaiTaiTro(campaignId);
+        request.setTenDot("Đợt 2 - 20 triệu");
+        request.setNgayTrao(LocalDateTime.now());
+        DistributionDetailItemRequest item = new DistributionDetailItemRequest();
+        item.setMaHocSinh(1L);
+        item.setSoTien(BigDecimal.valueOf(20_000_000)); // 30 + 20 = 50 triệu
+        request.setChiTietPhanBo(List.of(item));
+
+        DistributionResponse res = distributionService.createDistribution(canBoId, request);
+        assertNotNull(res);
+        assertEquals(BigDecimal.valueOf(20_000_000), res.getTongTien());
+        assertEquals(TrangThaiDotPhanBo.CHODUYET, res.getTrangThai());
+    }
+
+    @Test
+    void testCreateDistributionNullCampaignFundRejectsAllocation() {
+        Long canBoId = 3L;
+        Long campaignId = 1L;
+        NguoiDung canBo = NguoiDung.builder().maNguoiDung(canBoId).build();
+        TTTaiTro campaign = TTTaiTro.builder()
+                .maBaiTaiTro(campaignId)
+                .trangThai(TrangThaiBaiDang.DADUYET)
+                .tongTienDaNhan(null)
+                .build();
+
+        when(nguoiDungRepository.findById(canBoId)).thenReturn(Optional.of(canBo));
+        when(ttTaiTroRepository.findByIdForUpdate(campaignId)).thenReturn(Optional.of(campaign));
+        when(dotPhanBoRepository.sumAllocatedAmountByCampaignExcludingRejected(campaignId)).thenReturn(BigDecimal.ZERO);
+
+        HocSinh hs = HocSinh.builder().maHocSinh(1L).hoTen("Em A").build();
+        when(hocSinhRepository.findAllById(any())).thenReturn(List.of(hs));
+
+        CreateDistributionRequest request = new CreateDistributionRequest();
+        request.setMaBaiTaiTro(campaignId);
+        request.setTenDot("Đợt phân bổ");
+        request.setNgayTrao(LocalDateTime.now());
+        DistributionDetailItemRequest item = new DistributionDetailItemRequest();
+        item.setMaHocSinh(1L);
+        item.setSoTien(BigDecimal.valueOf(1_000_000));
+        request.setChiTietPhanBo(List.of(item));
+
+        AppException ex = assertThrows(AppException.class, () -> distributionService.createDistribution(canBoId, request));
+        assertEquals(ErrorCode.INVALID_AMOUNT, ex.getErrorCode());
     }
 }

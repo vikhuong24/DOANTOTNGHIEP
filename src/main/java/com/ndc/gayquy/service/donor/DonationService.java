@@ -5,6 +5,7 @@ import com.ndc.gayquy.common.enums.TrangThaiDeXuat;
 import com.ndc.gayquy.common.enums.TrangThaiTaiTro;
 import com.ndc.gayquy.common.exception.AppException;
 import com.ndc.gayquy.common.exception.ErrorCode;
+import com.ndc.gayquy.config.PaymentProperties;
 import com.ndc.gayquy.dto.donor.*;
 import com.ndc.gayquy.entity.*;
 import com.ndc.gayquy.repository.*;
@@ -29,11 +30,12 @@ public class DonationService {
     private final TTTaiTroRepository ttTaiTroRepository;
     private final NguoiDungRepository nguoiDungRepository;
     private final MinhChungRepository minhChungRepository;
+    private final PaymentProperties paymentProperties;
 
     /**
      * 2. POST /api/donor/donations/register
-     * Tạo TAITRO (trangthai = 'ChoDuyet' / 'CHO_XAC_NHAN').
-     * Input: mabaitaitro, tenhienthi, soitendk, anhgiaodich, ghichu.
+     * Tạo TAITRO (trangthai = 'CHODUYET').
+     * Không yêu cầu ảnh giao dịch hay thông tin thanh toán ở bước đăng ký.
      */
     @Transactional
     public Long registerDonation(Long userId, DonationRegisterRequest request) {
@@ -43,8 +45,16 @@ public class DonationService {
         TTTaiTro campaign = ttTaiTroRepository.findById(request.getMaBaiTaiTro())
                 .orElseThrow(() -> new AppException(ErrorCode.BAI_TAI_TRO_NOT_FOUND));
 
-        if (campaign.getTrangThai() == TrangThaiBaiDang.KETTHUC) {
+        TrangThaiBaiDang effectiveStatus = campaign.resolveEffectiveTrangThai();
+        if (effectiveStatus == TrangThaiBaiDang.KETTHUC) {
+            if (campaign.getTrangThai() == TrangThaiBaiDang.DADUYET) {
+                campaign.setTrangThai(TrangThaiBaiDang.KETTHUC);
+                ttTaiTroRepository.save(campaign);
+            }
             throw new AppException(ErrorCode.INVALID_STATUS_TRANSITION, "Bài đăng này đã kết thúc, không thể đăng ký ủng hộ!");
+        }
+        if (effectiveStatus != TrangThaiBaiDang.DADUYET) {
+            throw new AppException(ErrorCode.INVALID_STATUS_TRANSITION, "Bài đăng gây quỹ chưa được phê duyệt công khai, không thể đăng ký ủng hộ!");
         }
 
         if (request.getSoTienDk() == null || request.getSoTienDk().compareTo(BigDecimal.ZERO) <= 0) {
@@ -56,8 +66,6 @@ public class DonationService {
             tenHienThi = request.getTenHienThi().trim();
         }
 
-        String anhGiaoDich = (request.getAnhGiaoDich() != null && !request.getAnhGiaoDich().trim().equalsIgnoreCase("string"))
-                ? request.getAnhGiaoDich().trim() : null;
         String ghiChu = (request.getGhiChu() != null && !request.getGhiChu().trim().equalsIgnoreCase("string"))
                 ? request.getGhiChu().trim() : null;
 
@@ -67,14 +75,14 @@ public class DonationService {
                 .tenHienThi(tenHienThi)
                 .soTienDk(request.getSoTienDk())
                 .soTienTt(BigDecimal.ZERO)
-                .anhGiaoDich(anhGiaoDich)
+                .anhGiaoDich(null)
                 .trangThai(TrangThaiTaiTro.CHODUYET)
                 .ghiChu(ghiChu)
                 .ngayGui(LocalDateTime.now())
                 .build();
 
         TaiTro saved = taiTroRepository.save(taiTro);
-        log.info("Nhà hảo tâm #{} đã đăng ký ủng hộ {} VNĐ cho bài gây quỹ #{}",
+        log.info("Nhà hảo tâm #{} đã đăng ký ủng hộ {} VNĐ cho bài gây quỹ #{} (CHODUYET)",
                 userId, request.getSoTienDk(), campaign.getMaBaiTaiTro());
         return saved.getMaTaiTro();
     }
@@ -97,8 +105,12 @@ public class DonationService {
         if (request.getMaBaiTaiTro() != null) {
             campaign = ttTaiTroRepository.findById(request.getMaBaiTaiTro())
                     .orElseThrow(() -> new AppException(ErrorCode.BAI_TAI_TRO_NOT_FOUND));
-            if (campaign.getTrangThai() == TrangThaiBaiDang.KETTHUC) {
+            TrangThaiBaiDang effectiveStatus = campaign.resolveEffectiveTrangThai();
+            if (effectiveStatus == TrangThaiBaiDang.KETTHUC) {
                 throw new AppException(ErrorCode.INVALID_STATUS_TRANSITION, "Bài đăng này đã kết thúc, không thể đề xuất tài trợ vào bài đăng này!");
+            }
+            if (effectiveStatus != TrangThaiBaiDang.DADUYET) {
+                throw new AppException(ErrorCode.INVALID_STATUS_TRANSITION, "Chỉ có thể gắn đề xuất tài trợ vào bài đăng đã được phê duyệt công khai!");
             }
         }
 
@@ -131,6 +143,17 @@ public class DonationService {
                 .filter(t -> t.getBaiTaiTro() != null)
                 .collect(Collectors.groupingBy(TaiTro::getBaiTaiTro));
 
+        // Batch-load toàn bộ minh chứng của các chiến dịch để tránh N+1 query
+        List<Long> campaignIds = campaignMap.keySet().stream()
+                .map(TTTaiTro::getMaBaiTaiTro)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toList());
+        Map<Long, List<MinhChung>> evidencesByCampaign = campaignIds.isEmpty()
+                ? Collections.emptyMap()
+                : minhChungRepository.findByBaiTaiTro_MaBaiTaiTroIn(campaignIds).stream()
+                        .filter(m -> m.getBaiTaiTro() != null)
+                        .collect(Collectors.groupingBy(m -> m.getBaiTaiTro().getMaBaiTaiTro()));
+
         List<CampaignProgressResponse> result = new ArrayList<>();
 
         for (Map.Entry<TTTaiTro, List<TaiTro>> entry : campaignMap.entrySet()) {
@@ -152,8 +175,8 @@ public class DonationService {
                 percent = daNhan.divide(mucTieu, 4, RoundingMode.HALF_UP).multiply(BigDecimal.valueOf(100)).doubleValue();
             }
 
-            // Lấy danh sách minh chứng của bài đăng
-            List<MinhChung> minhChungs = minhChungRepository.findByBaiTaiTro_MaBaiTaiTro(campaign.getMaBaiTaiTro());
+            List<MinhChung> minhChungs = evidencesByCampaign.getOrDefault(
+                    campaign.getMaBaiTaiTro(), Collections.emptyList());
             List<MinhChungItemResponse> minhChungDtos = minhChungs.stream()
                     .map(m -> MinhChungItemResponse.builder()
                             .maMinhChung(m.getMaMinhChung())
@@ -171,7 +194,7 @@ public class DonationService {
                     .mucTieu(campaign.getMucTieu())
                     .tongTienDaNhan(campaign.getTongTienDaNhan())
                     .phanTramHoanThanh(percent)
-                    .trangThai(campaign.getTrangThai())
+                    .trangThai(campaign.resolveEffectiveTrangThai())
                     .tongTienToiDaDongGop(totalDonatedByMe)
                     .danhSachMinhChung(minhChungDtos)
                     .build());
@@ -210,8 +233,10 @@ public class DonationService {
                         .anhGiaoDich(t.getAnhGiaoDich())
                         .trangThai(t.getTrangThai())
                         .ghiChu(t.getGhiChu())
+                        .lyDo(t.getLyDo())
                         .ngayGui(t.getNgayGui())
                         .ngayNhan(t.getNgayNhan())
+                        .thongTinThanhToan(buildPaymentInfo(t))
                         .build())
                 .collect(Collectors.toList());
 
@@ -234,6 +259,117 @@ public class DonationService {
                 .tongTienDongGopThanhCong(tongTienThanhCong)
                 .danhSachDongGop(taiTroItems)
                 .danhSachDeXuat(deXuatItems)
+                .build();
+    }
+
+    /**
+     * 6. GET /api/donor/donations/approved
+     * Lấy danh sách đăng ký tài trợ đã được duyệt và các bước tiếp theo (DADUYET, CANBOSUNG, CHOXACNHAN, DANHAN).
+     */
+    @Transactional(readOnly = true)
+    public List<DonorDonationDetailResponse> getApprovedDonations(Long userId, TrangThaiTaiTro filterStatus) {
+        if (userId == null) {
+            throw new AppException(ErrorCode.UNAUTHENTICATED);
+        }
+        List<TrangThaiTaiTro> statuses = filterStatus != null
+                ? List.of(filterStatus)
+                : List.of(TrangThaiTaiTro.DADUYET, TrangThaiTaiTro.CANBOSUNG, TrangThaiTaiTro.CHOXACNHAN, TrangThaiTaiTro.DANHAN);
+        return taiTroRepository.findByNguoiDung_MaNguoiDungAndTrangThaiInOrderByNgayGuiDesc(userId, statuses)
+                .stream()
+                .map(this::mapToDonorDetailResponse)
+                .collect(Collectors.toList());
+    }
+
+    /**
+     * 7. GET /api/donor/donations/{id}
+     * Xem chi tiết một đăng ký tài trợ thuộc tài khoản NHT hiện tại.
+     */
+    @Transactional(readOnly = true)
+    public DonorDonationDetailResponse getDonationDetail(Long userId, Long maTaiTro) {
+        if (userId == null) {
+            throw new AppException(ErrorCode.UNAUTHENTICATED);
+        }
+        TaiTro taiTro = taiTroRepository.findById(maTaiTro)
+                .orElseThrow(() -> new AppException(ErrorCode.TAI_TRO_NOT_FOUND));
+        if (taiTro.getNguoiDung() == null || !Objects.equals(taiTro.getNguoiDung().getMaNguoiDung(), userId)) {
+            throw new AppException(ErrorCode.UNAUTHORIZED, "Bạn không có quyền xem đăng ký tài trợ này!");
+        }
+        return mapToDonorDetailResponse(taiTro);
+    }
+
+    /**
+     * 8. PUT /api/donor/donations/{id}/proof
+     * NHT tải lên ảnh minh chứng thanh toán và số tiền khai báo đã chuyển.
+     * Chỉ cho phép khi trạng thái là DADUYET hoặc CANBOSUNG.
+     */
+    @Transactional
+    public DonorDonationDetailResponse submitPaymentProof(Long userId, Long maTaiTro, SubmitPaymentProofRequest request) {
+        if (userId == null) {
+            throw new AppException(ErrorCode.UNAUTHENTICATED);
+        }
+        TaiTro taiTro = taiTroRepository.findById(maTaiTro)
+                .orElseThrow(() -> new AppException(ErrorCode.TAI_TRO_NOT_FOUND));
+        if (taiTro.getNguoiDung() == null || !Objects.equals(taiTro.getNguoiDung().getMaNguoiDung(), userId)) {
+            throw new AppException(ErrorCode.UNAUTHORIZED, "Bạn không có quyền cập nhật minh chứng cho đăng ký tài trợ này!");
+        }
+        if (taiTro.getTrangThai() != TrangThaiTaiTro.DADUYET && taiTro.getTrangThai() != TrangThaiTaiTro.CANBOSUNG) {
+            throw new AppException(ErrorCode.INVALID_STATUS_TRANSITION,
+                    "Chỉ được tải ảnh minh chứng khi đăng ký đã được cán bộ phê duyệt (DADUYET) hoặc yêu cầu bổ sung (CANBOSUNG)!");
+        }
+        if (request.getAnhGiaoDich() == null || request.getAnhGiaoDich().isBlank()) {
+            throw new AppException(ErrorCode.INVALID_KEY, "Vui lòng tải lên ảnh minh chứng giao dịch chuyển khoản!");
+        }
+
+        taiTro.setAnhGiaoDich(request.getAnhGiaoDich().trim());
+        taiTro.setTrangThai(TrangThaiTaiTro.CHOXACNHAN);
+        taiTro.setLyDo(null);
+        if (request.getGhiChu() != null && !request.getGhiChu().isBlank()) {
+            taiTro.setGhiChu(request.getGhiChu().trim());
+        }
+
+        TaiTro saved = taiTroRepository.save(taiTro);
+        log.info("Nhà hảo tâm #{} đã gửi minh chứng thanh toán cho tài trợ #{} -> CHOXACNHAN",
+                userId, maTaiTro);
+        return mapToDonorDetailResponse(saved);
+    }
+
+    private PaymentInfoResponse buildPaymentInfo(TaiTro t) {
+        if (t == null || t.getTrangThai() == TrangThaiTaiTro.CHODUYET || t.getTrangThai() == TrangThaiTaiTro.TUCHOI) {
+            return null;
+        }
+        PaymentProperties props = (paymentProperties != null) ? paymentProperties : new PaymentProperties();
+        Long maBai = t.getBaiTaiTro() != null ? t.getBaiTaiTro().getMaBaiTaiTro() : 0L;
+        String noiDung = String.format("%s %d DUAN%d",
+                props.getTransferPrefix() != null ? props.getTransferPrefix().trim() : "TT",
+                t.getMaTaiTro(),
+                maBai);
+        return PaymentInfoResponse.builder()
+                .tenNganHang(props.getBankName())
+                .soTaiKhoan(props.getAccountNumber())
+                .chuTaiKhoan(props.getAccountHolder())
+                .noiDungChuyenKhoan(noiDung)
+                .build();
+    }
+
+    private DonorDonationDetailResponse mapToDonorDetailResponse(TaiTro t) {
+        TTTaiTro b = t.getBaiTaiTro();
+        return DonorDonationDetailResponse.builder()
+                .maTaiTro(t.getMaTaiTro())
+                .maBaiTaiTro(b != null ? b.getMaBaiTaiTro() : null)
+                .tieuDeBaiTaiTro(b != null ? b.getTieuDe() : null)
+                .anhBiaBaiTaiTro(b != null ? b.getAnhBia() : null)
+                .mucTieuBaiTaiTro(b != null ? b.getMucTieu() : null)
+                .tongTienDaNhanBaiTaiTro(b != null ? b.getTongTienDaNhan() : null)
+                .tenHienThi(t.getTenHienThi())
+                .soTienDk(t.getSoTienDk())
+                .soTienTt(t.getSoTienTt())
+                .anhGiaoDich(t.getAnhGiaoDich())
+                .trangThai(t.getTrangThai())
+                .ghiChu(t.getGhiChu())
+                .lyDo(t.getLyDo())
+                .ngayGui(t.getNgayGui())
+                .ngayNhan(t.getNgayNhan())
+                .thongTinThanhToan(buildPaymentInfo(t))
                 .build();
     }
 }

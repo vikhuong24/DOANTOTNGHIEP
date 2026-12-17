@@ -1,10 +1,8 @@
 package com.ndc.gayquy.controller.donor;
 
+import com.ndc.gayquy.common.enums.TrangThaiTaiTro;
 import com.ndc.gayquy.common.response.ApiResponse;
-import com.ndc.gayquy.dto.donor.CampaignProgressResponse;
-import com.ndc.gayquy.dto.donor.DonationHistoryResponse;
-import com.ndc.gayquy.dto.donor.DonationProposeRequest;
-import com.ndc.gayquy.dto.donor.DonationRegisterRequest;
+import com.ndc.gayquy.dto.donor.*;
 import com.ndc.gayquy.security.SecurityUtils;
 import com.ndc.gayquy.service.donor.DonationService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -27,12 +25,12 @@ public class DonationController {
     private final DonationService donationService;
 
     @Operation(summary = "Đăng ký ủng hộ cho một bài gây quỹ (Tạo bản ghi TAITRO)",
-            description = "Tạo yêu cầu đóng góp với trạng thái mặc định là 'CHODUYET' kèm hình ảnh minh chứng chuyển khoản.")
+            description = "Tạo yêu cầu đăng ký tài trợ với trạng thái mặc định là 'CHODUYET', không yêu cầu ảnh minh chứng ở bước đăng ký.")
     @PostMapping("/donations/register")
     public ApiResponse<Map<String, Object>> registerDonation(@Valid @RequestBody DonationRegisterRequest request) {
         Long currentUserId = SecurityUtils.getCurrentUserId();
         Long maTaiTro = donationService.registerDonation(currentUserId, request);
-        return ApiResponse.success("Đăng ký ủng hộ thành công, vui lòng chờ cán bộ nhà trường đối soát",
+        return ApiResponse.success("Đăng ký tài trợ thành công, vui lòng chờ cán bộ nhà trường xét duyệt",
                 Map.of("maTaiTro", maTaiTro, "trangThai", "CHODUYET"));
     }
 
@@ -62,5 +60,35 @@ public class DonationController {
         Long currentUserId = SecurityUtils.getCurrentUserId();
         DonationHistoryResponse response = donationService.getDonationHistory(currentUserId);
         return ApiResponse.success(response);
+    }
+
+    @Operation(summary = "Lấy danh sách tài trợ đã được duyệt của Nhà hảo tâm",
+            description = "Trả về các đăng ký tài trợ đã được phê duyệt (DADUYET, CANBOSUNG, CHOXACNHAN, DANHAN) kèm thông tin tài khoản thanh toán.")
+    @GetMapping("/donations/approved")
+    public ApiResponse<List<DonorDonationDetailResponse>> getApprovedDonations(
+            @RequestParam(value = "trangThai", required = false) TrangThaiTaiTro trangThai
+    ) {
+        Long currentUserId = SecurityUtils.getCurrentUserId();
+        return ApiResponse.success(donationService.getApprovedDonations(currentUserId, trangThai));
+    }
+
+    @Operation(summary = "Xem chi tiết một đăng ký tài trợ của Nhà hảo tâm",
+            description = "Hiển thị thông tin đăng ký, trạng thái, lý do xử lý và thông tin tài khoản ngân hàng của nhà trường (nếu đã được duyệt).")
+    @GetMapping("/donations/{id}")
+    public ApiResponse<DonorDonationDetailResponse> getDonationDetail(@PathVariable("id") Long id) {
+        Long currentUserId = SecurityUtils.getCurrentUserId();
+        return ApiResponse.success(donationService.getDonationDetail(currentUserId, id));
+    }
+
+    @Operation(summary = "Tải lên ảnh minh chứng thanh toán sau khi đăng ký được duyệt",
+            description = "Chỉ cho phép khi đăng ký ở trạng thái DADUYET hoặc CANBOSUNG. Sau khi gửi, trạng thái chuyển thành CHOXACNHAN.")
+    @PutMapping("/donations/{id}/proof")
+    public ApiResponse<DonorDonationDetailResponse> submitPaymentProof(
+            @PathVariable("id") Long id,
+            @Valid @RequestBody SubmitPaymentProofRequest request
+    ) {
+        Long currentUserId = SecurityUtils.getCurrentUserId();
+        DonorDonationDetailResponse response = donationService.submitPaymentProof(currentUserId, id, request);
+        return ApiResponse.success("Đã gửi minh chứng thanh toán, vui lòng chờ cán bộ đối soát xác nhận", response);
     }
 }

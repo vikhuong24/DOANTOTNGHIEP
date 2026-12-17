@@ -1,5 +1,6 @@
 package com.ndc.gayquy.controller.fundraiser;
 
+import com.ndc.gayquy.common.enums.TrangThaiTaiTro;
 import com.ndc.gayquy.common.response.ApiResponse;
 import com.ndc.gayquy.dto.fundraiser.*;
 import com.ndc.gayquy.security.SecurityUtils;
@@ -52,11 +53,14 @@ public class ApprovalController {
     // 2. ĐĂNG KÝ TÀI TRỢ (Bảng TAITRO)
     // ==========================================
 
-    @Operation(summary = "Lấy danh sách đăng ký ủng hộ chờ duyệt / xác nhận",
-            description = "Lấy toàn bộ các lượt đăng ký đóng góp đang ở trạng thái CHODUYET.")
+    @Operation(summary = "Lấy danh sách đăng ký ủng hộ chờ duyệt / chờ xác nhận",
+            description = "Mặc định trả về các lượt đăng ký CHODUYET. Có thể truyền trangThai=DADUYET để lấy danh sách chờ xác nhận nhận tiền.")
     @GetMapping("/donations")
-    public ApiResponse<List<PendingDonationResponse>> getPendingDonations() {
-        List<PendingDonationResponse> response = approvalService.getPendingDonations();
+    public ApiResponse<List<PendingDonationResponse>> getPendingDonations(
+            @Parameter(description = "Trạng thái cần lọc (mặc định CHODUYET)")
+            @RequestParam(value = "trangThai", required = false) TrangThaiTaiTro trangThai
+    ) {
+        List<PendingDonationResponse> response = approvalService.getPendingDonations(trangThai);
         return ApiResponse.success(response);
     }
 
@@ -73,13 +77,26 @@ public class ApprovalController {
         return ApiResponse.success("Cập nhật trạng thái đăng ký tài trợ thành công", response);
     }
 
+    @Operation(summary = "Yêu cầu Nhà hảo tâm bổ sung / điều chỉnh minh chứng thanh toán",
+            description = "Khi minh chứng chưa hợp lệ hoặc có chênh lệch, cán bộ chuyển trạng thái từ CHOXACNHAN sang CANBOSUNG kèm lý do.")
+    @PutMapping("/donations/{id}/request-supplement")
+    public ApiResponse<PendingDonationResponse> requestSupplement(
+            @Parameter(description = "Mã đóng góp tài trợ")
+            @PathVariable("id") Long id,
+            @Valid @RequestBody RequestSupplementRequest request
+    ) {
+        Long canBoId = SecurityUtils.getCurrentUserId();
+        PendingDonationResponse response = approvalService.requestSupplement(id, canBoId, request);
+        return ApiResponse.success("Đã gửi yêu cầu bổ sung minh chứng tới Nhà hảo tâm", response);
+    }
+
     @Operation(summary = "Xác nhận đã nhận tiền tài trợ (Cộng dồn vào tổng tiền bài đăng)",
-            description = "Sau khi đăng ký được duyệt, cán bộ đối soát và xác nhận tiền đã vào tài khoản/quỹ. Cập nhật trangthai TAITRO = 'DaNhan' và tự động cộng dồn số tiền vào tongtiendanhan của TT_TAITRO.")
+            description = "Sau khi NHT gửi minh chứng (CHOXACNHAN), cán bộ đối soát và nhập số tiền thực tế đã nhận. Cập nhật trangthai TAITRO = 'DANHAN' và cộng dồn vào tongtiendanhan của TT_TAITRO.")
     @PutMapping("/donations/{id}/confirm")
     public ApiResponse<ConfirmDonationResponse> confirmDonation(
             @Parameter(description = "Mã đóng góp tài trợ")
             @PathVariable("id") Long id,
-            @Valid @RequestBody(required = false) ConfirmDonationRequest request
+            @Valid @RequestBody ConfirmDonationRequest request
     ) {
         Long canBoId = SecurityUtils.getCurrentUserId();
         ConfirmDonationResponse response = approvalService.confirmDonation(id, canBoId, request);

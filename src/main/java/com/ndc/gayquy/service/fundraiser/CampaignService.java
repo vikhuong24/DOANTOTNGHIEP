@@ -48,6 +48,10 @@ public class CampaignService {
         TrangThaiBaiDang initialStatus = request.getTrangThai() != null
                 ? request.getTrangThai()
                 : TrangThaiBaiDang.CHODUYET;
+        if (initialStatus != TrangThaiBaiDang.NHAP && initialStatus != TrangThaiBaiDang.CHODUYET) {
+            throw new AppException(ErrorCode.INVALID_STATUS_TRANSITION,
+                    "Cán bộ chỉ có thể khởi tạo bài đăng ở trạng thái NHAP hoặc CHODUYET. Việc phê duyệt do Hiệu trưởng thực hiện!");
+        }
 
         TTTaiTro campaign = TTTaiTro.builder()
                 .tieuDe(request.getTieuDe().trim())
@@ -75,14 +79,10 @@ public class CampaignService {
         TTTaiTro campaign = ttTaiTroRepository.findById(maBaiTaiTro)
                 .orElseThrow(() -> new AppException(ErrorCode.BAI_TAI_TRO_NOT_FOUND));
 
-        boolean isAdmin = SecurityUtils.isCurrentUserAdmin();
-        if (!isAdmin && campaign.getCanBo() != null && !campaign.getCanBo().getMaNguoiDung().equals(canBoId)) {
-            log.warn("Cán bộ #{} cố gắng chỉnh sửa bài đăng #{} của cán bộ khác", canBoId, maBaiTaiTro);
-            throw new AppException(ErrorCode.UNAUTHORIZED, "Bạn chỉ có thể chỉnh sửa bài đăng do chính mình tạo!");
-        }
+        validateCampaignOwnerOrAdmin(campaign, canBoId, "chỉnh sửa");
 
         // Không cho phép gửi duyệt hoặc chỉnh sửa bài đăng đã kết thúc
-        if (campaign.getTrangThai() == TrangThaiBaiDang.KETTHUC) {
+        if (campaign.resolveEffectiveTrangThai() == TrangThaiBaiDang.KETTHUC) {
             throw new AppException(ErrorCode.INVALID_STATUS_TRANSITION, "Bài đăng đã kết thúc, không được phép chỉnh sửa hoặc gửi duyệt lại!");
         }
 
@@ -111,7 +111,8 @@ public class CampaignService {
         if (request.getAnhBia() != null && !request.getAnhBia().isBlank()) {
             campaign.setAnhBia(request.getAnhBia().trim());
         }
-        if (request.getTrangThai() != null) {
+        if (request.getTrangThai() != null && request.getTrangThai() != campaign.getTrangThai()) {
+            validateFundraiserStatusTransition(campaign.getTrangThai(), request.getTrangThai());
             campaign.setTrangThai(request.getTrangThai());
         }
         if (request.getNgayBatDau() != null) {
@@ -146,7 +147,32 @@ public class CampaignService {
         TTTaiTro campaign = ttTaiTroRepository.findById(maBaiTaiTro)
                 .orElseThrow(() -> new AppException(ErrorCode.BAI_TAI_TRO_NOT_FOUND));
 
+        validateCampaignOwnerOrAdmin(campaign, canBoId, "xem chi tiết");
+
         return mapToDetailResponse(campaign);
+    }
+
+    private void validateCampaignOwnerOrAdmin(TTTaiTro campaign, Long canBoId, String action) {
+        boolean isAdmin = SecurityUtils.isCurrentUserAdmin();
+        if (!isAdmin && campaign.getCanBo() != null && !campaign.getCanBo().getMaNguoiDung().equals(canBoId)) {
+            log.warn("Cán bộ #{} cố gắng {} bài đăng #{} của cán bộ khác", canBoId, action, campaign.getMaBaiTaiTro());
+            throw new AppException(ErrorCode.UNAUTHORIZED, "Bạn chỉ có thể " + action + " bài đăng do chính mình tạo!");
+        }
+    }
+
+    private void validateFundraiserStatusTransition(TrangThaiBaiDang current, TrangThaiBaiDang target) {
+        if (target == TrangThaiBaiDang.DADUYET || target == TrangThaiBaiDang.TUCHOI) {
+            throw new AppException(ErrorCode.INVALID_STATUS_TRANSITION,
+                    "Cán bộ không có quyền tự chuyển trạng thái sang " + target.name() + ". Việc phê duyệt/từ chối do Hiệu trưởng thực hiện!");
+        }
+        if (current == TrangThaiBaiDang.DADUYET && target != TrangThaiBaiDang.KETTHUC) {
+            throw new AppException(ErrorCode.INVALID_STATUS_TRANSITION,
+                    "Bài đăng đã duyệt không thể chuyển ngược về " + target.name() + "!");
+        }
+        if (current != TrangThaiBaiDang.DADUYET && target == TrangThaiBaiDang.KETTHUC) {
+            throw new AppException(ErrorCode.INVALID_STATUS_TRANSITION,
+                    "Chỉ có thể kết thúc bài đăng đang ở trạng thái DADUYET!");
+        }
     }
 
     private CampaignDetailResponse mapToDetailResponse(TTTaiTro c) {
@@ -157,7 +183,8 @@ public class CampaignService {
                 .anhBia(c.getAnhBia())
                 .mucTieu(c.getMucTieu())
                 .tongTienDaNhan(c.getTongTienDaNhan())
-                .trangThai(c.getTrangThai())
+                .trangThai(c.resolveEffectiveTrangThai())
+                .lyDoTuChoi(c.getLyDoTuChoi())
                 .maCanBo(c.getCanBo() != null ? c.getCanBo().getMaNguoiDung() : null)
                 .tenCanBo(c.getCanBo() != null ? c.getCanBo().getHoTen() : null)
                 .ngayBatDau(c.getNgayBatDau())

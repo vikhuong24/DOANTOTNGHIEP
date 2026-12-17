@@ -30,10 +30,6 @@ public class DonationRegisterRequest {
     @Digits(integer = 15, fraction = 2, message = "Số tiền không hợp lệ, tối đa 15 chữ số phần nguyên và 2 chữ số phần thập phân")
     private BigDecimal soTienDk;
 
-    @Schema(description = "Đường dẫn ảnh chụp màn hình giao dịch chuyển khoản")
-    @Size(max = 255, message = "Đường dẫn ảnh tối đa 255 ký tự")
-    private String anhGiaoDich;
-
     @Schema(description = "Lời nhắn / Lời chúc gửi đến nhà trường và học sinh")
     @Size(max = 1000, message = "Ghi chú tối đa 1,000 ký tự")
     private String ghiChu;

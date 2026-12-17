@@ -55,6 +55,9 @@ public class TaiTro {
     @Column(name = "ghichu", columnDefinition = "TEXT")
     private String ghiChu;
 
+    @Column(name = "lydo", columnDefinition = "TEXT")
+    private String lyDo;
+
     @Column(name = "ngaygui")
     private LocalDateTime ngayGui;
 

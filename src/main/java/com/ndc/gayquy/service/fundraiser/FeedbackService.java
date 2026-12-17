@@ -1,5 +1,6 @@
 package com.ndc.gayquy.service.fundraiser;
 
+import com.ndc.gayquy.common.enums.TenVaiTro;
 import com.ndc.gayquy.common.enums.TrangThaiPhanHoi;
 import com.ndc.gayquy.common.exception.AppException;
 import com.ndc.gayquy.common.exception.ErrorCode;
@@ -57,13 +58,12 @@ public class FeedbackService {
      */
     @Transactional(readOnly = true)
     public List<FundraiserFeedbackResponse> getFeedbacks(TrangThaiPhanHoi trangThai) {
-        List<PhanHoi> list;
-        if (trangThai != null) {
-            list = phanHoiRepository.findByTrangThai(trangThai);
-        } else {
-            list = phanHoiRepository.findAllByOrderByNgayGuiDesc();
-        }
+        return getFeedbacks(trangThai, null);
+    }
 
+    @Transactional(readOnly = true)
+    public List<FundraiserFeedbackResponse> getFeedbacks(TrangThaiPhanHoi trangThai, TenVaiTro vaiTro) {
+        List<PhanHoi> list = phanHoiRepository.findFilteredFeedbacks(trangThai, vaiTro);
         return list.stream()
                 .map(this::mapToFeedbackResponse)
                 .collect(Collectors.toList());
@@ -92,6 +92,7 @@ public class FeedbackService {
                 .tenNguoiGui(sender != null ? sender.getHoTen() : null)
                 .emailNguoiGui(sender != null ? sender.getEmail() : null)
                 .sdtNguoiGui(sender != null ? sender.getSdt() : null)
+                .vaiTroNguoiGui(sender != null && sender.getVaiTro() != null ? sender.getVaiTro().getTenVaiTro() : null)
                 .maBaiTaiTro(bai != null ? bai.getMaBaiTaiTro() : null)
                 .tieuDeBaiTaiTro(bai != null ? bai.getTieuDe() : null)
                 .maDotPhanBo(dot != null ? dot.getMaDotPhanBo() : null)

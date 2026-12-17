@@ -39,7 +39,7 @@ public class DistributionService {
         NguoiDung canBo = nguoiDungRepository.findById(canBoId)
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
 
-        TTTaiTro baiTaiTro = ttTaiTroRepository.findById(request.getMaBaiTaiTro())
+        TTTaiTro baiTaiTro = ttTaiTroRepository.findByIdForUpdate(request.getMaBaiTaiTro())
                 .orElseThrow(() -> new AppException(ErrorCode.BAI_TAI_TRO_NOT_FOUND));
 
         if (baiTaiTro.getTrangThai() != TrangThaiBaiDang.DADUYET && baiTaiTro.getTrangThai() != TrangThaiBaiDang.KETTHUC) {
@@ -73,9 +73,19 @@ public class DistributionService {
             tongTien = tongTien.add(item.getSoTien());
         }
 
-        if (baiTaiTro.getTongTienDaNhan() != null && tongTien.compareTo(baiTaiTro.getTongTienDaNhan()) > 0) {
+        BigDecimal tongTienDaNhan = baiTaiTro.getTongTienDaNhan() != null
+                ? baiTaiTro.getTongTienDaNhan()
+                : BigDecimal.ZERO;
+        BigDecimal daPhanBo = dotPhanBoRepository.sumAllocatedAmountByCampaignExcludingRejected(baiTaiTro.getMaBaiTaiTro());
+        if (daPhanBo == null) {
+            daPhanBo = BigDecimal.ZERO;
+        }
+        BigDecimal soDuKhaDung = tongTienDaNhan.subtract(daPhanBo);
+        if (daPhanBo.add(tongTien).compareTo(tongTienDaNhan) > 0) {
             throw new AppException(ErrorCode.INVALID_AMOUNT,
-                    "Tổng tiền phân bổ (" + tongTien + " VNĐ) vượt quá tổng tiền quỹ đã nhận của bài tài trợ (" + baiTaiTro.getTongTienDaNhan() + " VNĐ)!");
+                    "Tổng tiền phân bổ mới (" + tongTien + " VNĐ) cộng với số tiền đã phân bổ trước đó (" + daPhanBo
+                            + " VNĐ) vượt quá tổng tiền quỹ đã nhận của bài tài trợ (" + tongTienDaNhan
+                            + " VNĐ). Số dư khả dụng còn lại: " + soDuKhaDung.max(BigDecimal.ZERO) + " VNĐ!");
         }
 
         // 1. Tạo đợt phân bổ với trangthai = ChoDuyet
@@ -192,6 +202,7 @@ public class DistributionService {
                 .tongTien(dot.getTongTien())
                 .ngayTrao(dot.getNgayTrao())
                 .trangThai(dot.getTrangThai())
+                .lyDoTuChoi(dot.getLyDoTuChoi())
                 .maCanBo(canBo != null ? canBo.getMaNguoiDung() : null)
                 .tenCanBo(canBo != null ? canBo.getHoTen() : null)
                 .maHieuTruong(hieuTruong != null ? hieuTruong.getMaNguoiDung() : null)

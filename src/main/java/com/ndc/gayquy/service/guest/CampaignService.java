@@ -71,6 +71,11 @@ public class CampaignService {
         TTTaiTro campaign = ttTaiTroRepository.findById(id)
                 .orElseThrow(() -> new AppException(ErrorCode.BAI_TAI_TRO_NOT_FOUND));
 
+        TrangThaiBaiDang effectiveStatus = campaign.resolveEffectiveTrangThai();
+        if (effectiveStatus != TrangThaiBaiDang.DADUYET && effectiveStatus != TrangThaiBaiDang.KETTHUC) {
+            throw new AppException(ErrorCode.BAI_TAI_TRO_NOT_FOUND, "Bài đăng gây quỹ không tồn tại hoặc chưa được phê duyệt công khai!");
+        }
+
         // Lấy danh sách các lượt tài trợ đã thành công (DANHAN) trực tiếp từ database
         List<TaiTro> donations = taiTroRepository.findByBaiTaiTro_MaBaiTaiTroAndTrangThai(id, TrangThaiTaiTro.DANHAN);
 
@@ -117,7 +122,7 @@ public class CampaignService {
                 .tongTienDaNhan(campaign.getTongTienDaNhan())
                 .tongTienDaPhanBo(tongTienDaPhanBo)
                 .phanTramHoanThanh(percent)
-                .trangThai(campaign.getTrangThai())
+                .trangThai(campaign.resolveEffectiveTrangThai())
                 .ngayBatDau(campaign.getNgayBatDau())
                 .ngayKetThuc(campaign.getNgayKetThuc())
                 .maCanBo(campaign.getCanBo() != null ? campaign.getCanBo().getMaNguoiDung() : null)
@@ -143,7 +148,7 @@ public class CampaignService {
                 .mucTieu(campaign.getMucTieu())
                 .tongTienDaNhan(campaign.getTongTienDaNhan())
                 .phanTramHoanThanh(percent)
-                .trangThai(campaign.getTrangThai())
+                .trangThai(campaign.resolveEffectiveTrangThai())
                 .ngayBatDau(campaign.getNgayBatDau())
                 .ngayKetThuc(campaign.getNgayKetThuc())
                 .tenCanBoPhuTrach(campaign.getCanBo() != null ? campaign.getCanBo().getHoTen() : null)

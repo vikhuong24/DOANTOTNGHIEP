@@ -68,9 +68,11 @@ public class ApprovalService {
 
         if (decision.equalsIgnoreCase("DaDuyet") || decision.equalsIgnoreCase("DADUYET")) {
             campaign.setTrangThai(TrangThaiBaiDang.DADUYET);
+            campaign.setLyDoTuChoi(null);
             log.info("Hiệu trưởng #{} đã PHÊ DUYỆT bài đăng kêu gọi #{}", hieuTruongId, maBaiTaiTro);
         } else if (decision.equalsIgnoreCase("TuChoi") || decision.equalsIgnoreCase("TUCHOI") || decision.equalsIgnoreCase("TU_CHOI")) {
             campaign.setTrangThai(TrangThaiBaiDang.TUCHOI);
+            campaign.setLyDoTuChoi(request.getLydo() != null && !request.getLydo().isBlank() ? request.getLydo().trim() : null);
             log.info("Hiệu trưởng #{} đã TỪ CHỐI bài đăng kêu gọi #{}, lý do: {}",
                     hieuTruongId, maBaiTaiTro, request.getLydo());
         } else {
@@ -125,8 +127,11 @@ public class ApprovalService {
 
         if (decision.equalsIgnoreCase("DaDuyet") || decision.equalsIgnoreCase("DADUYET")) {
             dotPhanBo.setTrangThai(TrangThaiDotPhanBo.DADUYET);
+            dotPhanBo.setLyDoTuChoi(null);
             log.info("Hiệu trưởng #{} đã PHÊ DUYỆT đợt phân bổ kinh phí #{}", hieuTruongId, maDotPhanBo);
         } else if (decision.equalsIgnoreCase("TuChoi") || decision.equalsIgnoreCase("TUCHOI") || decision.equalsIgnoreCase("TU_CHOI")) {
+            dotPhanBo.setTrangThai(TrangThaiDotPhanBo.TUCHOI);
+            dotPhanBo.setLyDoTuChoi(request.getLydo() != null && !request.getLydo().isBlank() ? request.getLydo().trim() : null);
             log.info("Hiệu trưởng #{} đã TỪ CHỐI đợt phân bổ kinh phí #{}, lý do: {}",
                     hieuTruongId, maDotPhanBo, request.getLydo());
         } else {
@@ -152,6 +157,7 @@ public class ApprovalService {
                 .mucTieu(c.getMucTieu())
                 .tongTienDaNhan(c.getTongTienDaNhan())
                 .trangThai(c.getTrangThai())
+                .lyDoTuChoi(c.getLyDoTuChoi())
                 .maCanBo(canBo != null ? canBo.getMaNguoiDung() : null)
                 .tenCanBo(canBo != null ? canBo.getHoTen() : null)
                 .maHieuTruong(ht != null ? ht.getMaNguoiDung() : null)
@@ -191,6 +197,7 @@ public class ApprovalService {
                 .tongTien(dot.getTongTien())
                 .ngayTrao(dot.getNgayTrao())
                 .trangThai(dot.getTrangThai())
+                .lyDoTuChoi(dot.getLyDoTuChoi())
                 .maCanBo(canBo != null ? canBo.getMaNguoiDung() : null)
                 .tenCanBo(canBo != null ? canBo.getHoTen() : null)
                 .maHieuTruong(ht != null ? ht.getMaNguoiDung() : null)

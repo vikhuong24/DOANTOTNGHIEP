@@ -1,10 +1,15 @@
 package com.ndc.gayquy.service;
 
+import com.ndc.gayquy.common.enums.TrangThaiBaiDang;
 import com.ndc.gayquy.common.enums.TrangThaiDeXuat;
 import com.ndc.gayquy.common.enums.TrangThaiTaiTro;
 import com.ndc.gayquy.common.exception.AppException;
 import com.ndc.gayquy.common.exception.ErrorCode;
+import com.ndc.gayquy.config.PaymentProperties;
 import com.ndc.gayquy.dto.donor.DonationHistoryResponse;
+import com.ndc.gayquy.dto.donor.DonationRegisterRequest;
+import com.ndc.gayquy.dto.donor.DonorDonationDetailResponse;
+import com.ndc.gayquy.dto.donor.SubmitPaymentProofRequest;
 import com.ndc.gayquy.entity.DeXuatTaiTro;
 import com.ndc.gayquy.entity.NguoiDung;
 import com.ndc.gayquy.entity.TTTaiTro;
@@ -106,5 +111,87 @@ class DonationServiceTest {
         AppException ex = assertThrows(AppException.class, () -> donationService.getDonationHistory(null));
         assertEquals(ErrorCode.UNAUTHENTICATED, ex.getErrorCode());
         verifyNoInteractions(taiTroRepository, deXuatTaiTroRepository);
+    }
+
+    @Test
+    void registerDonation_ShouldCreatePendingWithoutImage() {
+        Long userId = 10L;
+        NguoiDung donor = NguoiDung.builder().maNguoiDung(userId).hoTen("NHT A").build();
+        TTTaiTro campaign = TTTaiTro.builder().maBaiTaiTro(1L).tieuDe("Học bổng").trangThai(TrangThaiBaiDang.DADUYET).build();
+
+        when(nguoiDungRepository.findById(userId)).thenReturn(java.util.Optional.of(donor));
+        when(ttTaiTroRepository.findById(1L)).thenReturn(java.util.Optional.of(campaign));
+        when(taiTroRepository.save(any(TaiTro.class))).thenAnswer(inv -> {
+            TaiTro t = inv.getArgument(0);
+            t.setMaTaiTro(99L);
+            return t;
+        });
+
+        DonationRegisterRequest req = DonationRegisterRequest.builder()
+                .maBaiTaiTro(1L)
+                .soTienDk(new BigDecimal("500000"))
+                .ghiChu("Ủng hộ học bổng")
+                .build();
+
+        Long id = donationService.registerDonation(userId, req);
+        assertEquals(99L, id);
+        verify(taiTroRepository).save(argThat(t ->
+                t.getTrangThai() == TrangThaiTaiTro.CHODUYET &&
+                t.getAnhGiaoDich() == null &&
+                BigDecimal.ZERO.compareTo(t.getSoTienTt()) == 0
+        ));
+    }
+
+    @Test
+    void submitPaymentProof_WhenNotApproved_ShouldThrowInvalidStatusTransition() {
+        Long userId = 10L;
+        NguoiDung donor = NguoiDung.builder().maNguoiDung(userId).build();
+        TaiTro pending = TaiTro.builder().maTaiTro(50L).nguoiDung(donor).trangThai(TrangThaiTaiTro.CHODUYET).build();
+
+        when(taiTroRepository.findById(50L)).thenReturn(java.util.Optional.of(pending));
+
+        SubmitPaymentProofRequest req = SubmitPaymentProofRequest.builder()
+                .anhGiaoDich("/uploads/receipts/test.png")
+                .build();
+
+        AppException ex = assertThrows(AppException.class, () -> donationService.submitPaymentProof(userId, 50L, req));
+        assertEquals(ErrorCode.INVALID_STATUS_TRANSITION, ex.getErrorCode());
+    }
+
+    @Test
+    void submitPaymentProof_WhenApproved_ShouldTransitionToChoXacNhan() {
+        Long userId = 10L;
+        NguoiDung donor = NguoiDung.builder().maNguoiDung(userId).build();
+        TTTaiTro campaign = TTTaiTro.builder().maBaiTaiTro(1L).tieuDe("Học bổng").build();
+        TaiTro approved = TaiTro.builder()
+                .maTaiTro(50L)
+                .nguoiDung(donor)
+                .baiTaiTro(campaign)
+                .soTienDk(new BigDecimal("500000"))
+                .trangThai(TrangThaiTaiTro.DADUYET)
+                .build();
+
+        when(taiTroRepository.findById(50L)).thenReturn(java.util.Optional.of(approved));
+        when(taiTroRepository.save(any(TaiTro.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        SubmitPaymentProofRequest req = SubmitPaymentProofRequest.builder()
+                .anhGiaoDich("/uploads/receipts/test.png")
+                .ghiChu("Đã chuyển khoản VCB")
+                .build();
+
+        DonorDonationDetailResponse res = donationService.submitPaymentProof(userId, 50L, req);
+        assertEquals(TrangThaiTaiTro.CHOXACNHAN, res.getTrangThai());
+        assertEquals("/uploads/receipts/test.png", res.getAnhGiaoDich());
+        assertNotNull(res.getThongTinThanhToan());
+    }
+
+    @Test
+    void getDonationDetail_WhenDifferentOwner_ShouldThrowUnauthorized() {
+        NguoiDung owner = NguoiDung.builder().maNguoiDung(10L).build();
+        TaiTro taiTro = TaiTro.builder().maTaiTro(50L).nguoiDung(owner).trangThai(TrangThaiTaiTro.DADUYET).build();
+        when(taiTroRepository.findById(50L)).thenReturn(java.util.Optional.of(taiTro));
+
+        AppException ex = assertThrows(AppException.class, () -> donationService.getDonationDetail(999L, 50L));
+        assertEquals(ErrorCode.UNAUTHORIZED, ex.getErrorCode());
     }
 }

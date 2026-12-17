@@ -13,7 +13,10 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Arrays;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.List;
 
 @Slf4j
@@ -23,16 +26,32 @@ public class StatementService {
 
     private final TaiTroRepository taiTroRepository;
 
+    @Transactional(readOnly = true)
+    public PageCustomResponse<StatementResponse> layDanhSachSaoKe(Long maBaiTaiTro, int page, int size) {
+        return layDanhSachSaoKe(maBaiTaiTro, null, null, page, size);
+    }
+
     /**
      * Sao kê công khai các khoản tiền tài trợ đã tiếp nhận thành công (trangthai = 'DANHAN')
      */
     @Transactional(readOnly = true)
-    public PageCustomResponse<StatementResponse> layDanhSachSaoKe(Long maBaiTaiTro, int page, int size) {
+    public PageCustomResponse<StatementResponse> layDanhSachSaoKe(
+            Long maBaiTaiTro,
+            LocalDate fromDate,
+            LocalDate toDate,
+            int page,
+            int size
+    ) {
         Pageable pageable = PageRequest.of(page, size);
-
         List<TrangThaiTaiTro> receivedStatuses = List.of(TrangThaiTaiTro.DANHAN);
 
-        Page<TaiTro> pageResult = taiTroRepository.findPublicStatements(receivedStatuses, maBaiTaiTro, pageable);
+        LocalDateTime fromDateTime = fromDate != null ? fromDate.atStartOfDay() : null;
+        LocalDateTime toDateTime = toDate != null ? toDate.atTime(LocalTime.MAX) : null;
+
+        Page<TaiTro> pageResult = taiTroRepository.findPublicStatements(
+                receivedStatuses, maBaiTaiTro, fromDateTime, toDateTime, pageable);
+        BigDecimal totalAmount = taiTroRepository.sumPublicStatementsAmount(
+                receivedStatuses, maBaiTaiTro, fromDateTime, toDateTime);
 
         Page<StatementResponse> mappedPage = pageResult.map(t -> StatementResponse.builder()
                 .maTaiTro(t.getMaTaiTro())
@@ -44,6 +63,8 @@ public class StatementService {
                 .ghiChu(t.getGhiChu())
                 .build());
 
-        return PageCustomResponse.from(mappedPage);
+        PageCustomResponse<StatementResponse> response = PageCustomResponse.from(mappedPage);
+        response.setTotalAmount(totalAmount != null ? totalAmount : BigDecimal.ZERO);
+        return response;
     }
 }

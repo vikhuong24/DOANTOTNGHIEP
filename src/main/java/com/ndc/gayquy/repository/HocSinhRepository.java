@@ -18,6 +18,15 @@ public interface HocSinhRepository extends JpaRepository<HocSinh, Long> {
            "(:keyword IS NULL OR LOWER(h.hoTen) LIKE LOWER(CONCAT('%', :keyword, '%')) OR " +
            " LOWER(h.lop) LIKE LOWER(CONCAT('%', :keyword, '%')) OR " +
            " LOWER(h.loaiHoTro) LIKE LOWER(CONCAT('%', :keyword, '%'))) " +
+           "AND (:lop IS NULL OR LOWER(h.lop) = LOWER(:lop)) " +
            "ORDER BY h.maHocSinh ASC")
-    List<HocSinh> searchStudents(@Param("keyword") String keyword);
+    List<HocSinh> searchStudents(@Param("keyword") String keyword, @Param("lop") String lop);
+
+    @Query("SELECT COUNT(DISTINCT TRIM(h.lop)) FROM HocSinh h WHERE h.lop IS NOT NULL AND TRIM(h.lop) <> ''")
+    long countDistinctClasses();
+
+    @Query("SELECT TRIM(h.loaiHoTro), COUNT(h) FROM HocSinh h " +
+           "WHERE h.loaiHoTro IS NOT NULL AND TRIM(h.loaiHoTro) <> '' " +
+           "GROUP BY TRIM(h.loaiHoTro) ORDER BY COUNT(h) DESC")
+    List<Object[]> countStudentsGroupByLoaiHoTro();
 }

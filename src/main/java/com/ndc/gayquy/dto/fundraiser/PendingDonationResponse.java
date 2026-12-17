@@ -54,6 +54,9 @@ public class PendingDonationResponse {
     @Schema(description = "Ghi chú của người đóng góp")
     private String ghiChu;
 
+    @Schema(description = "Lý do từ chối hoặc yêu cầu bổ sung minh chứng")
+    private String lyDo;
+
     @Schema(description = "Thời gian đăng ký")
     private LocalDateTime ngayGui;
 }

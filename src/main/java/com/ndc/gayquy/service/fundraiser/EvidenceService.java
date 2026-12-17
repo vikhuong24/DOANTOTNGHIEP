@@ -12,6 +12,7 @@ import com.ndc.gayquy.repository.DotPhanBoRepository;
 import com.ndc.gayquy.repository.MinhChungRepository;
 import com.ndc.gayquy.repository.NguoiDungRepository;
 import com.ndc.gayquy.repository.TTTaiTroRepository;
+import com.ndc.gayquy.security.SecurityUtils;
 import com.ndc.gayquy.service.common.FileStorageService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -106,27 +107,43 @@ public class EvidenceService {
         MinhChung minhChung = minhChungRepository.findById(id)
                 .orElseThrow(() -> new AppException(ErrorCode.INVALID_KEY, "Không tìm thấy minh chứng #" + id));
 
+        validateEvidenceOwnershipOrAdmin(minhChung, canBoId);
+
         NguoiDung canBo = nguoiDungRepository.findById(canBoId)
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
-        minhChung.setNguoiDung(canBo);
+        if (minhChung.getNguoiDung() == null) {
+            minhChung.setNguoiDung(canBo);
+        }
 
         if (file != null && !file.isEmpty()) {
             String storedPath = fileStorageService.storeFile(file, "evidences");
             minhChung.setDuongDanTep(storedPath);
         } else if (duongDanTepMoi != null && !duongDanTepMoi.isBlank()
                 && !duongDanTepMoi.trim().equalsIgnoreCase("string")) {
-            minhChung.setDuongDanTep(duongDanTepMoi.trim());
+            String trimmedPath = duongDanTepMoi.trim();
+            if (!trimmedPath.startsWith("/uploads/")) {
+                throw new AppException(ErrorCode.INVALID_KEY, "Đường dẫn tệp minh chứng không hợp lệ!");
+            }
+            minhChung.setDuongDanTep(trimmedPath);
         }
 
         if (maBaiTaiTro != null && maBaiTaiTro > 0) {
             TTTaiTro baiTaiTro = ttTaiTroRepository.findById(maBaiTaiTro)
                     .orElseThrow(() -> new AppException(ErrorCode.BAI_TAI_TRO_NOT_FOUND));
+            if (!SecurityUtils.isCurrentUserAdmin() && baiTaiTro.getCanBo() != null
+                    && !baiTaiTro.getCanBo().getMaNguoiDung().equals(canBoId)) {
+                throw new AppException(ErrorCode.UNAUTHORIZED, "Bạn không có quyền gán minh chứng vào bài tài trợ của cán bộ khác!");
+            }
             minhChung.setBaiTaiTro(baiTaiTro);
         }
 
         if (maDotPhanBo != null && maDotPhanBo > 0) {
             DotPhanBo dotPhanBo = dotPhanBoRepository.findById(maDotPhanBo)
                     .orElseThrow(() -> new AppException(ErrorCode.DOT_PHAN_BO_NOT_FOUND));
+            if (!SecurityUtils.isCurrentUserAdmin() && dotPhanBo.getCanBo() != null
+                    && !dotPhanBo.getCanBo().getMaNguoiDung().equals(canBoId)) {
+                throw new AppException(ErrorCode.UNAUTHORIZED, "Bạn không có quyền gán minh chứng vào đợt phân bổ của cán bộ khác!");
+            }
             minhChung.setDotPhanBo(dotPhanBo);
         }
 
@@ -164,6 +181,26 @@ public class EvidenceService {
         return list.stream()
                 .map(this::mapToEvidenceResponse)
                 .collect(Collectors.toList());
+    }
+
+    private void validateEvidenceOwnershipOrAdmin(MinhChung minhChung, Long canBoId) {
+        if (SecurityUtils.isCurrentUserAdmin()) {
+            return;
+        }
+        boolean isUploader = minhChung.getNguoiDung() != null
+                && minhChung.getNguoiDung().getMaNguoiDung().equals(canBoId);
+        boolean isCampaignOwner = minhChung.getBaiTaiTro() != null
+                && minhChung.getBaiTaiTro().getCanBo() != null
+                && minhChung.getBaiTaiTro().getCanBo().getMaNguoiDung().equals(canBoId);
+        boolean isDistributionOwner = minhChung.getDotPhanBo() != null
+                && minhChung.getDotPhanBo().getCanBo() != null
+                && minhChung.getDotPhanBo().getCanBo().getMaNguoiDung().equals(canBoId);
+
+        if (!isUploader && !isCampaignOwner && !isDistributionOwner) {
+            log.warn("Cán bộ #{} cố gắng chỉnh sửa minh chứng #{} không thuộc quyền", canBoId, minhChung.getMaMinhChung());
+            throw new AppException(ErrorCode.UNAUTHORIZED,
+                    "Bạn chỉ có thể cập nhật minh chứng do chính mình tải lên hoặc thuộc chiến dịch/đợt phân bổ bạn phụ trách!");
+        }
     }
 
     private FundraiserEvidenceResponse mapToEvidenceResponse(MinhChung m) {

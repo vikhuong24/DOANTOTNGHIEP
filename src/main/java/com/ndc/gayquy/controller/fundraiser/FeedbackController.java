@@ -1,5 +1,6 @@
 package com.ndc.gayquy.controller.fundraiser;
 
+import com.ndc.gayquy.common.enums.TenVaiTro;
 import com.ndc.gayquy.common.enums.TrangThaiPhanHoi;
 import com.ndc.gayquy.common.response.ApiResponse;
 import com.ndc.gayquy.dto.fundraiser.FundraiserFeedbackResponse;
@@ -26,13 +27,15 @@ public class FeedbackController {
     private final FeedbackService feedbackService;
 
     @Operation(summary = "Lấy danh sách phản hồi từ người dùng",
-            description = "Trả về danh sách phản hồi của nhà hảo tâm và phụ huynh. Có thể lọc theo trạng thái (CHOXULY, DAXULY, TUCHOI).")
+            description = "Trả về danh sách phản hồi của nhà hảo tâm và phụ huynh. Có thể lọc theo trạng thái (CHOXULY, DAXULY, TUCHOI) và vai trò người gửi (PHUHUYNH, NHATAITRO).")
     @GetMapping
     public ApiResponse<List<FundraiserFeedbackResponse>> getFeedbacks(
             @Parameter(description = "Trạng thái phản hồi")
-            @RequestParam(value = "trangThai", required = false) TrangThaiPhanHoi trangThai
+            @RequestParam(value = "trangThai", required = false) TrangThaiPhanHoi trangThai,
+            @Parameter(description = "Vai trò người gửi (PHUHUYNH hoặc NHATAITRO)")
+            @RequestParam(value = "vaiTro", required = false) TenVaiTro vaiTro
     ) {
-        List<FundraiserFeedbackResponse> response = feedbackService.getFeedbacks(trangThai);
+        List<FundraiserFeedbackResponse> response = feedbackService.getFeedbacks(trangThai, vaiTro);
         return ApiResponse.success(response);
     }
 

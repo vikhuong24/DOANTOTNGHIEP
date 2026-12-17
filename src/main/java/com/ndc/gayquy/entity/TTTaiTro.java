@@ -57,6 +57,9 @@ public class TTTaiTro {
     @Column(name = "ngaykethuc")
     private LocalDateTime ngayKetThuc;
 
+    @Column(name = "lydotuchoi", columnDefinition = "TEXT")
+    private String lyDoTuChoi;
+
     @PrePersist
     public void prePersist() {
         if (this.tongTienDaNhan == null) {
@@ -68,5 +71,14 @@ public class TTTaiTro {
         if (this.trangThai == null) {
             this.trangThai = TrangThaiBaiDang.NHAP;
         }
+    }
+
+    public TrangThaiBaiDang resolveEffectiveTrangThai() {
+        if (this.trangThai == TrangThaiBaiDang.DADUYET
+                && this.ngayKetThuc != null
+                && LocalDateTime.now().isAfter(this.ngayKetThuc)) {
+            return TrangThaiBaiDang.KETTHUC;
+        }
+        return this.trangThai;
     }
 }

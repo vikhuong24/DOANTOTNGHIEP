@@ -68,6 +68,7 @@ CREATE TABLE tt_taitro (
     muctieu DECIMAL(15,2) NOT NULL DEFAULT 0,
     tongtiendanhan DECIMAL(15,2) NOT NULL DEFAULT 0,
     trangthai VARCHAR(30) NOT NULL DEFAULT 'CHODUYET',
+    lydotuchoi TEXT,
     macanbo BIGINT NOT NULL,
     mahieutruong BIGINT,
     ngaybatdau DATETIME,
@@ -77,7 +78,7 @@ CREATE TABLE tt_taitro (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- 5. BẢNG taitro
--- Trạng thái: CHODUYET, DADUYET, DANHAN
+-- Trạng thái: CHODUYET, DADUYET, TUCHOI, CHOXACNHAN, CANBOSUNG, DANHAN
 CREATE TABLE taitro (
     maitaitro BIGINT AUTO_INCREMENT PRIMARY KEY,
     manguoidung BIGINT,
@@ -89,6 +90,7 @@ CREATE TABLE taitro (
     trangthai VARCHAR(30) NOT NULL DEFAULT 'CHODUYET',
     macanbo BIGINT,
     ghichu TEXT,
+    lydo TEXT,
     ngaygui DATETIME DEFAULT CURRENT_TIMESTAMP,
     ngaynhan DATETIME,
     CONSTRAINT fk_taitro_nguoidung FOREIGN KEY (manguoidung) REFERENCES nguoidung (manguoidung),
@@ -116,7 +118,7 @@ CREATE TABLE dexuattaitro (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- 7. BẢNG dotphanbo
--- Trạng thái: CHODUYET, DADUYET, DATRAO
+-- Trạng thái: CHODUYET, DADUYET, DATRAO, TUCHOI
 CREATE TABLE dotphanbo (
     madotphanbo BIGINT AUTO_INCREMENT PRIMARY KEY,
     mabaitaitro BIGINT NOT NULL,
@@ -124,6 +126,7 @@ CREATE TABLE dotphanbo (
     tongtien DECIMAL(15,2) NOT NULL DEFAULT 0,
     ngaytrao DATETIME,
     trangthai VARCHAR(30) NOT NULL DEFAULT 'CHODUYET',
+    lydotuchoi TEXT,
     macanbo BIGINT NOT NULL,
     mahieutruong BIGINT,
     CONSTRAINT fk_dotphanbo_baitaitro FOREIGN KEY (mabaitaitro) REFERENCES tt_taitro (mabaitaitro),

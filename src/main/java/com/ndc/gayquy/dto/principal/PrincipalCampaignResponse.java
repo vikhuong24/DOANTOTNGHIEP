@@ -36,6 +36,9 @@ public class PrincipalCampaignResponse {
     @Schema(description = "Trạng thái bài đăng")
     private TrangThaiBaiDang trangThai;
 
+    @Schema(description = "Lý do từ chối (nếu có)")
+    private String lyDoTuChoi;
+
     @Schema(description = "Mã cán bộ lập bài đăng")
     private Long maCanBo;
 
