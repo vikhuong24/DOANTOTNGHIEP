@@ -76,16 +76,18 @@ const CampaignCreate = () => {
     setAiModalOpen(true);
   };
 
-  const handleApplyAiDraft = ({ tieude, noidung }) => {
+  const handleApplyAiDraft = ({ tieude, noidung, muctieu }) => {
     setFormData((prev) => ({
       ...prev,
       ...(tieude !== undefined ? { tieude } : {}),
       ...(noidung !== undefined ? { noidung } : {}),
+      ...(muctieu !== undefined ? { muctieu } : {}),
     }));
     setErrors((prev) => ({
       ...prev,
       ...(tieude !== undefined ? { tieude: '' } : {}),
       ...(noidung !== undefined ? { noidung: '' } : {}),
+      ...(muctieu !== undefined ? { muctieu: '' } : {}),
     }));
   };
 

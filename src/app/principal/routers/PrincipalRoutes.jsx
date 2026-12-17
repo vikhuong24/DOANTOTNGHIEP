@@ -1,4 +1,5 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
+import NotFound from '../../../pages/NotFound/NotFound';
 import { ROLES } from '../../../utils/constants';
 import PrivateRoute from '../../../routes/PrivateRoute';
 import PrincipalLayout from '../components/PrincipalLayout';
@@ -28,7 +29,7 @@ const PrincipalRoutes = () => (
       <Route path="reports" element={<Navigate to="/principal/financial-report" replace />} />
       <Route path="parent-feedback-view" element={<ParentFeedbackView />} />
       <Route path="staff-response-view" element={<StaffResponseView />} />
-      <Route path="*" element={<Navigate to="/principal/campaign-approval" replace />} />
+      <Route path="*" element={<NotFound />} />
     </Route>
   </Routes>
 );

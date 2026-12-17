@@ -39,6 +39,7 @@ import {
   FiCheckCircle,
   FiClock,
   FiAlertTriangle,
+  FiXCircle,
 } from "react-icons/fi";
 import "./ScholarshipDistribution.css";
 
@@ -140,10 +141,25 @@ const ScholarshipDistribution = () => {
   const campaignFundAvailable = Number(
     selectedCampaign?.tongTienDaNhan || selectedCampaign?.tongtienDaNhan || 0,
   );
+  const allocatedForCampaign = useMemo(() => {
+    if (!selectedCampaignId) return 0;
+    return distributions
+      .filter((d) => {
+        const campId = d.maBaiTaiTro || d.mabaitaitro;
+        const st = String(d.trangThai || d.trangthai || "").toUpperCase();
+        return String(campId) === String(selectedCampaignId) && st !== "TUCHOI";
+      })
+      .reduce((sum, d) => sum + Number(d.tongTien ?? d.tongtien ?? 0), 0);
+  }, [distributions, selectedCampaignId]);
+
+  const campaignFundRemaining = Math.max(
+    0,
+    campaignFundAvailable - allocatedForCampaign,
+  );
   const totalPlannedAmount =
     selectedStudentIds.length * Number(soTienMoiEm || 0);
   const isOverBudget =
-    selectedCampaign && totalPlannedAmount > campaignFundAvailable;
+    selectedCampaign && totalPlannedAmount > campaignFundRemaining;
 
   const handleSearchStudents = async (kw) => {
     setStudentKeyword(kw);
@@ -281,6 +297,10 @@ const ScholarshipDistribution = () => {
 
   const handleDisburse = async (row) => {
     const id = row.maDotPhanBo || row.id;
+    const confirmed = window.confirm(
+      `Xác nhận đã hoàn tất trao hỗ trợ cho đợt #PB${id} (${row.tenDot || ''})? Thao tác này không thể hoàn tác.`
+    );
+    if (!confirmed) return;
     try {
       setDisbursingId(id);
       const updated = await disburseDistribution(id);
@@ -316,6 +336,13 @@ const ScholarshipDistribution = () => {
       return (
         <span className="status-badge dist-status-approved">
           <FiCheck /> Đã duyệt (Chờ trao)
+        </span>
+      );
+    }
+    if (s === "TUCHOI") {
+      return (
+        <span className="status-badge badge--rejected">
+          <FiXCircle /> Đã bị từ chối
         </span>
       );
     }
@@ -368,8 +395,20 @@ const ScholarshipDistribution = () => {
     {
       key: "trangThai",
       title: "Trạng thái",
-      width: "175px",
-      render: (val, row) => renderStatusBadge(val || row.trangthai),
+      width: "185px",
+      render: (val, row) => {
+        const st = String(val || row.trangthai || "").toUpperCase();
+        return (
+          <div>
+            {renderStatusBadge(st)}
+            {st === "TUCHOI" && row.lyDoTuChoi && (
+              <div className="text-danger text-sm" style={{ marginTop: 4 }}>
+                Lý do: {row.lyDoTuChoi}
+              </div>
+            )}
+          </div>
+        );
+      },
     },
     {
       key: "actions",
@@ -452,9 +491,13 @@ const ScholarshipDistribution = () => {
                 </select>
                 {selectedCampaign && (
                   <div className="dist-budget-hint">
-                    Ngân sách đã tiếp nhận của chiến dịch:{" "}
-                    <strong className="dist-budget-ok">
-                      {formatCurrency(campaignFundAvailable)}
+                    Quỹ đã nhận:{" "}
+                    <strong>{formatCurrency(campaignFundAvailable)}</strong>
+                    {" • "}Đã lập phân bổ:{" "}
+                    <strong>{formatCurrency(allocatedForCampaign)}</strong>
+                    {" • "}Số dư khả dụng còn lại:{" "}
+                    <strong className={campaignFundRemaining > 0 ? "dist-budget-ok" : "text-danger"}>
+                      {formatCurrency(campaignFundRemaining)}
                     </strong>
                   </div>
                 )}
@@ -513,8 +556,8 @@ const ScholarshipDistribution = () => {
                 <div className="dist-overbudget-alert">
                   <FiAlertTriangle className="dist-overbudget-icon" />
                   <span>
-                    Tổng tiền phân bổ vượt quá quỹ đã nhận (
-                    {formatCurrency(campaignFundAvailable)})!
+                    Tổng tiền phân bổ vượt quá số dư khả dụng còn lại (
+                    {formatCurrency(campaignFundRemaining)})!
                   </span>
                 </div>
               )}

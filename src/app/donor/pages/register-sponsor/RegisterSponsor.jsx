@@ -2,7 +2,7 @@
 // Kết nối trực tiếp API Backend Spring Boot: POST /donor/donations/register
 import { useState, useEffect } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
-import { FiCheckCircle, FiUpload, FiImage, FiX, FiAlertTriangle, FiArrowLeft, FiHeart } from 'react-icons/fi';
+import { FiCheckCircle, FiAlertTriangle, FiHeart } from 'react-icons/fi';
 import Input from '../../../../components/Input/Input';
 import Button from '../../../../components/Button/Button';
 import Loading from '../../../../components/Loading/Loading';
@@ -10,9 +10,7 @@ import { useAuth } from '../../../../contexts/AuthContext';
 import { useNotification } from '../../../../components/Notification/Notification';
 import { getAllCampaigns, getCampaignById } from '../../../../services/campaignService';
 import { registerDonation } from '../../../../services/donationService';
-import { uploadImage } from '../../../../services/fileService';
 import { formatCurrency } from '../../../../utils/formatCurrency';
-import { formatImageUrl } from '../../../../utils/formatters';
 import './RegisterSponsor.css';
 
 const QUICK_AMOUNTS = [100000, 200000, 500000, 1000000, 2000000, 5000000];
@@ -29,16 +27,12 @@ const RegisterSponsor = () => {
   const [selectedCampaign, setSelectedCampaign] = useState(null);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
-  const [uploadingReceipt, setUploadingReceipt] = useState(false);
   const [successInfo, setSuccessInfo] = useState(null);
 
   // Form state
   const [soTienDK, setSoTienDK] = useState('');
   const [customName, setCustomName] = useState('');
   const [isAnonymous, setIsAnonymous] = useState(false);
-  const [anhGiaoDichUrl, setAnhGiaoDichUrl] = useState('');
-  const [anhPreview, setAnhPreview] = useState('');
-  const [receiptFileName, setReceiptFileName] = useState('');
   const [note, setNote] = useState('');
   const [errors, setErrors] = useState({});
 
@@ -99,40 +93,6 @@ const RegisterSponsor = () => {
     }
   };
 
-  const handleFileUpload = async (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-
-    if (file.size > 5 * 1024 * 1024) {
-      setErrors((prev) => ({ ...prev, anhGiaoDich: 'Kích thước file ảnh tối đa 5MB' }));
-      return;
-    }
-
-    const objectUrl = URL.createObjectURL(file);
-    setAnhPreview(objectUrl);
-    setUploadingReceipt(true);
-    try {
-      const uploaded = await uploadImage(file, 'receipts');
-      if (uploaded?.url) {
-        setReceiptFileName(uploaded.url);
-        setAnhPreview(formatImageUrl(uploaded.url));
-        setAnhGiaoDichUrl('');
-        addToast('Tải lên ảnh biên lai thành công!', 'success');
-      }
-      if (errors.anhGiaoDich) setErrors((prev) => ({ ...prev, anhGiaoDich: null }));
-    } catch (err) {
-      setAnhPreview('');
-      setReceiptFileName('');
-      setErrors((prev) => ({
-        ...prev,
-        anhGiaoDich: err?.message || 'Không thể tải ảnh biên lai lên máy chủ',
-      }));
-      addToast(err?.message || 'Lỗi khi tải ảnh biên lai lên máy chủ', 'error');
-    } finally {
-      setUploadingReceipt(false);
-    }
-  };
-
   const validateForm = () => {
     const errs = {};
 
@@ -171,14 +131,10 @@ const RegisterSponsor = () => {
         tenHienThi = (user.hoten || user.name).trim().slice(0, 100);
       }
 
-      // Đường dẫn ảnh giao dịch (tối đa 255 ký tự)
-      const anhFinal = (anhGiaoDichUrl.trim() || receiptFileName || '').slice(0, 255) || undefined;
-
       const payload = {
         maBaiTaiTro: Number(selectedCampaign.maBaiTaiTro),
         tenHienThi,
         soTienDk: Number(soTienDK),
-        anhGiaoDich: anhFinal,
         ghiChu: note.trim().slice(0, 1000) || undefined,
       };
 
@@ -189,10 +145,10 @@ const RegisterSponsor = () => {
         trangThai: result.trangThai || 'CHODUYET',
         campaignTitle: selectedCampaign.tieuDe || selectedCampaign.tieude,
         amount: Number(soTienDK),
-        message: result.message || 'Đăng ký ủng hộ thành công!',
+        message: result.message || 'Đăng ký tài trợ thành công!',
       });
 
-      addToast('Đăng ký tài trợ thành công! Ban quản lý nhà trường sẽ sớm đối soát.', 'success');
+      addToast('Đăng ký tài trợ thành công! Vui lòng chờ cán bộ xét duyệt trước khi chuyển khoản.', 'success');
     } catch (err) {
       console.error('Lỗi đăng ký tài trợ:', err);
       const errMsg =
@@ -241,9 +197,13 @@ const RegisterSponsor = () => {
             </div>
             <div className="sponsor-success-row">
               <span className="sponsor-success-label">Trạng thái xử lý:</span>
-              <span className="badge badge--warning">Chờ nhà trường đối soát</span>
+              <span className="badge badge--warning">Chờ cán bộ xét duyệt</span>
             </div>
           </div>
+
+          <p className="text-muted text-sm" style={{ marginTop: '0.75rem', marginBottom: '1rem' }}>
+            Sau khi cán bộ nhà trường phê duyệt đăng ký, bạn vào mục <strong>Tài trợ đã được duyệt</strong> để xem thông tin chuyển khoản và tải lên ảnh minh chứng thanh toán.
+          </p>
 
           <div className="sponsor-success-actions">
             <Button
@@ -251,16 +211,16 @@ const RegisterSponsor = () => {
               onClick={() => {
                 setSuccessInfo(null);
                 setSoTienDK('');
-                setAnhGiaoDichUrl('');
-                setAnhPreview('');
-                setReceiptFileName('');
                 setNote('');
               }}
             >
-              Tiếp tục ủng hộ
+              Đăng ký thêm
             </Button>
-            <Button variant="primary" onClick={() => navigate('/campaigns')}>
-              Xem các chiến dịch khác
+            <Button variant="outline" onClick={() => navigate('/donor/donation-history')}>
+              Theo dõi đăng ký
+            </Button>
+            <Button variant="primary" onClick={() => navigate('/donor/approved-donations')}>
+              Tài trợ đã được duyệt
             </Button>
           </div>
         </div>
@@ -273,7 +233,7 @@ const RegisterSponsor = () => {
       <div className="sponsor-card">
         <h1 className="sponsor-title">Đăng ký tài trợ gây quỹ</h1>
         <p className="sponsor-desc">
-          Nhập số tiền bạn muốn đóng góp và đính kèm biên lai chuyển khoản. Khoản đóng góp của bạn sẽ được ban phụ trách trường chuyên biệt Nguyễn Đình Chiểu xác nhận và giải ngân minh bạch.
+          Gửi đăng ký dự kiến tài trợ cho chương trình gây quỹ. Bạn chưa cần chuyển khoản hay tải ảnh biên lai ở bước này — sau khi cán bộ xét duyệt, hệ thống sẽ cung cấp thông tin thanh toán chính thức của nhà trường.
         </p>
 
         {/* Cảnh báo nếu chiến dịch đã kết thúc */}
@@ -394,76 +354,6 @@ const RegisterSponsor = () => {
                 </span>
               </label>
             </div>
-          </div>
-
-          {/* Hướng dẫn chuyển khoản */}
-          <div className="sponsor-bank-info">
-            <strong>Thông tin tài khoản tiếp nhận chính thức của nhà trường:</strong>
-            <div>Ngân hàng: <strong>Vietcombank - Chi nhánh Đà Nẵng</strong></div>
-            <div>Số tài khoản: <strong>0041000888999</strong></div>
-            <div>Chủ tài khoản: <strong>TRUONG CHUYEN BIET NGUYEN DINH CHIEU</strong></div>
-            <div>
-              Nội dung chuyển khoản:{' '}
-              <code className="sponsor-bank-code">
-                TT DUAN{selectedCampaign?.maBaiTaiTro || ''} {user?.sdt || user?.email || 'DONOR'}
-              </code>
-            </div>
-          </div>
-
-          {/* Upload ảnh biên lai giao dịch */}
-          <div className="input-wrap">
-            <label className="input-label">
-              Ảnh chụp giao dịch / Biên lai chuyển khoản (Tùy chọn)
-            </label>
-            <div className="receipt-upload-container">
-              <label className="receipt-upload-btn" style={{ cursor: isCampaignEnded || uploadingReceipt ? 'not-allowed' : 'pointer' }}>
-                <FiUpload /> {uploadingReceipt ? 'Đang tải ảnh lên...' : 'Chọn ảnh biên lai từ máy'}
-                <input
-                  type="file"
-                  accept="image/png, image/jpeg, image/webp"
-                  onChange={handleFileUpload}
-                  disabled={isCampaignEnded || uploadingReceipt}
-                  style={{ display: 'none' }}
-                />
-              </label>
-              <span className="receipt-upload-hint">Hoặc dán đường dẫn ảnh:</span>
-              <Input
-                name="anhGiaoDichUrl"
-                placeholder="https://... (đường dẫn hình ảnh)"
-                value={anhGiaoDichUrl}
-                disabled={isCampaignEnded}
-                onChange={(e) => {
-                  setAnhGiaoDichUrl(e.target.value);
-                  setAnhPreview(e.target.value);
-                  setReceiptFileName('');
-                  if (errors.anhGiaoDich) setErrors((prev) => ({ ...prev, anhGiaoDich: null }));
-                }}
-              />
-            </div>
-            {errors.anhGiaoDich && <p className="input-error">{errors.anhGiaoDich}</p>}
-
-            {/* Preview ảnh giao dịch */}
-            {anhPreview && (
-              <div className="receipt-preview-box">
-                <img
-                  src={anhPreview}
-                  alt="Ảnh giao dịch"
-                  className="receipt-preview-img"
-                />
-                <button
-                  type="button"
-                  onClick={() => {
-                    setAnhPreview('');
-                    setReceiptFileName('');
-                    setAnhGiaoDichUrl('');
-                  }}
-                  className="receipt-remove-btn"
-                  title="Xóa ảnh"
-                >
-                  <FiX />
-                </button>
-              </div>
-            )}
           </div>
 
           {/* Lời nhắn / Ghi chú */}

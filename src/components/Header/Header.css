@@ -148,6 +148,42 @@
   object-fit: cover;
 }
 
+.header-user-name-row {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.header-user-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #ef4444;
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.header-dropdown-badge {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #ef4444;
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
 .header-user-name {
   font-size: 0.85rem;
   font-weight: 600;

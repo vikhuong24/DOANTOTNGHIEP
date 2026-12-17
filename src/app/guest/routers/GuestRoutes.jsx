@@ -1,5 +1,6 @@
 // GuestRoutes: Định tuyến tất cả các trang cho tác nhân Khách vãng lai
 import { Routes, Route, Navigate } from 'react-router-dom';
+import NotFound from '../../../pages/NotFound/NotFound';
 import GuestLayout from '../components/GuestLayout';
 import CampaignList from '../pages/campaign-list/CampaignList';
 import CampaignDetail from '../pages/campaign-detail/CampaignDetail';
@@ -21,7 +22,7 @@ const GuestRoutes = () => {
         <Route path="register" element={<Register />} />
         {/* Chuyển hướng login về trang /login duy nhất */}
         <Route path="login" element={<Navigate to="/login" replace />} />
-        <Route path="*" element={<Navigate to="/campaigns" replace />} />
+        <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
   );

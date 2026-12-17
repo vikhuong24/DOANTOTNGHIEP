@@ -39,12 +39,10 @@ const ParentFeedback = () => {
   const fetchFeedbacks = useCallback(async () => {
     try {
       setLoading(true);
-      const list = await getFundraiserFeedbacks(activeTab === 'ALL' ? undefined : activeTab);
-      const parentList = (Array.isArray(list) ? list : []).filter((f) => {
-        const role = f.loaiNguoiDung || f.userRole;
-        if (!role) return true;
-        return role === 'PH' || role === 'parent';
-      });
+      const list = await getFundraiserFeedbacks(activeTab === 'ALL' ? undefined : activeTab, 'PHUHUYNH');
+      const parentList = (Array.isArray(list) ? list : []).filter(
+        (f) => !f.vaiTroNguoiGui || f.vaiTroNguoiGui === 'PHUHUYNH'
+      );
       setFeedbacks(parentList);
     } catch (err) {
       console.error('Lỗi khi tải phản hồi phụ huynh:', err);

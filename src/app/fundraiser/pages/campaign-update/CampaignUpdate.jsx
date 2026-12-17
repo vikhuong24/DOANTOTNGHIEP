@@ -319,8 +319,20 @@ const CampaignUpdate = () => {
     {
       key: 'trangThai',
       title: 'Trạng thái',
-      width: '165px',
-      render: (val, row) => getStatusBadge(val || row.trangthai),
+      width: '185px',
+      render: (val, row) => {
+        const status = String(val || row.trangthai || '').toUpperCase();
+        return (
+          <div>
+            {getStatusBadge(status)}
+            {status === 'TUCHOI' && row.lyDoTuChoi && (
+              <div className="text-danger text-sm" style={{ marginTop: 4 }}>
+                Lý do: {row.lyDoTuChoi}
+              </div>
+            )}
+          </div>
+        );
+      },
     },
     {
       key: 'actions',
@@ -537,21 +549,33 @@ const CampaignUpdate = () => {
             />
             <div className="input-wrap">
               <label className="input-label">Trạng thái bài đăng</label>
-              <select
-                className="input-field"
-                value={editForm.trangthai}
-                onChange={(e) => setEditForm({ ...editForm, trangthai: e.target.value })}
-              >
-                <option value="NHAP">Bản nháp (NHAP)</option>
-                <option value="CHODUYET">Gửi chờ Hiệu trưởng duyệt (CHODUYET)</option>
-                {editForm.trangthai === 'DADUYET' && (
-                  <option value="DADUYET">Đã duyệt / Đang chạy (DADUYET)</option>
-                )}
-                {editForm.trangthai === 'TUCHOI' && (
-                  <option value="TUCHOI">Bị từ chối (TUCHOI)</option>
-                )}
-                <option value="KETTHUC">Đánh dấu kết thúc (KETTHUC)</option>
-              </select>
+              {(() => {
+                const originalStatus = String(
+                  editingItem?.trangThai || editingItem?.trangthai || 'CHODUYET'
+                ).toUpperCase();
+                return (
+                  <select
+                    className="input-field"
+                    value={editForm.trangthai}
+                    onChange={(e) => setEditForm({ ...editForm, trangthai: e.target.value })}
+                  >
+                    {originalStatus === 'DADUYET' ? (
+                      <>
+                        <option value="DADUYET">Đã duyệt / Đang chạy (DADUYET)</option>
+                        <option value="KETTHUC">Đánh dấu kết thúc (KETTHUC)</option>
+                      </>
+                    ) : (
+                      <>
+                        <option value="NHAP">Bản nháp (NHAP)</option>
+                        <option value="CHODUYET">Gửi chờ Hiệu trưởng duyệt (CHODUYET)</option>
+                        {originalStatus === 'TUCHOI' && (
+                          <option value="TUCHOI">Bị từ chối (TUCHOI)</option>
+                        )}
+                      </>
+                    )}
+                  </select>
+                );
+              })()}
             </div>
           </div>
 

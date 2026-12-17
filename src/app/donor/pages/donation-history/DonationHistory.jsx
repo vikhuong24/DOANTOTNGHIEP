@@ -75,14 +75,18 @@ const DonationHistory = () => {
       case 'DANHAN':
       case 'HOANTHANH':
         return <span className="badge badge--success">Đã tiếp nhận</span>;
+      case 'CHOXACNHAN':
+        return <span className="badge badge--warning">Chờ xác nhận minh chứng</span>;
+      case 'CANBOSUNG':
+        return <span className="badge badge--danger">Cần bổ sung minh chứng</span>;
       case 'DADUYET':
       case 'DAPHE_DUYET':
-        return <span className="badge badge--primary">Đã xác nhận</span>;
+        return <span className="badge badge--primary">Đã duyệt — Chờ thanh toán</span>;
       case 'TUCHOI':
-        return <span className="badge badge--danger">Từ chối</span>;
+        return <span className="badge badge--danger">Đã từ chối</span>;
       case 'CHODUYET':
       default:
-        return <span className="badge badge--warning">Chờ đối soát</span>;
+        return <span className="badge badge--warning">Chờ duyệt đăng ký</span>;
     }
   };
 
@@ -163,10 +167,12 @@ const DonationHistory = () => {
                 onChange={(e) => setSelectedStatus(e.target.value)}
               >
                 <option value="">Tất cả trạng thái</option>
-                <option value="CHODUYET">Chờ đối soát</option>
+                <option value="CHODUYET">Chờ duyệt đăng ký</option>
+                <option value="DADUYET">Đã duyệt — Chờ thanh toán</option>
+                <option value="CHOXACNHAN">Chờ xác nhận minh chứng</option>
+                <option value="CANBOSUNG">Cần bổ sung minh chứng</option>
                 <option value="DANHAN">Đã tiếp nhận</option>
-                <option value="DADUYET">Đã xác nhận</option>
-                <option value="TUCHOI">Từ chối</option>
+                <option value="TUCHOI">Đã từ chối</option>
               </select>
             </div>
 
@@ -224,6 +230,11 @@ const DonationHistory = () => {
                               Lời nhắn: {d.ghiChu}
                             </div>
                           )}
+                          {d.lyDo && (
+                            <div className="history-cell-note text-danger">
+                              Lý do: {d.lyDo}
+                            </div>
+                          )}
                         </td>
                         <td>
                           <span className="history-cell-donor">
@@ -255,7 +266,21 @@ const DonationHistory = () => {
                             <span className="text-muted text-xs">—</span>
                           )}
                         </td>
-                        <td>{getDonationStatusBadge(d.trangThai)}</td>
+                        <td>
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem', alignItems: 'flex-start' }}>
+                            {getDonationStatusBadge(d.trangThai)}
+                            {(String(d.trangThai).toUpperCase() === 'DADUYET' ||
+                              String(d.trangThai).toUpperCase() === 'CANBOSUNG') && (
+                              <button
+                                type="button"
+                                className="btn btn--primary btn--sm"
+                                onClick={() => navigate(`/donor/approved-donations/${d.maTaiTro}`)}
+                              >
+                                {String(d.trangThai).toUpperCase() === 'CANBOSUNG' ? 'Bổ sung minh chứng' : 'Thanh toán & Gửi MC'}
+                              </button>
+                            )}
+                          </div>
+                        </td>
                       </tr>
                     ))}
                   </tbody>

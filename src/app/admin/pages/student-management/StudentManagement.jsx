@@ -13,12 +13,11 @@ import './StudentManagement.css';
 
 const EMPTY_FORM = {
   hoten: '',
-  mahuuhuynh: 2,
+  maPhuHuynh: '',
   ngaysinh: '2015-01-01',
   gioitinh: 'Nam',
   lop: '1A',
   hoancanh: '',
-  trangthai: 'DangHoc',
 };
 
 const StudentManagement = () => {
@@ -61,13 +60,12 @@ const StudentManagement = () => {
   const openEdit = (stu) => {
     setSelectedStudent(stu);
     setForm({
-      hoten: stu.hoten,
-      mahuuhuynh: stu.mahuuhuynh || 2,
-      ngaysinh: stu.ngaysinh || '2015-01-01',
-      gioitinh: stu.gioitinh || 'Nam',
+      hoten: stu.hoTen || stu.hoten || '',
+      maPhuHuynh: stu.maPhuHuynh ?? stu.maphuhuynh ?? '',
+      ngaysinh: stu.ngaySinh || stu.ngaysinh || '2015-01-01',
+      gioitinh: stu.gioiTinh || stu.gioitinh || 'Nam',
       lop: stu.lop || '1A',
-      hoancanh: stu.hoancanh || stu.mota || '',
-      trangthai: stu.trangthai || 'DangHoc',
+      hoancanh: stu.loaiHoTro || stu.moTa || stu.hoancanh || stu.mota || '',
     });
     setFormErrors({});
     setModalType('edit');
@@ -321,9 +319,10 @@ const StudentManagement = () => {
             <div className="stu-form-group">
               <label>Phụ huynh giám hộ</label>
               <select
-                value={form.mahuuhuynh}
-                onChange={(e) => setForm({ ...form, mahuuhuynh: Number(e.target.value) })}
+                value={form.maPhuHuynh ?? ''}
+                onChange={(e) => setForm({ ...form, maPhuHuynh: e.target.value ? Number(e.target.value) : '' })}
               >
+                <option value="">-- Chưa gắn phụ huynh --</option>
                 {parentUsers.map((p) => (
                   <option key={p.maNguoiDung} value={p.maNguoiDung}>
                     {p.hoten} ({p.email || p.sdt})

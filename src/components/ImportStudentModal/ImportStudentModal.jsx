@@ -9,7 +9,7 @@ import './ImportStudentModal.css';
 
 const TEMPLATE_COLUMNS = [
   { key: 'mahocsinh', header: 'Mã học sinh (bỏ trống nếu thêm mới)', example: '' },
-  { key: 'mahuuhuynh', header: 'Mã phụ huynh (FK)', example: 2 },
+  { key: 'maPhuHuynh', header: 'Mã phụ huynh (nếu có)', example: '' },
   { key: 'hoten', header: 'Họ và tên *', example: 'Nguyễn Văn Minh' },
   { key: 'ngaysinh', header: 'Ngày sinh (YYYY-MM-DD)', example: '2015-05-20' },
   { key: 'gioitinh', header: 'Giới tính (Nam/Nu) *', example: 'Nam' },
@@ -122,7 +122,7 @@ const ImportStudentModal = ({ isOpen, onClose, onImportSuccess }) => {
             if (keyLower.includes('mahocsinh') || keyLower.includes('mã học sinh')) {
               item.mahocsinh = val;
             } else if (keyLower.includes('mahuuhuynh') || keyLower.includes('mã phụ huynh') || keyLower.includes('maphuhuynh')) {
-              item.mahuuhuynh = val;
+              item.maPhuHuynh = val;
             } else if (keyLower.includes('hoten') || keyLower.includes('họ và tên') || keyLower.includes('tên học sinh')) {
               item.hoten = val;
             } else if (keyLower.includes('ngaysinh') || keyLower.includes('ngày sinh')) {
@@ -283,7 +283,7 @@ const ImportStudentModal = ({ isOpen, onClose, onImportSuccess }) => {
                     <tr key={idx}>
                       <td>{idx + 1}</td>
                       <td>{row.mahocsinh || <em className="text-muted">Tự tăng</em>}</td>
-                      <td>{row.mahuuhuynh || 2}</td>
+                      <td>{row.maPhuHuynh || row.maphuhuynh || <em className="text-muted">—</em>}</td>
                       <td><strong>{row.hoten}</strong></td>
                       <td>{row.ngaysinh || '—'}</td>
                       <td>

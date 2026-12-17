@@ -88,10 +88,12 @@ export const getAllStudents = async (params = {}) => {
     }
 
     const endpoint = canAccessFundraiser && !params.isGuest ? '/fundraiser/students' : '/guest/students';
+    const kw = params.keyword || params.search;
     const queryParams =
       endpoint === '/fundraiser/students'
         ? {
-            keyword: params.keyword && String(params.keyword).trim() ? String(params.keyword).trim() : undefined,
+            keyword: kw && String(kw).trim() ? String(kw).trim() : undefined,
+            lop: params.lop && String(params.lop).trim() ? String(params.lop).trim() : undefined,
           }
         : {
             page: params.page !== undefined ? params.page : 0,
@@ -178,20 +180,24 @@ export const getStudentSupportHistory = async (mahocsinh) => {
   }));
 };
 
+const buildStudentPayload = (data = {}) => ({
+  hoTen: data.hoTen || data.hoten || '',
+  lop: data.lop || '',
+  gioiTinh: data.gioiTinh || data.gioitinh || 'NAM',
+  ngaySinh: data.ngaySinh || data.ngaysinh || null,
+  loaiHoTro: data.loaiHoTro || data.loaihotro || data.hoancanh || '',
+  moTa: data.moTa || data.mota || data.hoancanh || '',
+  maPhuHuynh:
+    data.maPhuHuynh || data.maphuhuynh
+      ? Number(data.maPhuHuynh || data.maphuhuynh)
+      : null,
+});
+
 /**
  * Thêm hồ sơ học sinh mới
  */
 export const createStudent = async (data) => {
-  const payload = {
-    hoTen: data.hoTen || data.hoten,
-    lop: data.lop,
-    gioiTinh: data.gioiTinh || data.gioitinh,
-    ngaySinh: data.ngaySinh || data.ngaysinh,
-    loaiHoTro: data.loaiHoTro || data.loaihotro || data.hoancanh || '',
-    moTa: data.moTa || data.mota || data.hoancanh || '',
-    maPhuHuynh: data.maPhuHuynh || data.maphuhuynh,
-  };
-  const res = await api.post('/fundraiser/students', payload);
+  const res = await api.post('/fundraiser/students', buildStudentPayload(data));
   return normalizeStudent(unwrap(res));
 };
 
@@ -199,7 +205,7 @@ export const createStudent = async (data) => {
  * Cập nhật hồ sơ học sinh
  */
 export const updateStudent = async (id, data) => {
-  const res = await api.put(`/fundraiser/students/${id}`, data);
+  const res = await api.put(`/fundraiser/students/${id}`, buildStudentPayload(data));
   return normalizeStudent(unwrap(res));
 };
 

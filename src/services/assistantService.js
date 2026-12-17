@@ -52,22 +52,6 @@ export const sendMessage = sendAiChatMessage;
 export const sendChatMessage = sendAiChatMessage;
 
 /**
- * AI hỗ trợ cán bộ tạo nội dung bài đăng gây quỹ (legacy - dùng cho ChatAssistant hiện tại)
- */
-export const generateCampaignContent = async (params = {}) => {
-  const topic = params.topic || params.tieude || 'Hỗ trợ học sinh khiếm thị trường Nguyễn Đình Chiểu';
-  return (
-    `🌟 CHƯƠNG TRÌNH GÂY QUỸ: ${topic.toUpperCase()} 🌟\n\n` +
-    `Kính gửi quý Nhà hảo tâm, các tổ chức thiện nguyện và các bậc phụ huynh,\n\n` +
-    `Trường Phổ Thông Chuyên Biệt Nguyễn Đình Chiểu Đà Nẵng hiện đang nuôi dạy và đào tạo hơn 200 em học sinh khiếm thị, đa tật. Hoàn cảnh gia đình của nhiều em thuộc diện hộ nghèo, khó khăn tại các vùng sâu vùng xa miền Trung.\n\n` +
-    `Nhằm tạo điều kiện tốt nhất cho các em tiếp cận tri thức và hòa nhập xã hội, nhà trường kêu gọi sự chung tay đóng góp của cộng đồng cho chương trình "${topic}".\n\n` +
-    `🎯 Mục tiêu: Trang bị trang thiết bị chuyên dụng và trao học bổng tiếp sức đến trường.\n` +
-    `🤝 Cam kết minh bạch: Toàn bộ dòng tiền ủng hộ được cập nhật sao kê công khai 100% và bàn giao tận tay các em với biên bản, hình ảnh minh chứng rõ ràng.\n\n` +
-    `Trân trọng cảm ơn tấm lòng vàng của quý vị!`
-  );
-};
-
-/**
  * Gọi API AI hỗ trợ soạn thảo bài đăng gây quỹ (chỉ dành cho vai trò CANBO)
  * Endpoint: POST /api/fundraiser/ai/campaign-draft
  * @param {Object} payload - CampaignDraftRequest

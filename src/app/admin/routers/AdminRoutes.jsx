@@ -1,4 +1,5 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
+import NotFound from '../../../pages/NotFound/NotFound';
 import { ROLES } from '../../../utils/constants';
 import PrivateRoute from '../../../routes/PrivateRoute';
 import AdminLayout from '../components/AdminLayout';
@@ -27,7 +28,7 @@ const AdminRoutes = () => (
       <Route path="role-permission" element={<RolePermission />} />
       <Route path="campaign-statistics" element={<CampaignStatistics />} />
       <Route path="reports" element={<Navigate to="/admin/campaign-statistics" replace />} />
-      <Route path="*" element={<Navigate to="/admin/user-management" replace />} />
+      <Route path="*" element={<NotFound />} />
     </Route>
   </Routes>
 );

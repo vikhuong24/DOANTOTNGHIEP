@@ -1,5 +1,6 @@
 // Định tuyến toàn bộ các trang dành cho Phụ huynh học sinh
 import { Routes, Route, Navigate } from 'react-router-dom';
+import NotFound from '../../../pages/NotFound/NotFound';
 import ParentLayout from '../components/ParentLayout';
 import StudentSupportHistory from '../pages/student-support-history/StudentSupportHistory';
 import DonationEvidence from '../pages/donation-evidence/DonationEvidence';
@@ -29,7 +30,7 @@ const ParentRoutes = () => {
         <Route path="donation-evidence" element={<DonationEvidence />} />
         <Route path="feedback" element={<Feedback />} />
         <Route path="chat-assistant" element={<ChatAssistant />} />
-        <Route path="*" element={<Navigate to="/parent/student-support-history" replace />} />
+        <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
   );

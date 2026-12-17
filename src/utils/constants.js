@@ -125,40 +125,51 @@ export const CAMPAIGN_STATUS_LABEL = {
 };
 export const CAMPAIGN_STATUS_LABELS = CAMPAIGN_STATUS_LABEL;
 
-// 3. Trạng thái đăng ký tài trợ (Bảng TAITRO: CHODUYET, DADUYET, DANHAN, TUCHOI)
+// 3. Trạng thái đăng ký tài trợ (Bảng TAITRO: CHODUYET, DADUYET, TUCHOI, CHOXACNHAN, CANBOSUNG, DANHAN)
 export const DONATION_STATUS = {
   CHODUYET: "CHODUYET",
   DADUYET: "DADUYET",
-  DANHAN: "DANHAN",
   TUCHOI: "TUCHOI",
+  CHOXACNHAN: "CHOXACNHAN",
+  CANBOSUNG: "CANBOSUNG",
+  DANHAN: "DANHAN",
 
   // PascalCase
   ChoDuyet: "CHODUYET",
   DaDuyet: "DADUYET",
-  DaNhan: "DANHAN",
   TuChoi: "TUCHOI",
+  ChoXacNhan: "CHOXACNHAN",
+  CanBoSung: "CANBOSUNG",
+  DaNhan: "DANHAN",
   HoanThanh: "DANHAN",
 
   // Aliases
   PENDING: "CHODUYET",
+  APPROVED: "DADUYET",
+  PENDING_CONFIRM: "CHOXACNHAN",
+  SUPPLEMENT_REQUIRED: "CANBOSUNG",
   CONFIRMED: "DANHAN",
   CANCELLED: "TUCHOI",
 };
 
 export const DONATION_STATUS_LABEL = {
-  CHODUYET: "Chờ duyệt",
-  DADUYET: "Đã duyệt",
-  DANHAN: "Đã nhận tiền",
+  CHODUYET: "Chờ duyệt đăng ký",
+  DADUYET: "Đã duyệt (Chờ chuyển khoản)",
   TUCHOI: "Đã từ chối",
+  CHOXACNHAN: "Chờ xác nhận minh chứng",
+  CANBOSUNG: "Cần bổ sung minh chứng",
+  DANHAN: "Đã tiếp nhận vào quỹ",
 
-  ChoDuyet: "Chờ duyệt",
-  DaDuyet: "Đã duyệt",
-  DaNhan: "Đã nhận tiền",
+  ChoDuyet: "Chờ duyệt đăng ký",
+  DaDuyet: "Đã duyệt (Chờ chuyển khoản)",
   TuChoi: "Đã từ chối",
-  HoanThanh: "Hoàn thành",
+  ChoXacNhan: "Chờ xác nhận minh chứng",
+  CanBoSung: "Cần bổ sung minh chứng",
+  DaNhan: "Đã tiếp nhận vào quỹ",
+  HoanThanh: "Đã tiếp nhận vào quỹ",
 
-  pending: "Chờ duyệt",
-  confirmed: "Đã nhận tiền",
+  pending: "Chờ duyệt đăng ký",
+  confirmed: "Đã tiếp nhận vào quỹ",
   cancelled: "Đã từ chối",
 };
 export const DONATION_STATUS_LABELS = DONATION_STATUS_LABEL;

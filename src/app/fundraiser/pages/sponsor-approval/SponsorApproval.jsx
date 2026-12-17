@@ -5,7 +5,6 @@ import { useNavigate } from 'react-router-dom';
 import {
   getPendingDonations,
   getAllDonations,
-  getApprovedDonationsQueue,
   approveDonation,
   rejectDonation,
 } from '../../../../services/donationService';
@@ -23,8 +22,10 @@ import { FiCheck, FiX, FiEye, FiClock, FiCheckCircle, FiFileText, FiImage, FiArr
 import './SponsorApproval.css';
 
 const TABS = [
-  { value: 'CHODUYET', label: 'Chờ duyệt' },
-  { value: 'DADUYET', label: 'Đã duyệt (Chờ xác nhận tiền)' },
+  { value: 'CHODUYET', label: 'Chờ duyệt đăng ký' },
+  { value: 'DADUYET', label: 'Đã duyệt (Chờ chuyển khoản)' },
+  { value: 'CHOXACNHAN', label: 'Chờ xác nhận minh chứng' },
+  { value: 'CANBOSUNG', label: 'Cần bổ sung minh chứng' },
   { value: 'DANHAN', label: 'Đã tiếp nhận vào quỹ' },
   { value: 'TUCHOI', label: 'Đã từ chối' },
   { value: 'ALL', label: 'Tất cả' },
@@ -36,7 +37,7 @@ const SponsorApproval = () => {
   const [loading, setLoading] = useState(true);
   const [pendingList, setPendingList] = useState([]);
   const [receivedList, setReceivedList] = useState([]);
-  const [approvedQueue, setApprovedQueue] = useState([]);
+  const [approvedList, setApprovedList] = useState([]);
   const [processedMap, setProcessedMap] = useState({});
   const [campaigns, setCampaigns] = useState([]);
   const [activeTab, setActiveTab] = useState('CHODUYET');
@@ -53,14 +54,18 @@ const SponsorApproval = () => {
   const fetchList = async () => {
     try {
       setLoading(true);
-      const [pendingRes, statementsRes, campRes] = await Promise.all([
-        getPendingDonations().catch(() => []),
+      const [pendingRes, approvedRes, pendingConfirmRes, supplementRes, rejectedRes, statementsRes, campRes] = await Promise.all([
+        getPendingDonations('CHODUYET').catch(() => []),
+        getPendingDonations('DADUYET').catch(() => []),
+        getPendingDonations('CHOXACNHAN').catch(() => []),
+        getPendingDonations('CANBOSUNG').catch(() => []),
+        getPendingDonations('TUCHOI').catch(() => []),
         getAllDonations({ size: 100 }).catch(() => ({ data: [] })),
         getFundraiserCampaigns().catch(() => getAllCampaigns({ size: 100 }).then((r) => r.data || [])),
       ]);
-      setPendingList(pendingRes || []);
+      setPendingList([...(pendingRes || []), ...(pendingConfirmRes || []), ...(supplementRes || []), ...(rejectedRes || [])]);
+      setApprovedList(approvedRes || []);
       setReceivedList(statementsRes?.data || []);
-      setApprovedQueue(getApprovedDonationsQueue());
       setCampaigns(Array.isArray(campRes) ? campRes : (campRes?.data || []));
     } catch (err) {
       console.error('Lỗi tải danh sách tài trợ:', err);
@@ -85,11 +90,11 @@ const SponsorApproval = () => {
   const allDonations = useMemo(() => {
     const map = new Map();
     receivedList.forEach((d) => map.set(Number(d.maTaiTro), d));
-    approvedQueue.forEach((d) => map.set(Number(d.maTaiTro), d));
+    approvedList.forEach((d) => map.set(Number(d.maTaiTro), d));
     pendingList.forEach((d) => map.set(Number(d.maTaiTro), d));
     Object.values(processedMap).forEach((d) => map.set(Number(d.maTaiTro), d));
     return Array.from(map.values());
-  }, [pendingList, receivedList, approvedQueue, processedMap]);
+  }, [pendingList, receivedList, approvedList, processedMap]);
 
   const filteredDonations = useMemo(() => {
     return allDonations.filter((d) => {
@@ -165,6 +170,10 @@ const SponsorApproval = () => {
         return <span className="sponsor-badge badge--pending"><FiClock /> Chờ duyệt</span>;
       case 'DADUYET':
         return <span className="sponsor-badge badge--approved"><FiCheckCircle /> Đã duyệt</span>;
+      case 'CHOXACNHAN':
+        return <span className="sponsor-badge badge--pending"><FiClock /> Chờ xác nhận MC</span>;
+      case 'CANBOSUNG':
+        return <span className="sponsor-badge badge--rejected"><FiX /> Cần bổ sung MC</span>;
       case 'DANHAN':
       case 'HOANTHANH':
         return <span className="sponsor-badge badge--received"><FiCheck /> Đã tiếp nhận</span>;
@@ -265,7 +274,11 @@ const SponsorApproval = () => {
                 <button
                   type="button"
                   className="btn-quick-approve"
-                  onClick={() => handleApprove(row)}
+                  onClick={() => {
+                    if (window.confirm(`Xác nhận DUYỆT đơn tài trợ #TT${row.maTaiTro} của "${row.tenHienThi || 'Nhà hảo tâm'}"?`)) {
+                      handleApprove(row);
+                    }
+                  }}
                   title="Duyệt đơn (CHODUYET → DADUYET)"
                   disabled={submittingAction}
                 >

@@ -4,8 +4,8 @@ import { useState, useEffect, useMemo } from 'react';
 import {
   getPendingDonations,
   getAllDonations,
-  getApprovedDonationsQueue,
   confirmDonation,
+  requestDonationSupplement,
 } from '../../../../services/donationService';
 import { getFundraiserCampaigns, getAllCampaigns } from '../../../../services/campaignService';
 import Card from '../../../../components/Card/Card';
@@ -22,33 +22,38 @@ import './DonationConfirm.css';
 const DonationConfirm = () => {
   const { addToast } = useNotification();
   const [loading, setLoading] = useState(true);
-  const [approvedQueue, setApprovedQueue] = useState([]);
   const [receivedList, setReceivedList] = useState([]);
-  const [pendingApiList, setPendingApiList] = useState([]);
+  const [pendingConfirmList, setPendingConfirmList] = useState([]);
+  const [supplementList, setSupplementList] = useState([]);
   const [campaigns, setCampaigns] = useState([]);
-  const [filterType, setFilterType] = useState('DADUYET');
+  const [filterType, setFilterType] = useState('CHOXACNHAN');
 
-  // Quick Confirm by ID (hỗ trợ trường hợp đơn DADUYET từ phiên làm việc khác)
+  // Quick Confirm by ID
   const [quickId, setQuickId] = useState('');
 
   // Modal xác nhận nhận tiền
   const [confirmModalOpen, setConfirmModalOpen] = useState(false);
   const [selectedDonation, setSelectedDonation] = useState(null);
-  const [actualAmount, setActualAmount] = useState(0);
+  const [actualAmount, setActualAmount] = useState('');
   const [receiveNote, setReceiveNote] = useState('');
   const [submitting, setSubmitting] = useState(false);
+
+  // Modal yêu cầu bổ sung minh chứng
+  const [supplementModalOpen, setSupplementModalOpen] = useState(false);
+  const [supplementReason, setSupplementReason] = useState('');
 
   const fetchList = async () => {
     try {
       setLoading(true);
-      const [pendingRes, statementsRes, campRes] = await Promise.all([
-        getPendingDonations().catch(() => []),
+      const [pendingConfirmRes, supplementRes, statementsRes, campRes] = await Promise.all([
+        getPendingDonations('CHOXACNHAN').catch(() => []),
+        getPendingDonations('CANBOSUNG').catch(() => []),
         getAllDonations({ size: 100 }).catch(() => ({ data: [] })),
         getFundraiserCampaigns().catch(() => getAllCampaigns({ size: 100 }).then((r) => r.data || [])),
       ]);
-      setPendingApiList(pendingRes || []);
+      setPendingConfirmList(pendingConfirmRes || []);
+      setSupplementList(supplementRes || []);
       setReceivedList(statementsRes?.data || []);
-      setApprovedQueue(getApprovedDonationsQueue());
       setCampaigns(Array.isArray(campRes) ? campRes : (campRes?.data || []));
     } catch (err) {
       console.error('Lỗi khi tải danh sách tiếp nhận:', err);
@@ -73,20 +78,17 @@ const DonationConfirm = () => {
   const allDonations = useMemo(() => {
     const map = new Map();
     receivedList.forEach((d) => map.set(Number(d.maTaiTro), d));
-    approvedQueue.forEach((d) => map.set(Number(d.maTaiTro), d));
-    pendingApiList.forEach((d) => {
-      if (String(d.trangThai || '').toUpperCase() === 'DADUYET') {
-        map.set(Number(d.maTaiTro), d);
-      }
-    });
+    supplementList.forEach((d) => map.set(Number(d.maTaiTro), d));
+    pendingConfirmList.forEach((d) => map.set(Number(d.maTaiTro), d));
     return Array.from(map.values());
-  }, [receivedList, approvedQueue, pendingApiList]);
+  }, [receivedList, supplementList, pendingConfirmList]);
 
   const filteredDonations = useMemo(() => {
     return allDonations.filter((d) => {
       const st = String(d.trangThai || d.trangthai || '').toUpperCase();
       if (filterType === 'ALL') return true;
-      if (filterType === 'DADUYET') return st === 'DADUYET';
+      if (filterType === 'CHOXACNHAN') return st === 'CHOXACNHAN';
+      if (filterType === 'CANBOSUNG') return st === 'CANBOSUNG';
       if (filterType === 'DANHAN') return st === 'DANHAN' || st === 'HOANTHANH';
       return true;
     });
@@ -94,10 +96,36 @@ const DonationConfirm = () => {
 
   const handleOpenConfirm = (row) => {
     setSelectedDonation(row);
-    const registered = Number(row.soTienDk ?? row.soTienDK ?? row.amount ?? 0);
-    setActualAmount(registered > 0 ? registered : 100000);
-    setReceiveNote('Đã đối soát khớp sao kê tài khoản ngân hàng nhà trường.');
+    // Không tự động điền số tiền dự kiến hay khai báo — cán bộ phải tự đối soát sao kê và nhập
+    setActualAmount('');
+    setReceiveNote('');
     setConfirmModalOpen(true);
+  };
+
+  const handleOpenSupplement = (row) => {
+    setSelectedDonation(row);
+    setSupplementReason('');
+    setSupplementModalOpen(true);
+  };
+
+  const handleSupplementSubmit = async () => {
+    if (!String(supplementReason || '').trim()) {
+      addToast('Vui lòng nhập lý do yêu cầu bổ sung hoặc điều chỉnh minh chứng', 'warning');
+      return;
+    }
+    const id = selectedDonation.maTaiTro || selectedDonation.id;
+    try {
+      setSubmitting(true);
+      await requestDonationSupplement(id, supplementReason);
+      addToast(`Đã gửi yêu cầu bổ sung minh chứng cho đơn #${id}`, 'success');
+      setSupplementModalOpen(false);
+      fetchList();
+      window.dispatchEvent(new CustomEvent('sidebar:refresh-badges'));
+    } catch (err) {
+      addToast(err?.response?.data?.message || err.message || 'Không thể gửi yêu cầu bổ sung', 'error');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const handleOpenQuickConfirm = () => {
@@ -114,10 +142,10 @@ const DonationConfirm = () => {
         maTaiTro: idNum,
         tenHienThi: `Đơn tài trợ #${idNum}`,
         soTienDk: 0,
-        trangThai: 'DADUYET',
+        trangThai: 'CHOXACNHAN',
       });
-      setActualAmount(100000);
-      setReceiveNote('Đối soát trực tiếp theo mã tài trợ.');
+      setActualAmount('');
+      setReceiveNote('');
       setConfirmModalOpen(true);
     }
   };
@@ -125,6 +153,10 @@ const DonationConfirm = () => {
   const handleConfirmSubmit = async () => {
     if (!actualAmount || Number(actualAmount) < 1000) {
       addToast('Số tiền thực nhận tối thiểu là 1,000 VNĐ', 'warning');
+      return;
+    }
+    if (isDifferentAmount && !String(receiveNote || '').trim()) {
+      addToast('Số tiền thực nhận khác số tiền đăng ký, vui lòng nhập lý do/ghi chú đối soát!', 'warning');
       return;
     }
 
@@ -157,7 +189,8 @@ const DonationConfirm = () => {
   };
 
   const registeredAmt = Number(selectedDonation?.soTienDk ?? selectedDonation?.soTienDK ?? selectedDonation?.amount ?? 0);
-  const isDifferentAmount = registeredAmt > 0 && Number(actualAmount) !== registeredAmt;
+  const actualAmtNum = Number(actualAmount || 0);
+  const isDifferentAmount = actualAmtNum > 0 && registeredAmt > 0 && actualAmtNum !== registeredAmt;
 
   const columns = [
     {
@@ -212,14 +245,26 @@ const DonationConfirm = () => {
     {
       key: 'trangThai',
       title: 'Tình trạng',
-      width: '145px',
+      width: '160px',
       render: (val) => {
         const s = String(val || '').toUpperCase();
-        const isReceived = s === 'DANHAN' || s === 'HOANTHANH';
+        if (s === 'DANHAN' || s === 'HOANTHANH') {
+          return (
+            <span className="status-tag tag--received">
+              <FiCheckCircle /> Đã tiếp nhận
+            </span>
+          );
+        }
+        if (s === 'CANBOSUNG') {
+          return (
+            <span className="status-tag tag--waiting" style={{ color: '#991b1b', background: '#fef2f2' }}>
+              <FiAlertTriangle /> Cần bổ sung MC
+            </span>
+          );
+        }
         return (
-          <span className={`status-tag ${isReceived ? 'tag--received' : 'tag--waiting'}`}>
-            {isReceived ? <FiCheckCircle /> : <FiClock />}
-            {isReceived ? 'Đã tiếp nhận' : 'Chờ nhận thực tế'}
+          <span className="status-tag tag--waiting">
+            <FiClock /> Chờ xác nhận MC
           </span>
         );
       },
@@ -227,50 +272,71 @@ const DonationConfirm = () => {
     {
       key: 'actions',
       title: 'Thao tác',
-      width: '185px',
+      width: '260px',
       render: (_, row) => {
         const s = String(row.trangThai || '').toUpperCase();
-        const isReceived = s === 'DANHAN' || s === 'HOANTHANH';
-        return (
-          <div className="table-actions">
-            {!isReceived ? (
+        if (s === 'CHOXACNHAN') {
+          return (
+            <div className="table-actions" style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
               <Button
                 size="sm"
                 variant="primary"
                 onClick={() => handleOpenConfirm(row)}
               >
-                <FiCheckCircle /> Xác nhận đã nhận
+                <FiCheckCircle /> Xác nhận nhận
               </Button>
-            ) : (
-              <span className="text-muted text-sm font-semibold">
-                Đã vào quỹ: {formatDate(row.ngayNhan || row.ngaynhan)}
-              </span>
-            )}
-          </div>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => handleOpenSupplement(row)}
+              >
+                Yêu cầu bổ sung
+              </Button>
+            </div>
+          );
+        }
+        if (s === 'CANBOSUNG') {
+          return (
+            <span className="text-muted text-sm">
+              Đã yêu cầu bổ sung: {row.lyDo || 'Chờ NHT cập nhật'}
+            </span>
+          );
+        }
+        return (
+          <span className="text-muted text-sm font-semibold">
+            Đã vào quỹ: {formatDate(row.ngayNhan || row.ngaynhan)}
+          </span>
         );
       },
     },
   ];
 
   const countReceived = allDonations.filter((d) => String(d.trangThai || '').toUpperCase() === 'DANHAN').length;
-  const countWaiting = allDonations.filter((d) => String(d.trangThai || '').toUpperCase() === 'DADUYET').length;
+  const countWaiting = allDonations.filter((d) => String(d.trangThai || '').toUpperCase() === 'CHOXACNHAN').length;
+  const countSupplement = allDonations.filter((d) => String(d.trangThai || '').toUpperCase() === 'CANBOSUNG').length;
 
   return (
     <div className="donation-confirm-page">
       <div className="page-header">
         <div>
-          <h1 className="page-title">Xác Nhận Tiếp Nhận Kinh Phí Tài Trợ</h1>
+          <h1 className="page-title">Minh Chứng Tài Trợ Chờ Xác Nhận</h1>
           <p className="page-subtitle">
-            Bước 2: Đối soát sao kê ngân hàng và xác nhận số tiền thực tế đã vào tài khoản quỹ (trạng thái DADUYET → DANHAN).
+            Kiểm tra ảnh biên lai NHT đã gửi, đối chiếu sao kê ngân hàng và nhập chính xác số tiền thực tế đã nhận (CHOXACNHAN → DANHAN).
           </p>
         </div>
 
         <div className="confirm-filter-tabs">
           <button
-            className={`filter-pill ${filterType === 'DADUYET' ? 'active' : ''}`}
-            onClick={() => setFilterType('DADUYET')}
+            className={`filter-pill ${filterType === 'CHOXACNHAN' ? 'active' : ''}`}
+            onClick={() => setFilterType('CHOXACNHAN')}
           >
-            Chờ tiếp nhận thực tế ({countWaiting})
+            Chờ xác nhận minh chứng ({countWaiting})
+          </button>
+          <button
+            className={`filter-pill ${filterType === 'CANBOSUNG' ? 'active' : ''}`}
+            onClick={() => setFilterType('CANBOSUNG')}
+          >
+            Cần bổ sung ({countSupplement})
           </button>
           <button
             className={`filter-pill ${filterType === 'DANHAN' ? 'active' : ''}`}
@@ -381,7 +447,7 @@ const DonationConfirm = () => {
 
             {registeredAmt > 0 && (
               <div className="confirm-registered-row">
-                <span>Số tiền nhà hảo tâm đã đăng ký:</span>
+                <span>Số tiền đăng ký tài trợ:</span>
                 <strong>{formatCurrency(registeredAmt)}</strong>
               </div>
             )}
@@ -390,7 +456,7 @@ const DonationConfirm = () => {
               <div className="confirm-diff-alert">
                 <FiAlertTriangle className="confirm-diff-icon" />
                 <span>
-                  Số tiền thực nhận (<strong>{formatCurrency(actualAmount)}</strong>) khác với số tiền đăng ký (<strong>{formatCurrency(registeredAmt)}</strong>). Hệ thống sẽ ghi nhận theo số tiền thực nhận!
+                  Số tiền thực nhận (<strong>{formatCurrency(actualAmtNum)}</strong>) khác với số tiền đăng ký (<strong>{formatCurrency(registeredAmt)}</strong>). Hệ thống sẽ ghi nhận đúng số tiền thực nhận và yêu cầu nhập ghi chú đối soát!
                 </span>
               </div>
             )}
@@ -415,10 +481,11 @@ const DonationConfirm = () => {
             <div className="input-row">
               <Input
                 type="number"
-                label="Số tiền thực tế đã nhận (VNĐ)"
+                label="Số tiền thực tế nhà trường đã nhận (VNĐ)"
+                placeholder="Nhập số tiền thực tế từ sao kê ngân hàng..."
                 value={actualAmount}
-                onChange={(e) => setActualAmount(Number(e.target.value))}
-                helpText="Tối thiểu 1,000 VNĐ. Có thể điều chỉnh nếu số tiền thực nhận khác số tiền đăng ký."
+                onChange={(e) => setActualAmount(e.target.value)}
+                helpText="Bắt buộc tự đối soát sao kê và nhập số tiền thực nhận (tối thiểu 1,000 VNĐ)."
                 required
               />
             </div>
@@ -433,6 +500,39 @@ const DonationConfirm = () => {
             />
           </div>
         )}
+      </Modal>
+
+      {/* Modal Yêu cầu bổ sung minh chứng */}
+      <Modal
+        isOpen={supplementModalOpen}
+        onClose={() => setSupplementModalOpen(false)}
+        title={`Yêu cầu bổ sung minh chứng #${selectedDonation?.maTaiTro || selectedDonation?.id}`}
+        size="md"
+        footer={
+          <div className="modal-buttons">
+            <Button variant="outline" onClick={() => setSupplementModalOpen(false)}>
+              Hủy
+            </Button>
+            <Button variant="primary" onClick={handleSupplementSubmit} loading={submitting}>
+              Gửi yêu cầu bổ sung
+            </Button>
+          </div>
+        }
+      >
+        <div className="confirm-modal-body">
+          <p className="text-muted text-sm">
+            Trạng thái sẽ chuyển sang <strong>Cần bổ sung minh chứng (CANBOSUNG)</strong> để Nhà hảo tâm tải lại ảnh biên lai hoặc điều chỉnh số tiền khai báo.
+          </p>
+          <Input
+            type="textarea"
+            rows={3}
+            label="Lý do yêu cầu bổ sung / điều chỉnh *"
+            placeholder="Ví dụ: Ảnh biên lai bị mờ số tiền, chưa thấy giao dịch khớp trên sao kê..."
+            value={supplementReason}
+            onChange={(e) => setSupplementReason(e.target.value)}
+            required
+          />
+        </div>
       </Modal>
     </div>
   );

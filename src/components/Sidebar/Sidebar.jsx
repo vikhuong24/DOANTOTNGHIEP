@@ -24,6 +24,7 @@ const MENU_BY_ROLE = {
     {
       group: 'Đóng góp & Sao kê',
       items: [
+        { label: 'Tài trợ đã được duyệt', to: '/donor/approved-donations', icon: <FiCheckSquare /> },
         { label: 'Lịch sử đóng góp', to: '/donor/donation-history', icon: <FiClock /> },
         { label: 'Sao kê toàn trường', to: '/statement', icon: <FiFileText /> },
       ],
@@ -40,6 +41,7 @@ const MENU_BY_ROLE = {
     {
       group: 'Đóng góp & Sao kê',
       items: [
+        { label: 'Tài trợ đã được duyệt', to: '/donor/approved-donations', icon: <FiCheckSquare /> },
         { label: 'Lịch sử đóng góp', to: '/donor/donation-history', icon: <FiClock /> },
         { label: 'Sao kê toàn trường', to: '/statement', icon: <FiFileText /> },
       ],
@@ -215,11 +217,19 @@ const Sidebar = ({ defaultCollapsed = false }) => {
     roleCode === 'HIEUTRUONG' ||
     roleCode === 'PRINCIPAL';
 
+  const isDonor =
+    role === ROLES.DONOR ||
+    role === 'donor' ||
+    roleCode === 'NHATAITRO' ||
+    roleCode === 'NHT' ||
+    roleCode === 'DONOR';
+
   const fetchBadges = useCallback(async () => {
     if (isFundraiser) {
-      const [proposalsRes, donationsRes, feedbacksRes, distsRes] = await Promise.allSettled([
+      const [proposalsRes, donationsRes, approvedDonationsRes, feedbacksRes, distsRes] = await Promise.allSettled([
         api.get('/fundraiser/approvals/proposals'),
         api.get('/fundraiser/approvals/donations'),
+        api.get('/fundraiser/approvals/donations', { params: { trangThai: 'CHOXACNHAN' } }),
         api.get('/fundraiser/feedbacks', { params: { trangThai: 'CHOXULY' } }),
         api.get('/fundraiser/distributions'),
       ]);
@@ -236,17 +246,22 @@ const Sidebar = ({ defaultCollapsed = false }) => {
         next['/fundraiser/sponsor-approval'] = list.filter(
           (d) => String(d.trangThai || d.trangthai || '').toUpperCase() === 'CHODUYET'
         ).length;
-        next['/fundraiser/donation-confirm'] = list.filter(
-          (d) => String(d.trangThai || d.trangthai || '').toUpperCase() === 'DADUYET'
-        ).length;
+      }
+      if (approvedDonationsRes.status === 'fulfilled') {
+        const list = unwrapList(approvedDonationsRes.value);
+        next['/fundraiser/donation-confirm'] = list.length;
       }
       if (feedbacksRes.status === 'fulfilled') {
         const list = unwrapList(feedbacksRes.value);
-        const pendingFb = list.filter(
+        const pendingList = list.filter(
           (f) => String(f.trangThai || f.trangthai || 'CHOXULY').toUpperCase() === 'CHOXULY'
+        );
+        next['/fundraiser/parent-feedback'] = pendingList.filter(
+          (f) => String(f.vaiTroNguoiGui || '').toUpperCase() === 'PHUHUYNH'
         ).length;
-        next['/fundraiser/parent-feedback'] = pendingFb;
-        next['/fundraiser/donor-feedback'] = pendingFb;
+        next['/fundraiser/donor-feedback'] = pendingList.filter(
+          (f) => String(f.vaiTroNguoiGui || '').toUpperCase() === 'NHATAITRO'
+        ).length;
       }
       if (distsRes.status === 'fulfilled') {
         const list = unwrapList(distsRes.value);
@@ -275,10 +290,23 @@ const Sidebar = ({ defaultCollapsed = false }) => {
         ).length;
       }
       setBadges(next);
+    } else if (isDonor) {
+      const [approvedRes] = await Promise.allSettled([
+        api.get('/donor/donations/approved'),
+      ]);
+      const next = {};
+      if (approvedRes.status === 'fulfilled') {
+        const list = unwrapList(approvedRes.value);
+        next['/donor/approved-donations'] = list.filter((d) => {
+          const st = String(d.trangThai || d.trangthai || '').toUpperCase();
+          return st === 'DADUYET' || st === 'CANBOSUNG';
+        }).length;
+      }
+      setBadges(next);
     } else {
       setBadges({});
     }
-  }, [isFundraiser, isPrincipal]);
+  }, [isFundraiser, isPrincipal, isDonor]);
 
   useEffect(() => {
     fetchBadges();

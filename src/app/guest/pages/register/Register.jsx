@@ -164,7 +164,7 @@ const Register = () => {
                 <span className="auth-feature-icon auth-feature-icon--amber"><FiShield /></span>
                 <div>
                   <div className="auth-feature-title">Đề xuất tài trợ linh hoạt</div>
-                  <div className="auth-feature-sub">Chủ động gửi đề xuất hỗ trợ tiền mặt, hiện vật hoặc thiết bị chuyên biệt.</div>
+                  <div className="auth-feature-sub">Chủ động gửi đề xuất tài trợ theo mức kinh phí hoặc giá trị quy đổi cho từng nhu cầu của trường.</div>
                 </div>
               </div>
             </div>

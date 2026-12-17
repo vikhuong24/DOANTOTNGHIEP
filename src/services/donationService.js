@@ -10,7 +10,7 @@ export const normalizeDonation = (d) => {
   if (!d) return null;
   const id = d.maTaiTro || d.id;
   const amount = Number(d.soTienDk ?? d.soitendk ?? d.amount ?? 0);
-  const actualAmount = Number(d.soTienTt ?? d.soTienTT ?? d.soitentt ?? amount);
+  const actualAmount = Number(d.soTienTt ?? d.soTienTT ?? d.soitentt ?? 0);
   const status = d.trangThai || d.trangthai || DONATION_STATUS.DANHAN;
   const receivedDate = d.ngayNhan || d.ngaynhan || d.ngaygui || d.ngayGui;
 
@@ -35,6 +35,7 @@ export const normalizeDonation = (d) => {
     anhGiaoDich: d.anhGiaoDich || d.anhgiaodich ? formatImageUrl(d.anhGiaoDich || d.anhgiaodich) : null,
     ghichu: d.ghiChu || d.ghichu || '',
     ghiChu: d.ghiChu || d.ghichu || '',
+    lyDo: d.lyDo || d.lydo || '',
     ngaygui: d.ngayGui || d.ngaygui || receivedDate,
     ngayGui: d.ngayGui || d.ngaygui || receivedDate,
     ngaynhan: receivedDate,
@@ -52,6 +53,8 @@ export const getAllDonations = async (params = {}) => {
     const res = await api.get('/guest/statements', {
       params: {
         maBaiTaiTro: params.maBaiTaiTro || undefined,
+        fromDate: params.fromDate || undefined,
+        toDate: params.toDate || undefined,
         page: params.page !== undefined ? params.page : 0,
         size: params.size || 20,
       },
@@ -68,6 +71,7 @@ export const getAllDonations = async (params = {}) => {
       totalElements: pageData?.totalElements ?? enriched.length,
       totalPages: pageData?.totalPages ?? 1,
       currentPage: pageData?.currentPage ?? 0,
+      totalAmount: pageData?.totalAmount ?? null,
       isLast: pageData?.isLast ?? pageData?.last ?? true,
     };
   } catch (err) {
@@ -125,8 +129,10 @@ export const getDonationHistory = async () => {
     anhGiaoDich: t.anhGiaoDich ? formatImageUrl(t.anhGiaoDich) : null,
     trangThai: t.trangThai || 'CHODUYET',
     ghiChu: t.ghiChu || '',
+    lyDo: t.lyDo || t.lydo || '',
     ngayGui: t.ngayGui,
     ngayNhan: t.ngayNhan,
+    thongTinThanhToan: t.thongTinThanhToan || null,
   }));
 
   const danhSachDeXuat = (data.danhSachDeXuat || []).map((d) => ({
@@ -152,9 +158,9 @@ export const getDonationHistory = async () => {
 };
 
 /**
- * Nhà hảo tâm đăng ký ủng hộ tiền cho chiến dịch
+ * Nhà hảo tâm đăng ký tài trợ (Giai đoạn 1: chưa chuyển tiền, chưa upload ảnh giao dịch)
  * Endpoint: POST /donor/donations/register
- * Payload: { maBaiTaiTro, tenHienThi, soTienDk, ghiChu, anhGiaoDich }
+ * Payload: { maBaiTaiTro, tenHienThi, soTienDk, ghiChu }
  * @param {object} data
  */
 export const registerDonation = async (data) => {
@@ -163,18 +169,51 @@ export const registerDonation = async (data) => {
     tenHienThi: data.tenHienThi ? String(data.tenHienThi).trim() : undefined,
     soTienDk: Number(data.soTienDk || data.soTienDK || data.amount || 0),
     ghiChu: data.ghiChu ? String(data.ghiChu).trim() : undefined,
-    anhGiaoDich: data.anhGiaoDich ? String(data.anhGiaoDich).trim() : undefined,
   };
   const res = await api.post('/donor/donations/register', payload);
   const unwrapped = unwrap(res);
   return {
     success: true,
-    message: res?.message || 'Đăng ký ủng hộ thành công',
+    message: res?.message || 'Đăng ký tài trợ thành công',
     ...unwrapped,
   };
 };
 
 export const register = registerDonation;
+
+/**
+ * Nhà hảo tâm lấy danh sách tài trợ đã được duyệt
+ * Endpoint: GET /donor/donations/approved
+ */
+export const getApprovedDonations = async (trangThai) => {
+  const res = await api.get('/donor/donations/approved', {
+    params: trangThai ? { trangThai } : undefined,
+  });
+  const list = unwrapList(res);
+  return list.map(normalizeDonation);
+};
+
+/**
+ * Nhà hảo tâm xem chi tiết một đăng ký tài trợ (kèm thông tin thanh toán của nhà trường)
+ * Endpoint: GET /donor/donations/{id}
+ */
+export const getDonorDonationDetail = async (id) => {
+  const res = await api.get(`/donor/donations/${id}`);
+  return normalizeDonation(unwrap(res));
+};
+
+/**
+ * Nhà hảo tâm tải lên ảnh minh chứng thanh toán sau khi đã chuyển khoản
+ * Endpoint: PUT /donor/donations/{id}/proof
+ */
+export const submitPaymentProof = async (id, data) => {
+  const payload = {
+    anhGiaoDich: String(data.anhGiaoDich || '').trim(),
+    ghiChu: data.ghiChu ? String(data.ghiChu).trim() : undefined,
+  };
+  const res = await api.put(`/donor/donations/${id}/proof`, payload);
+  return normalizeDonation(unwrap(res));
+};
 
 /**
  * Nhà hảo tâm gửi đề xuất tài trợ mới
@@ -200,48 +239,14 @@ export const proposeSponsor = async (data) => {
 
 export const propose = proposeSponsor;
 
-const APPROVED_QUEUE_KEY = 'fundraiser_approved_donations_queue';
-
-export const getApprovedDonationsQueue = () => {
-  try {
-    const raw = localStorage.getItem(APPROVED_QUEUE_KEY);
-    const list = raw ? JSON.parse(raw) : [];
-    return Array.isArray(list) ? list.map(normalizeDonation) : [];
-  } catch {
-    return [];
-  }
-};
-
-const saveApprovedDonationToQueue = (item) => {
-  if (!item) return;
-  try {
-    const queue = getApprovedDonationsQueue().filter(
-      (x) => Number(x.maTaiTro) !== Number(item.maTaiTro)
-    );
-    queue.unshift(item);
-    localStorage.setItem(APPROVED_QUEUE_KEY, JSON.stringify(queue));
-  } catch {
-    // ignore storage errors
-  }
-};
-
-export const removeApprovedDonationFromQueue = (id) => {
-  try {
-    const queue = getApprovedDonationsQueue().filter(
-      (x) => Number(x.maTaiTro) !== Number(id)
-    );
-    localStorage.setItem(APPROVED_QUEUE_KEY, JSON.stringify(queue));
-  } catch {
-    // ignore storage errors
-  }
-};
-
 /**
- * Cán bộ lấy danh sách đăng ký tài trợ chờ duyệt (CHODUYET)
+ * Cán bộ lấy danh sách đăng ký tài trợ theo trạng thái (mặc định CHODUYET, hoặc truyền 'DADUYET')
  * Endpoint: GET /fundraiser/approvals/donations
  */
-export const getPendingDonations = async () => {
-  const res = await api.get('/fundraiser/approvals/donations');
+export const getPendingDonations = async (trangThai) => {
+  const res = await api.get('/fundraiser/approvals/donations', {
+    params: trangThai ? { trangThai } : undefined,
+  });
   const list = unwrapList(res);
   return list.map(normalizeDonation);
 };
@@ -257,11 +262,7 @@ export const approveDonation = async (id, note = '') => {
     trangthai: 'DADUYET',
     lydo: note ? String(note).trim() : null,
   });
-  const updated = normalizeDonation(unwrap(res));
-  if (updated) {
-    saveApprovedDonationToQueue(updated);
-  }
-  return updated;
+  return normalizeDonation(unwrap(res));
 };
 
 /**
@@ -275,23 +276,32 @@ export const rejectDonation = async (id, reason = '') => {
     trangthai: 'TUCHOI',
     lydo: reason ? String(reason).trim() : null,
   });
-  removeApprovedDonationFromQueue(id);
   return normalizeDonation(unwrap(res));
 };
 
 /**
- * Cán bộ xác nhận đã nhận tiền thực tế vào quỹ (DADUYET -> DANHAN, cộng dồn tongTienDaNhan)
+ * Cán bộ yêu cầu Nhà hảo tâm bổ sung hoặc điều chỉnh minh chứng thanh toán (CHOXACNHAN -> CANBOSUNG)
+ * Endpoint: PUT /fundraiser/approvals/donations/{id}/request-supplement
+ */
+export const requestDonationSupplement = async (id, lyDo) => {
+  const res = await api.put(`/fundraiser/approvals/donations/${id}/request-supplement`, {
+    lydo: String(lyDo || '').trim(),
+  });
+  return normalizeDonation(unwrap(res));
+};
+
+/**
+ * Cán bộ xác nhận đã nhận tiền thực tế vào quỹ (CHOXACNHAN -> DANHAN, cộng dồn tongTienDaNhan)
  * Endpoint: PUT /fundraiser/approvals/donations/{id}/confirm
  * @param {number|string} id
  * @param {object} data - { soTienTt, ghiChu }
  */
 export const confirmDonation = async (id, data = {}) => {
   const payload = {
-    soTienTt: data.soTienTt !== undefined && data.soTienTt !== null ? Number(data.soTienTt) : undefined,
+    soTienTt: Number(data.soTienTt),
     ghiChu: data.ghiChu ? String(data.ghiChu).trim() : undefined,
   };
   const res = await api.put(`/fundraiser/approvals/donations/${id}/confirm`, payload);
-  removeApprovedDonationFromQueue(id);
   return unwrap(res);
 };
 

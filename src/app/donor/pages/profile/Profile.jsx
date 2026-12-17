@@ -276,52 +276,13 @@ const Profile = () => {
         </div>
       )}
 
-      {/* Tab Content: Đổi mật khẩu */}
+      {/* Tab Content: Bảo mật tài khoản */}
       {activeTab === 'security' && (
         <div className="profile-section-card">
-          <h3 className="profile-section-heading">Thiết lập mật khẩu mới</h3>
+          <h3 className="profile-section-heading">Bảo mật tài khoản</h3>
           <div className="profile-security-note">
-            <strong>Lưu ý bảo mật:</strong> Để đảm bảo an toàn tuyệt đối cho tài khoản đóng góp từ thiện, mật khẩu tài khoản được mã hóa một chiều Bcrypt trên hệ thống.
+            <strong>Lưu ý bảo mật:</strong> Mật khẩu tài khoản được mã hóa một chiều Bcrypt trên hệ thống. Chức năng tự đổi mật khẩu trực tuyến hiện chưa được mở cho tài khoản Nhà hảo tâm — nếu cần cấp lại mật khẩu, vui lòng liên hệ quản trị viên nhà trường để được xác minh và hỗ trợ.
           </div>
-
-          <form onSubmit={handleChangePassword} className="profile-form profile-form--narrow">
-            <Input
-              label="Mật khẩu hiện tại"
-              name="oldPassword"
-              type="password"
-              value={passwordData.oldPassword}
-              onChange={handlePasswordChange}
-              error={passwordErrors.oldPassword}
-              required
-            />
-
-            <Input
-              label="Mật khẩu mới"
-              name="newPassword"
-              type="password"
-              placeholder="Tối thiểu 6 ký tự"
-              value={passwordData.newPassword}
-              onChange={handlePasswordChange}
-              error={passwordErrors.newPassword}
-              required
-            />
-
-            <Input
-              label="Xác nhận mật khẩu mới"
-              name="confirmPassword"
-              type="password"
-              value={passwordData.confirmPassword}
-              onChange={handlePasswordChange}
-              error={passwordErrors.confirmPassword}
-              required
-            />
-
-            <div className="mt-md">
-              <Button type="submit" variant="primary" loading={loadingPassword}>
-                Cập nhật mật khẩu
-              </Button>
-            </div>
-          </form>
         </div>
       )}
     </div>

@@ -39,12 +39,10 @@ const DonorFeedback = () => {
   const fetchFeedbacks = useCallback(async () => {
     try {
       setLoading(true);
-      const list = await getFundraiserFeedbacks(activeTab === 'ALL' ? undefined : activeTab);
-      const donorList = (Array.isArray(list) ? list : []).filter((f) => {
-        const role = f.loaiNguoiDung || f.userRole;
-        if (!role) return true;
-        return role === 'NHT' || role === 'donor';
-      });
+      const list = await getFundraiserFeedbacks(activeTab === 'ALL' ? undefined : activeTab, 'NHATAITRO');
+      const donorList = (Array.isArray(list) ? list : []).filter(
+        (f) => !f.vaiTroNguoiGui || f.vaiTroNguoiGui === 'NHATAITRO'
+      );
       setFeedbacks(donorList);
     } catch (err) {
       console.error('Lỗi khi tải phản hồi nhà hảo tâm:', err);

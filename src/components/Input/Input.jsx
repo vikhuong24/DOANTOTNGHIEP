@@ -60,6 +60,14 @@ const Input = ({
             disabled={disabled}
             className={`input-field ${isPasswordField ? 'input-field--password' : ''}`}
             {...props}
+            onWheel={(e) => {
+              if (inputType === 'number') {
+                e.currentTarget.blur();
+              }
+              if (props.onWheel) {
+                props.onWheel(e);
+              }
+            }}
           />
         )}
         {isPasswordField && (

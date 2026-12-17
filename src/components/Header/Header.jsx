@@ -7,6 +7,7 @@ import {
 } from 'react-icons/fi';
 import { useAuth } from '../../contexts/AuthContext';
 import { ROLES, ROLE_LABEL, APP_NAME, SCHOOL_NAME } from '../../utils/constants';
+import { getApprovedDonations } from '../../services/donationService';
 import './Header.css';
 
 // Điều hướng theo role (đồng nhất tên gọi với Sidebar trên tất cả tác nhân)
@@ -101,7 +102,39 @@ const Header = () => {
   const isRegisterPage = location.pathname === '/register';
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [donorBadgeCount, setDonorBadgeCount] = useState(0);
   const dropdownRef = useRef(null);
+
+  const isDonor =
+    isAuthenticated &&
+    (role === 'donor' || roleCode === 'NHT' || roleCode === 'NHATAITRO' || role === ROLES.DONOR);
+
+  useEffect(() => {
+    if (!isDonor) {
+      setDonorBadgeCount(0);
+      return;
+    }
+    let mounted = true;
+    const loadDonorBadge = async () => {
+      try {
+        const list = await getApprovedDonations();
+        if (!mounted) return;
+        const count = (Array.isArray(list) ? list : []).filter((d) => {
+          const st = String(d.trangThai || '').toUpperCase();
+          return st === 'DADUYET' || st === 'CANBOSUNG';
+        }).length;
+        setDonorBadgeCount(count);
+      } catch {
+        // Bỏ qua nếu lỗi mạng
+      }
+    };
+    loadDonorBadge();
+    window.addEventListener('sidebar:refresh-badges', loadDonorBadge);
+    return () => {
+      mounted = false;
+      window.removeEventListener('sidebar:refresh-badges', loadDonorBadge);
+    };
+  }, [isDonor, location.pathname]);
 
   // Đóng dropdown khi click ngoài
   useEffect(() => {
@@ -183,7 +216,17 @@ const Header = () => {
                   )}
                 </div>
                 <div>
-                  <div className="header-user-name">{user?.name || user?.hoten}</div>
+                  <div className="header-user-name-row">
+                    <span className="header-user-name">{user?.name || user?.hoten}</span>
+                    {isDonor && donorBadgeCount > 0 && (
+                      <span
+                        className="header-user-badge"
+                        title={`Bạn có ${donorBadgeCount} đăng ký tài trợ đã duyệt / cần xử lý`}
+                      >
+                        {donorBadgeCount > 99 ? '99+' : donorBadgeCount}
+                      </span>
+                    )}
+                  </div>
                   <div className="header-user-role">{ROLE_LABEL[role] || ROLE_LABEL[roleCode]}</div>
                 </div>
               </button>
@@ -193,6 +236,18 @@ const Header = () => {
                   {/* Menu riêng cho Nhà hảo tâm */}
                   {(role === 'donor' || roleCode === 'NHT' || roleCode === 'NHATAITRO') ? (
                     <>
+                      <NavLink
+                        to="/donor/approved-donations"
+                        className="header-dropdown-item"
+                        onClick={() => setDropdownOpen(false)}
+                      >
+                        <FiCheckSquare /> Tài trợ đã được duyệt
+                        {donorBadgeCount > 0 && (
+                          <span className="header-dropdown-badge">
+                            {donorBadgeCount > 99 ? '99+' : donorBadgeCount}
+                          </span>
+                        )}
+                      </NavLink>
                       <NavLink
                         to="/donor/profile"
                         className="header-dropdown-item"
@@ -372,6 +427,51 @@ const Header = () => {
           </button>
         </div>
       </div>
+
+      {mobileOpen && (
+        <div
+          className="header-mobile-drawer"
+          style={{
+            background: '#fff',
+            borderTop: '1px solid #e5e7eb',
+            padding: '12px 16px',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '8px',
+          }}
+        >
+          {navLinks.map((link) => (
+            <NavLink
+              key={link.to + link.label}
+              to={link.to}
+              className="header-dropdown-item"
+              onClick={() => setMobileOpen(false)}
+            >
+              {link.label}
+            </NavLink>
+          ))}
+          {isAuthenticated ? (
+            <button
+              className="header-dropdown-item header-dropdown-item--danger"
+              onClick={() => {
+                setMobileOpen(false);
+                handleLogout();
+              }}
+            >
+              <FiLogOut /> Đăng xuất
+            </button>
+          ) : (
+            <div className="flex items-center gap-sm" style={{ paddingTop: '6px' }}>
+              <NavLink to="/register" onClick={() => setMobileOpen(false)}>
+                <button className="btn btn--sm btn--outline">Đăng ký</button>
+              </NavLink>
+              <NavLink to="/login" onClick={() => setMobileOpen(false)}>
+                <button className="btn btn--sm btn--primary">Đăng nhập</button>
+              </NavLink>
+            </div>
+          )}
+        </div>
+      )}
     </header>
   );
 };

@@ -137,28 +137,30 @@ const CampaignProgress = () => {
 
                   <h3 className="progress-item-title">{camp.tieuDe}</h3>
 
-                  <div className="progress-donation-badge">
-                    <span>Bạn đã tài trợ:</span>
-                    <strong>{formatCurrency(camp.tongTienToiDaDongGop || 0)}</strong>
-                  </div>
-
-                  <div>
-                    <ProgressBar percent={percent} height={8} />
-                    <div className="progress-bar-meta">
-                      <span>Đã nhận: {formatCurrencyShort(camp.tongTienDaNhan || 0)}</span>
-                      <span>Mục tiêu: {formatCurrencyShort(camp.mucTieu || 0)}</span>
+                  <div className="progress-item-bottom">
+                    <div className="progress-donation-badge">
+                      <span>Bạn đã tài trợ:</span>
+                      <strong>{formatCurrency(camp.tongTienToiDaDongGop || 0)}</strong>
                     </div>
-                  </div>
 
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    fullWidth
-                    className="progress-detail-btn"
-                    onClick={() => handleOpenDetail(camp)}
-                  >
-                    <FiFileText /> Xem chi tiết & Minh chứng
-                  </Button>
+                    <div>
+                      <ProgressBar percent={percent} height={8} />
+                      <div className="progress-bar-meta">
+                        <span>Đã nhận: {formatCurrencyShort(camp.tongTienDaNhan || 0)}</span>
+                        <span>Mục tiêu: {formatCurrencyShort(camp.mucTieu || 0)}</span>
+                      </div>
+                    </div>
+
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      fullWidth
+                      className="progress-detail-btn"
+                      onClick={() => handleOpenDetail(camp)}
+                    >
+                      <FiFileText /> Xem chi tiết & Minh chứng
+                    </Button>
+                  </div>
                 </div>
               </Card>
             );

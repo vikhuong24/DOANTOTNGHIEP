@@ -47,9 +47,10 @@ export const getAllUsers = async (params = {}) => {
         size: params.size,
       },
     });
-    const payload = res?.data?.result ?? res?.data?.data ?? res?.data;
-    const isPaged = payload && Array.isArray(payload.content);
-    const list = isPaged ? payload.content : unwrapList(res);
+    const payload = unwrap(res);
+    const pagedItems = payload?.items ?? payload?.content;
+    const isPaged = payload && Array.isArray(pagedItems);
+    const list = isPaged ? pagedItems : unwrapList(res);
     let enriched = list.map(normalizeUser);
 
     if (params.trangthai) {
@@ -61,8 +62,9 @@ export const getAllUsers = async (params = {}) => {
       data: enriched,
       items: enriched,
       total: isPaged ? (payload.totalElements ?? enriched.length) : enriched.length,
+      totalElements: isPaged ? (payload.totalElements ?? enriched.length) : enriched.length,
       totalPages: isPaged ? (payload.totalPages ?? 1) : 1,
-      page: isPaged ? (payload.page ?? 0) : 0,
+      page: isPaged ? (payload.currentPage ?? payload.page ?? 0) : 0,
     };
   } catch (err) {
     console.error('Lỗi khi lấy danh sách người dùng:', err);

@@ -220,7 +220,7 @@ const ProposeSponsor = () => {
           </div>
           <ul>
             <li>Cán bộ phụ trách gây quỹ tiếp nhận và thẩm định nhu cầu thực tế của học sinh trường.</li>
-            <li>Hiệu trưởng phê duyệt và ban hành biên bản ghi nhớ tiếp nhận tài trợ chính thức.</li>
+            <li>Cán bộ phụ trách gây quỹ xem xét, phê duyệt đề xuất và phối hợp tiếp nhận tài trợ.</li>
             <li>Nhà trường phối hợp triển khai phân bổ và gửi hồ sơ chứng từ minh chứng tri ân đến nhà hảo tâm.</li>
           </ul>
         </div>

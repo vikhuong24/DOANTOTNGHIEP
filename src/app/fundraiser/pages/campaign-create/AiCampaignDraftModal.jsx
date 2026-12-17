@@ -209,6 +209,14 @@ const AiCampaignDraftModal = ({
     }
   };
 
+  const parseSuggestedGoal = (rawGoal) => {
+    if (!rawGoal) return undefined;
+    const digits = String(rawGoal).replace(/[^\d]/g, '');
+    if (!digits) return undefined;
+    const num = Number(digits);
+    return Number.isFinite(num) && num >= 1000 ? num : undefined;
+  };
+
   const handleApply = (mode) => {
     if (!draftResult) return;
     const applyTitle = mode === 'both' || mode === 'title';
@@ -223,9 +231,12 @@ const AiCampaignDraftModal = ({
       return;
     }
 
+    const suggestedGoal = mode === 'both' ? parseSuggestedGoal(draftResult.mucTieuGoiY) : undefined;
+
     onApplyDraft({
       tieude: applyTitle ? editableTitle : undefined,
       noidung: applyContent ? editableContent : undefined,
+      muctieu: suggestedGoal,
     });
 
     addToast('Đã áp dụng nội dung AI vào biểu mẫu tạo bài đăng!', 'success');

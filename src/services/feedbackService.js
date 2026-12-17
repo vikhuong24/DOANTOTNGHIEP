@@ -29,6 +29,7 @@ const normalizeFeedback = (f) => {
     tenNguoiGui: f.tenNguoiGui || f.tenhienthi || `Người dùng #${f.manguoidung || f.maNguoiDung || ''}`,
     emailNguoiGui: f.emailNguoiGui || f.email || '',
     sdtNguoiGui: f.sdtNguoiGui || f.sdt || '',
+    vaiTroNguoiGui: f.vaiTroNguoiGui ? String(f.vaiTroNguoiGui).toUpperCase() : '',
     mabaitaitro: f.mabaitaitro || f.maBaiTaiTro,
     maBaiTaiTro: f.mabaitaitro || f.maBaiTaiTro,
     tieuDeBaiTaiTro: f.tieuDeBaiTaiTro || f.tieude || '',
@@ -48,13 +49,16 @@ const normalizeFeedback = (f) => {
 
 /**
  * Cán bộ lấy danh sách phản hồi từ phụ huynh và nhà tài trợ
- * GET /fundraiser/feedbacks?trangThai=...
+ * GET /fundraiser/feedbacks?trangThai=...&vaiTro=...
  */
-export const getFundraiserFeedbacks = async (trangThai) => {
+export const getFundraiserFeedbacks = async (trangThai, vaiTro) => {
   try {
     const params = {};
     if (trangThai && trangThai !== 'ALL') {
       params.trangThai = trangThai;
+    }
+    if (vaiTro) {
+      params.vaiTro = vaiTro;
     }
     const res = await api.get('/fundraiser/feedbacks', { params });
     const list = unwrapList(res);

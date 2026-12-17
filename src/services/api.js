@@ -56,7 +56,7 @@ api.interceptors.response.use(
     const errorData = error.response?.data;
 
     // 401 Unauthorized: token hết hạn hoặc không hợp lệ -> xóa session và chuyển hướng đăng nhập
-    if (status === 401) {
+    if (status === 401 && !error.config?.skipAuthRedirect) {
       localStorage.removeItem('token');
       localStorage.removeItem('user');
       window.dispatchEvent(new CustomEvent('auth:expired'));

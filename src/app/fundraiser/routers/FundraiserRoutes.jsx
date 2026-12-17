@@ -1,5 +1,6 @@
 // Định tuyến toàn bộ các trang dành cho Cán bộ Quản lý Gây quỹ
 import { Routes, Route, Navigate } from 'react-router-dom';
+import NotFound from '../../../pages/NotFound/NotFound';
 import FundraiserLayout from '../components/FundraiserLayout';
 import CampaignCreate from '../pages/campaign-create/CampaignCreate';
 import CampaignUpdate from '../pages/campaign-update/CampaignUpdate';
@@ -47,7 +48,7 @@ const FundraiserRoutes = () => {
         <Route path="donor-feedback" element={<DonorFeedback />} />
         <Route path="feedback" element={<Navigate to="/fundraiser/parent-feedback" replace />} />
         <Route path="chat-assistant" element={<ChatAssistant />} />
-        <Route path="*" element={<Navigate to="/fundraiser/campaign-update" replace />} />
+        <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
   );

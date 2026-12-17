@@ -214,7 +214,11 @@ const ProposalApproval = () => {
                 <button
                   type="button"
                   className="btn-quick-approve"
-                  onClick={() => handleApprove(row)}
+                  onClick={() => {
+                    if (window.confirm(`Xác nhận PHÊ DUYỆT đề xuất tài trợ "${row.tieuDe || '#' + row.maDeXuat}"?`)) {
+                      handleApprove(row);
+                    }
+                  }}
                   title="Duyệt nhanh"
                   disabled={submittingAction}
                 >

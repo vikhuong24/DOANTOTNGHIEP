@@ -1,8 +1,11 @@
 // DonorRoutes: Định tuyến toàn bộ các trang dành cho Nhà hảo tâm
 import { Routes, Route, Navigate } from 'react-router-dom';
+import NotFound from '../../../pages/NotFound/NotFound';
 import DonorLayout from '../components/DonorLayout';
 import Profile from '../pages/profile/Profile';
 import RegisterSponsor from '../pages/register-sponsor/RegisterSponsor';
+import ApprovedDonations from '../pages/approved-donations/ApprovedDonations';
+import ApprovedDonationDetail from '../pages/approved-donation-detail/ApprovedDonationDetail';
 import ProposeSponsor from '../pages/propose-sponsor/ProposeSponsor';
 import CampaignProgress from '../pages/campaign-progress/CampaignProgress';
 import DonationHistory from '../pages/donation-history/DonationHistory';
@@ -32,6 +35,10 @@ const DonorRoutes = () => {
         {/* Đăng ký tài trợ & alias URL */}
         <Route path="register-sponsor" element={<RegisterSponsor />} />
         <Route path="donations/register" element={<Navigate to="/donor/register-sponsor" replace />} />
+
+        {/* Tài trợ đã được duyệt & chi tiết thanh toán */}
+        <Route path="approved-donations" element={<ApprovedDonations />} />
+        <Route path="approved-donations/:id" element={<ApprovedDonationDetail />} />
         
         {/* Đề xuất tài trợ & alias URL */}
         <Route path="propose-sponsor" element={<ProposeSponsor />} />
@@ -47,7 +54,7 @@ const DonorRoutes = () => {
         <Route path="chat-assistant" element={<ChatAssistant />} />
 
         {/* Fallback route: Luôn dùng đường dẫn tuyệt đối /donor/campaign-progress để tránh vòng lặp relative redirect */}
-        <Route path="*" element={<Navigate to="/donor/campaign-progress" replace />} />
+        <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
   );

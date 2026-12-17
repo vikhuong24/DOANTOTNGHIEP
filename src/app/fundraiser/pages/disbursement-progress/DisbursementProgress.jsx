@@ -27,6 +27,7 @@ import {
   FiEye,
   FiClock,
   FiX,
+  FiXCircle,
   FiExternalLink,
 } from 'react-icons/fi';
 import './DisbursementProgress.css';
@@ -258,6 +259,10 @@ const DisbursementProgress = () => {
 
   const handleMarkDisbursed = async (row) => {
     const distId = row.maDotPhanBo || row.id;
+    const confirmed = window.confirm(
+      `Xác nhận đã giải ngân/trao hỗ trợ cho đợt #PB${distId} (${row.tenDot || ''})? Thao tác này không thể hoàn tác.`
+    );
+    if (!confirmed) return;
     try {
       await disburseDistribution(distId);
       addToast(`Đã xác nhận giải ngân thành công đợt #PB${distId} (DATRAO)!`, 'success');
@@ -280,6 +285,13 @@ const DisbursementProgress = () => {
       return (
         <span className="status-badge badge--primary status-badge--inline status-badge--approved-wait">
           <FiCheckCircle /> Đã duyệt (Chờ trao)
+        </span>
+      );
+    }
+    if (s === 'TUCHOI') {
+      return (
+        <span className="status-badge badge--rejected status-badge--inline">
+          <FiXCircle /> Đã bị từ chối
         </span>
       );
     }
