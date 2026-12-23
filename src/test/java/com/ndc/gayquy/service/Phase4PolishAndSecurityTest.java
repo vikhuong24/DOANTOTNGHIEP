@@ -59,8 +59,8 @@ class Phase4PolishAndSecurityTest {
         TTTaiTro campaign = TTTaiTro.builder().maBaiTaiTro(1L).trangThai(TrangThaiBaiDang.CHODUYET).build();
         DotPhanBo dot = DotPhanBo.builder().maDotPhanBo(5L).baiTaiTro(campaign).trangThai(TrangThaiDotPhanBo.CHODUYET).build();
 
-        when(ttTaiTroRepository.findById(1L)).thenReturn(Optional.of(campaign));
-        when(dotPhanBoRepository.findById(5L)).thenReturn(Optional.of(dot));
+        when(ttTaiTroRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(campaign));
+        when(dotPhanBoRepository.findByIdForUpdate(5L)).thenReturn(Optional.of(dot));
         when(nguoiDungRepository.findById(2L)).thenReturn(Optional.of(ht));
         when(ttTaiTroRepository.save(any(TTTaiTro.class))).thenAnswer(i -> i.getArgument(0));
         when(dotPhanBoRepository.save(any(DotPhanBo.class))).thenAnswer(i -> i.getArgument(0));

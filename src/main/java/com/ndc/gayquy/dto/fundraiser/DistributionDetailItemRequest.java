@@ -26,7 +26,7 @@ public class DistributionDetailItemRequest {
     @NotNull(message = "Số tiền phân bổ không được để trống")
     @Positive(message = "Số tiền phân bổ phải lớn hơn 0")
     @DecimalMin(value = "1000", message = "Số tiền phân bổ tối thiểu là 1,000 VNĐ")
-    @Digits(integer = 15, fraction = 2, message = "Số tiền không hợp lệ")
+    @Digits(integer = 13, fraction = 2, message = "Số tiền không hợp lệ")
     private BigDecimal soTien;
 
     @Schema(description = "Họ tên người nhận thay (nếu có)")

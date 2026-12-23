@@ -40,8 +40,8 @@ public interface TaiTroRepository extends JpaRepository<TaiTro, Long> {
     @Query("SELECT t FROM TaiTro t WHERE t.trangThai IN (:statuses) " +
            "AND (:maBaiTaiTro IS NULL OR t.baiTaiTro.maBaiTaiTro = :maBaiTaiTro) " +
            "AND (:fromDate IS NULL OR t.ngayNhan >= :fromDate) " +
-           "AND (:toDate IS NULL OR t.ngayNhan <= :toDate) " +
-           "ORDER BY t.ngayNhan DESC")
+           "AND (:toDate IS NULL OR t.ngayNhan < :toDate) " +
+           "ORDER BY t.ngayNhan DESC, t.maTaiTro DESC")
     Page<TaiTro> findPublicStatements(
             @Param("statuses") Collection<TrangThaiTaiTro> statuses,
             @Param("maBaiTaiTro") Long maBaiTaiTro,
@@ -52,7 +52,7 @@ public interface TaiTroRepository extends JpaRepository<TaiTro, Long> {
     @Query("SELECT COALESCE(SUM(t.soTienTt), 0) FROM TaiTro t WHERE t.trangThai IN (:statuses) " +
            "AND (:maBaiTaiTro IS NULL OR t.baiTaiTro.maBaiTaiTro = :maBaiTaiTro) " +
            "AND (:fromDate IS NULL OR t.ngayNhan >= :fromDate) " +
-           "AND (:toDate IS NULL OR t.ngayNhan <= :toDate)")
+           "AND (:toDate IS NULL OR t.ngayNhan < :toDate)")
     BigDecimal sumPublicStatementsAmount(
             @Param("statuses") Collection<TrangThaiTaiTro> statuses,
             @Param("maBaiTaiTro") Long maBaiTaiTro,

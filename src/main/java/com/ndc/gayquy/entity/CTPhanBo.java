@@ -25,7 +25,7 @@ public class CTPhanBo {
     private DotPhanBo dotPhanBo;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "mahocsinh", nullable = false)
+    @JoinColumn(name = "mahocsinh")
     private HocSinh hocSinh;
 
     @Column(name = "sotien", nullable = false, precision = 15, scale = 2)

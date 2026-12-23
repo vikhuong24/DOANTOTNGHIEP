@@ -32,7 +32,7 @@ public class UpdateCampaignRequest {
     @Schema(description = "Số tiền mục tiêu vận động (VNĐ)")
     @Positive(message = "Số tiền mục tiêu phải lớn hơn 0")
     @DecimalMin(value = "1000", message = "Số tiền mục tiêu tối thiểu là 1,000 VNĐ")
-    @Digits(integer = 15, fraction = 2, message = "Số tiền không hợp lệ")
+    @Digits(integer = 13, fraction = 2, message = "Số tiền không hợp lệ")
     private BigDecimal mucTieu;
 
     @Schema(description = "Trạng thái bài tài trợ")

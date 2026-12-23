@@ -98,13 +98,15 @@ class DistributionServiceTest {
                 .tongTien(BigDecimal.valueOf(50000000))
                 .build();
 
-        when(dotPhanBoRepository.findById(dotId)).thenReturn(Optional.of(dot));
+        when(dotPhanBoRepository.findByIdForUpdate(dotId)).thenReturn(Optional.of(dot));
         when(dotPhanBoRepository.save(any(DotPhanBo.class))).thenAnswer(i -> i.getArgument(0));
-        when(ctPhanBoRepository.findByDotPhanBo_MaDotPhanBo(dotId)).thenReturn(Collections.emptyList());
+        var detail = new com.ndc.gayquy.entity.CTPhanBo();
+        when(ctPhanBoRepository.findByDotPhanBo_MaDotPhanBo(dotId)).thenReturn(Collections.singletonList(detail));
 
         DistributionResponse response = distributionService.markAsDisbursed(dotId, canBoId);
 
         assertNotNull(response);
+        assertNotNull(detail.getNgayNhan());
         assertEquals(TrangThaiDotPhanBo.DATRAO, response.getTrangThai());
     }
 
@@ -118,7 +120,7 @@ class DistributionServiceTest {
                 .trangThai(TrangThaiDotPhanBo.CHODUYET) // Đang chờ duyệt, chưa duyệt
                 .build();
 
-        when(dotPhanBoRepository.findById(dotId)).thenReturn(Optional.of(dot));
+        when(dotPhanBoRepository.findByIdForUpdate(dotId)).thenReturn(Optional.of(dot));
 
         AppException ex = assertThrows(AppException.class, () -> distributionService.markAsDisbursed(dotId, canBoId));
         assertEquals(ErrorCode.INVALID_STATUS_TRANSITION, ex.getErrorCode());
@@ -225,5 +227,30 @@ class DistributionServiceTest {
 
         AppException ex = assertThrows(AppException.class, () -> distributionService.createDistribution(canBoId, request));
         assertEquals(ErrorCode.INVALID_AMOUNT, ex.getErrorCode());
+    }
+
+    @Test
+    void sharedExpenseReservesOneAmountWithoutStudent() {
+        var request = CreateDistributionRequest.builder().maBaiTaiTro(1L).tenDot("Xây bếp ăn")
+                .soTienChung(new BigDecimal("500000")).build();
+        when(nguoiDungRepository.findById(2L)).thenReturn(Optional.of(new NguoiDung()));
+        when(ttTaiTroRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(TTTaiTro.builder()
+                .maBaiTaiTro(1L).trangThai(TrangThaiBaiDang.DADUYET)
+                .tongTienDaNhan(new BigDecimal("500000")).build()));
+        when(dotPhanBoRepository.save(any())).thenAnswer(i -> i.getArgument(0));
+        when(ctPhanBoRepository.saveAll(any())).thenAnswer(i -> i.getArgument(0));
+
+        var response = distributionService.createDistribution(2L, request);
+        assertEquals(request.getSoTienChung(), response.getTongTien());
+        assertEquals(TrangThaiDotPhanBo.CHODUYET, response.getTrangThai());
+        assertEquals(1, response.getChiTietPhanBo().size());
+        assertNull(response.getChiTietPhanBo().get(0).getMaHocSinh());
+        verifyNoInteractions(hocSinhRepository);
+
+        request.setSoTienChung(new BigDecimal("500001"));
+        assertThrows(AppException.class, () -> distributionService.createDistribution(2L, request));
+        request.setChiTietPhanBo(List.of(new DistributionDetailItemRequest()));
+        assertThrows(AppException.class, () -> distributionService.createDistribution(2L, request));
+        verify(dotPhanBoRepository, times(1)).save(any());
     }
 }

@@ -27,7 +27,7 @@ public class DonationProposeRequest {
     @NotNull(message = "Số tiền đề xuất không được để trống")
     @Positive(message = "Số tiền đề xuất phải là số dương lớn hơn 0")
     @DecimalMin(value = "1000", message = "Số tiền đề xuất tối thiểu là 1,000 VNĐ")
-    @Digits(integer = 15, fraction = 2, message = "Số tiền không hợp lệ, tối đa 15 chữ số phần nguyên và 2 chữ số phần thập phân")
+    @Digits(integer = 13, fraction = 2, message = "Số tiền không hợp lệ, tối đa 13 chữ số phần nguyên và 2 chữ số phần thập phân")
     private BigDecimal soTienDx;
 
     @Schema(description = "Mục đích sử dụng chi tiết của khoản tài trợ")

@@ -27,7 +27,7 @@ public class DonationRegisterRequest {
     @NotNull(message = "Số tiền đăng ký ủng hộ không được để trống")
     @Positive(message = "Số tiền đăng ký phải là số dương lớn hơn 0")
     @DecimalMin(value = "1000", message = "Số tiền đăng ký tối thiểu là 1,000 VNĐ")
-    @Digits(integer = 15, fraction = 2, message = "Số tiền không hợp lệ, tối đa 15 chữ số phần nguyên và 2 chữ số phần thập phân")
+    @Digits(integer = 13, fraction = 2, message = "Số tiền không hợp lệ, tối đa 13 chữ số phần nguyên và 2 chữ số phần thập phân")
     private BigDecimal soTienDk;
 
     @Schema(description = "Lời nhắn / Lời chúc gửi đến nhà trường và học sinh")

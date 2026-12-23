@@ -21,7 +21,7 @@ public class ConfirmDonationRequest {
     @NotNull(message = "Vui lòng nhập số tiền thực tế nhà trường đã nhận")
     @Positive(message = "Số tiền thực nhận phải lớn hơn 0")
     @DecimalMin(value = "1000", message = "Số tiền tối thiểu là 1,000 VNĐ")
-    @Digits(integer = 15, fraction = 2, message = "Số tiền không hợp lệ")
+    @Digits(integer = 13, fraction = 2, message = "Số tiền không hợp lệ")
     private BigDecimal soTienTt;
 
     @Schema(description = "Ghi chú đối soát của cán bộ")

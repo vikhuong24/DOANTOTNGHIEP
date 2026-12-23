@@ -13,6 +13,10 @@ import java.util.List;
 
 @Repository
 public interface DotPhanBoRepository extends JpaRepository<DotPhanBo, Long> {
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @Query("select d from DotPhanBo d where d.maDotPhanBo = :id")
+    java.util.Optional<DotPhanBo> findByIdForUpdate(@Param("id") Long id);
+
 
     List<DotPhanBo> findByBaiTaiTro_MaBaiTaiTro(Long maBaiTaiTro);
 

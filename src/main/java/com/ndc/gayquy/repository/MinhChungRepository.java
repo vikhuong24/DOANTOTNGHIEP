@@ -23,4 +23,6 @@ public interface MinhChungRepository extends JpaRepository<MinhChung, Long> {
     List<MinhChung> findByNguoiDung_MaNguoiDungOrderByNgayTaiLenDesc(Long maNguoiDung);
 
     List<MinhChung> findAllByOrderByNgayTaiLenDesc();
+
+    java.util.List<MinhChung> findByDotPhanBo_MaDotPhanBoIn(java.util.List<Long> ids);
 }

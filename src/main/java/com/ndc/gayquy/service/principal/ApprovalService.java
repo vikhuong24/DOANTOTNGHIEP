@@ -49,7 +49,7 @@ public class ApprovalService {
      */
     @Transactional
     public PrincipalCampaignResponse decideCampaign(Long maBaiTaiTro, Long hieuTruongId, PrincipalDecisionRequest request) {
-        TTTaiTro campaign = ttTaiTroRepository.findById(maBaiTaiTro)
+        TTTaiTro campaign = ttTaiTroRepository.findByIdForUpdate(maBaiTaiTro)
                 .orElseThrow(() -> new AppException(ErrorCode.BAI_TAI_TRO_NOT_FOUND));
 
         if (campaign.getTrangThai() == TrangThaiBaiDang.KETTHUC) {
@@ -66,11 +66,11 @@ public class ApprovalService {
 
         String decision = request.getTrangthai() != null ? request.getTrangthai().trim() : "";
 
-        if (decision.equalsIgnoreCase("DaDuyet") || decision.equalsIgnoreCase("DADUYET")) {
+        if (decision.equalsIgnoreCase("DADUYET")) {
             campaign.setTrangThai(TrangThaiBaiDang.DADUYET);
             campaign.setLyDoTuChoi(null);
             log.info("Hiệu trưởng #{} đã PHÊ DUYỆT bài đăng kêu gọi #{}", hieuTruongId, maBaiTaiTro);
-        } else if (decision.equalsIgnoreCase("TuChoi") || decision.equalsIgnoreCase("TUCHOI") || decision.equalsIgnoreCase("TU_CHOI")) {
+        } else if (decision.equalsIgnoreCase("TUCHOI") || decision.equalsIgnoreCase("TU_CHOI")) {
             campaign.setTrangThai(TrangThaiBaiDang.TUCHOI);
             campaign.setLyDoTuChoi(request.getLydo() != null && !request.getLydo().isBlank() ? request.getLydo().trim() : null);
             log.info("Hiệu trưởng #{} đã TỪ CHỐI bài đăng kêu gọi #{}, lý do: {}",
@@ -99,11 +99,12 @@ public class ApprovalService {
         );
         List<DotPhanBo> list = dotPhanBoRepository.findByTrangThaiInOrderByMaDotPhanBoDesc(pendingStatuses);
 
+        if (list.isEmpty()) return List.of();
+        var ids = list.stream().map(DotPhanBo::getMaDotPhanBo).toList();
+        var byBatch = ctPhanBoRepository.findByDotPhanBo_MaDotPhanBoIn(ids).stream()
+                .collect(Collectors.groupingBy(ct -> ct.getDotPhanBo().getMaDotPhanBo()));
         return list.stream()
-                .map(dot -> {
-                    List<CTPhanBo> details = ctPhanBoRepository.findByDotPhanBo_MaDotPhanBo(dot.getMaDotPhanBo());
-                    return mapToDistributionResponse(dot, details);
-                })
+                .map(dot -> mapToDistributionResponse(dot, byBatch.getOrDefault(dot.getMaDotPhanBo(), List.of())))
                 .collect(Collectors.toList());
     }
 
@@ -112,7 +113,7 @@ public class ApprovalService {
      */
     @Transactional
     public PrincipalDistributionResponse decideDistribution(Long maDotPhanBo, Long hieuTruongId, PrincipalDecisionRequest request) {
-        DotPhanBo dotPhanBo = dotPhanBoRepository.findById(maDotPhanBo)
+        DotPhanBo dotPhanBo = dotPhanBoRepository.findByIdForUpdate(maDotPhanBo)
                 .orElseThrow(() -> new AppException(ErrorCode.DOT_PHAN_BO_NOT_FOUND));
 
         if (dotPhanBo.getTrangThai() != TrangThaiDotPhanBo.CHODUYET) {
@@ -125,11 +126,11 @@ public class ApprovalService {
 
         String decision = request.getTrangthai() != null ? request.getTrangthai().trim() : "";
 
-        if (decision.equalsIgnoreCase("DaDuyet") || decision.equalsIgnoreCase("DADUYET")) {
+        if (decision.equalsIgnoreCase("DADUYET")) {
             dotPhanBo.setTrangThai(TrangThaiDotPhanBo.DADUYET);
             dotPhanBo.setLyDoTuChoi(null);
             log.info("Hiệu trưởng #{} đã PHÊ DUYỆT đợt phân bổ kinh phí #{}", hieuTruongId, maDotPhanBo);
-        } else if (decision.equalsIgnoreCase("TuChoi") || decision.equalsIgnoreCase("TUCHOI") || decision.equalsIgnoreCase("TU_CHOI")) {
+        } else if (decision.equalsIgnoreCase("TUCHOI") || decision.equalsIgnoreCase("TU_CHOI")) {
             dotPhanBo.setTrangThai(TrangThaiDotPhanBo.TUCHOI);
             dotPhanBo.setLyDoTuChoi(request.getLydo() != null && !request.getLydo().isBlank() ? request.getLydo().trim() : null);
             log.info("Hiệu trưởng #{} đã TỪ CHỐI đợt phân bổ kinh phí #{}, lý do: {}",
@@ -179,7 +180,7 @@ public class ApprovalService {
                 return PrincipalDistributionDetailResponse.builder()
                         .maChiTietPhanBo(ct.getMaChiTietPhanBo())
                         .maHocSinh(hs != null ? hs.getMaHocSinh() : null)
-                        .tenHocSinh(hs != null ? hs.getHoTen() : null)
+                        .tenHocSinh(hs != null ? hs.getHoTen() : "Hạng mục dùng chung")
                         .lop(hs != null ? hs.getLop() : null)
                         .soTien(ct.getSoTien())
                         .nguoiNhan(ct.getNguoiNhan())

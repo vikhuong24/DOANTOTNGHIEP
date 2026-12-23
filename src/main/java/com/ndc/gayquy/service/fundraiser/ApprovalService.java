@@ -53,7 +53,7 @@ public class ApprovalService {
      */
     @Transactional
     public PendingProposalResponse processProposalApproval(Long maDeXuat, Long canBoId, ApprovalDecisionRequest request) {
-        DeXuatTaiTro deXuat = deXuatTaiTroRepository.findById(maDeXuat)
+        DeXuatTaiTro deXuat = deXuatTaiTroRepository.findByIdForUpdate(maDeXuat)
                 .orElseThrow(() -> new AppException(ErrorCode.DE_XUAT_NOT_FOUND));
 
         if (deXuat.getTrangThai() != TrangThaiDeXuat.CHODUYET) {
@@ -66,11 +66,11 @@ public class ApprovalService {
 
         String trangThaiStr = request.getTrangthai() != null ? request.getTrangthai().trim() : "";
 
-        if (trangThaiStr.equalsIgnoreCase("DaDuyet") || trangThaiStr.equalsIgnoreCase("DADUYET")) {
+        if (trangThaiStr.equalsIgnoreCase("DADUYET")) {
             deXuat.setTrangThai(TrangThaiDeXuat.DADUYET);
             deXuat.setLyDoTuChoi(null);
             log.info("Cán bộ #{} đã PHÊ DUYỆT đề xuất tài trợ #{}", canBoId, maDeXuat);
-        } else if (trangThaiStr.equalsIgnoreCase("TuChoi") || trangThaiStr.equalsIgnoreCase("TUCHOI") || trangThaiStr.equalsIgnoreCase("TU_CHOI")) {
+        } else if (trangThaiStr.equalsIgnoreCase("TUCHOI") || trangThaiStr.equalsIgnoreCase("TU_CHOI")) {
             deXuat.setTrangThai(TrangThaiDeXuat.TUCHOI);
             String lyDo = request.getLydo() != null ? request.getLydo().trim() : null;
             deXuat.setLyDoTuChoi(lyDo);
@@ -112,7 +112,7 @@ public class ApprovalService {
      */
     @Transactional
     public PendingDonationResponse processDonationApproval(Long maTaiTro, Long canBoId, ApprovalDecisionRequest request) {
-        TaiTro taiTro = taiTroRepository.findById(maTaiTro)
+        TaiTro taiTro = taiTroRepository.findByIdForUpdate(maTaiTro)
                 .orElseThrow(() -> new AppException(ErrorCode.TAI_TRO_NOT_FOUND));
 
         if (taiTro.getTrangThai() != TrangThaiTaiTro.CHODUYET) {
@@ -125,7 +125,7 @@ public class ApprovalService {
 
         String trangThaiStr = request.getTrangthai() != null ? request.getTrangthai().trim() : "";
 
-        if (trangThaiStr.equalsIgnoreCase("DaDuyet") || trangThaiStr.equalsIgnoreCase("DADUYET")) {
+        if (trangThaiStr.equalsIgnoreCase("DADUYET")) {
             taiTro.setTrangThai(TrangThaiTaiTro.DADUYET);
             taiTro.setLyDo(null);
             if (request.getLydo() != null && !request.getLydo().isBlank()) {
@@ -133,7 +133,7 @@ public class ApprovalService {
                 taiTro.setGhiChu(ghiChuMoi);
             }
             log.info("Cán bộ #{} đã PHÊ DUYỆT đăng ký tài trợ #{} (chuyển sang DADUYET)", canBoId, maTaiTro);
-        } else if (trangThaiStr.equalsIgnoreCase("TuChoi") || trangThaiStr.equalsIgnoreCase("TUCHOI") || trangThaiStr.equalsIgnoreCase("TU_CHOI")) {
+        } else if (trangThaiStr.equalsIgnoreCase("TUCHOI") || trangThaiStr.equalsIgnoreCase("TU_CHOI")) {
             String lyDo = request.getLydo() != null ? request.getLydo().trim() : "";
             if (lyDo.isEmpty()) {
                 throw new AppException(ErrorCode.INVALID_KEY, "Vui lòng nhập lý do từ chối đăng ký tài trợ!");
@@ -157,7 +157,7 @@ public class ApprovalService {
      */
     @Transactional
     public PendingDonationResponse requestSupplement(Long maTaiTro, Long canBoId, RequestSupplementRequest request) {
-        TaiTro taiTro = taiTroRepository.findById(maTaiTro)
+        TaiTro taiTro = taiTroRepository.findByIdForUpdate(maTaiTro)
                 .orElseThrow(() -> new AppException(ErrorCode.TAI_TRO_NOT_FOUND));
 
         if (taiTro.getTrangThai() != TrangThaiTaiTro.CHOXACNHAN) {

@@ -12,7 +12,8 @@ import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.nio.file.StandardCopyOption;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import java.util.Set;
 import java.util.UUID;
 
@@ -70,17 +71,31 @@ public class FileStorageService {
 
         validateMagicBytes(file, ext);
 
-        String uniqueFileName = UUID.randomUUID().toString().substring(0, 8) + "_" + baseName;
+        String uniqueFileName = UUID.randomUUID().toString() + "_" + baseName;
         try {
             Path targetDir = Paths.get(UPLOAD_ROOT, safeFolder).toAbsolutePath().normalize();
             if (!Files.exists(targetDir)) {
                 Files.createDirectories(targetDir);
             }
             Path destination = targetDir.resolve(uniqueFileName);
-            Files.copy(file.getInputStream(), destination, StandardCopyOption.REPLACE_EXISTING);
+            try (InputStream input = file.getInputStream()) {
+                Files.copy(input, destination);
+            }
+            if (TransactionSynchronizationManager.isSynchronizationActive()) {
+                TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                    @Override
+                    public void afterCompletion(int status) {
+                        if (status != STATUS_ROLLED_BACK) return;
+                        try {
+                            Files.deleteIfExists(destination);
+                        } catch (IOException failure) {
+                            log.warn("Không thể dọn tệp mới sau khi giao dịch bị hủy");
+                        }
+                    }
+                });
+            }
 
             String relativeUrl = "/" + UPLOAD_ROOT + "/" + safeFolder + "/" + uniqueFileName;
-            log.info("Đã lưu tệp upload tại: {} (URL: {})", destination, relativeUrl);
             return relativeUrl;
         } catch (IOException e) {
             log.error("Lỗi khi lưu tệp upload: {}", e.getMessage(), e);

@@ -65,7 +65,7 @@ class ApprovalServiceTest {
 
         NguoiDung canBo = NguoiDung.builder().maNguoiDung(canBoId).hoTen("Cán bộ Test").build();
 
-        when(deXuatTaiTroRepository.findById(deXuatId)).thenReturn(Optional.of(deXuat));
+        when(deXuatTaiTroRepository.findByIdForUpdate(deXuatId)).thenReturn(Optional.of(deXuat));
         when(nguoiDungRepository.findById(canBoId)).thenReturn(Optional.of(canBo));
         when(deXuatTaiTroRepository.save(any(DeXuatTaiTro.class))).thenAnswer(i -> i.getArgument(0));
 
@@ -89,7 +89,7 @@ class ApprovalServiceTest {
 
         NguoiDung canBo = NguoiDung.builder().maNguoiDung(canBoId).hoTen("Cán bộ Test").build();
 
-        when(taiTroRepository.findById(taiTroId)).thenReturn(Optional.of(taiTro));
+        when(taiTroRepository.findByIdForUpdate(taiTroId)).thenReturn(Optional.of(taiTro));
         when(nguoiDungRepository.findById(canBoId)).thenReturn(Optional.of(canBo));
         when(taiTroRepository.save(any(TaiTro.class))).thenAnswer(i -> i.getArgument(0));
 
@@ -112,7 +112,7 @@ class ApprovalServiceTest {
                 .build();
         NguoiDung canBo = NguoiDung.builder().maNguoiDung(canBoId).hoTen("Cán bộ Test").build();
 
-        when(taiTroRepository.findById(taiTroId)).thenReturn(Optional.of(taiTro));
+        when(taiTroRepository.findByIdForUpdate(taiTroId)).thenReturn(Optional.of(taiTro));
         when(nguoiDungRepository.findById(canBoId)).thenReturn(Optional.of(canBo));
         when(taiTroRepository.save(any(TaiTro.class))).thenAnswer(i -> i.getArgument(0));
 

@@ -107,7 +107,7 @@ class Phase2SecurityAndLifecycleTest {
         TTTaiTro campaign = TTTaiTro.builder().maBaiTaiTro(campaignId).trangThai(TrangThaiBaiDang.CHODUYET).build();
         NguoiDung ht = NguoiDung.builder().maNguoiDung(htId).hoTen("Hiệu trưởng").build();
 
-        when(ttTaiTroRepository.findById(campaignId)).thenReturn(Optional.of(campaign));
+        when(ttTaiTroRepository.findByIdForUpdate(campaignId)).thenReturn(Optional.of(campaign));
         when(nguoiDungRepository.findById(htId)).thenReturn(Optional.of(ht));
         when(ttTaiTroRepository.save(any(TTTaiTro.class))).thenAnswer(i -> i.getArgument(0));
 

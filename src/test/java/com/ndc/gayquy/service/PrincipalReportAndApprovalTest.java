@@ -61,7 +61,7 @@ class PrincipalReportAndApprovalTest {
                 .build();
         NguoiDung ht = NguoiDung.builder().maNguoiDung(htId).hoTen("Hiệu trưởng").build();
 
-        when(dotPhanBoRepository.findById(dotId)).thenReturn(Optional.of(dot));
+        when(dotPhanBoRepository.findByIdForUpdate(dotId)).thenReturn(Optional.of(dot));
         when(nguoiDungRepository.findById(htId)).thenReturn(Optional.of(ht));
         when(dotPhanBoRepository.save(any(DotPhanBo.class))).thenAnswer(i -> i.getArgument(0));
         when(ctPhanBoRepository.findByDotPhanBo_MaDotPhanBo(dotId)).thenReturn(Collections.emptyList());

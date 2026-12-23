@@ -148,7 +148,7 @@ class DonationServiceTest {
         NguoiDung donor = NguoiDung.builder().maNguoiDung(userId).build();
         TaiTro pending = TaiTro.builder().maTaiTro(50L).nguoiDung(donor).trangThai(TrangThaiTaiTro.CHODUYET).build();
 
-        when(taiTroRepository.findById(50L)).thenReturn(java.util.Optional.of(pending));
+        when(taiTroRepository.findByIdForUpdate(50L)).thenReturn(java.util.Optional.of(pending));
 
         SubmitPaymentProofRequest req = SubmitPaymentProofRequest.builder()
                 .anhGiaoDich("/uploads/receipts/test.png")
@@ -171,7 +171,7 @@ class DonationServiceTest {
                 .trangThai(TrangThaiTaiTro.DADUYET)
                 .build();
 
-        when(taiTroRepository.findById(50L)).thenReturn(java.util.Optional.of(approved));
+        when(taiTroRepository.findByIdForUpdate(50L)).thenReturn(java.util.Optional.of(approved));
         when(taiTroRepository.save(any(TaiTro.class))).thenAnswer(inv -> inv.getArgument(0));
 
         SubmitPaymentProofRequest req = SubmitPaymentProofRequest.builder()
@@ -183,6 +183,10 @@ class DonationServiceTest {
         assertEquals(TrangThaiTaiTro.CHOXACNHAN, res.getTrangThai());
         assertEquals("/uploads/receipts/test.png", res.getAnhGiaoDich());
         assertNotNull(res.getThongTinThanhToan());
+        AppException duplicate = assertThrows(AppException.class,
+                () -> donationService.submitPaymentProof(userId, 50L, req));
+        assertEquals(ErrorCode.INVALID_STATUS_TRANSITION, duplicate.getErrorCode());
+        org.mockito.Mockito.verify(taiTroRepository).save(approved);
     }
 
     @Test

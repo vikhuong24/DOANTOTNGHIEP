@@ -31,4 +31,11 @@ public class FinancialReportResponse {
 
     @Schema(description = "Danh sách thống kê tài chính theo từng tháng (GROUP BY)")
     private List<MonthlyFinancialSummaryResponse> thongKeTheoThang;
+
+    public BigDecimal getChiChuaXacDinhKy() {
+        if (tongTienGiaiNgan == null || thongKeTheoThang == null) return null;
+        return tongTienGiaiNgan.subtract(thongKeTheoThang.stream()
+                .map(MonthlyFinancialSummaryResponse::getTongTienGiaiNgan)
+                .reduce(BigDecimal.ZERO, BigDecimal::add));
+    }
 }

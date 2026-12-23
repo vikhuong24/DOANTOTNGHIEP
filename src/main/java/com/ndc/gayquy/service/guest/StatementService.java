@@ -16,7 +16,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.LocalTime;
 import java.util.List;
 
 @Slf4j
@@ -42,11 +41,12 @@ public class StatementService {
             int page,
             int size
     ) {
+        validateFilters(page, size, fromDate, toDate);
         Pageable pageable = PageRequest.of(page, size);
         List<TrangThaiTaiTro> receivedStatuses = List.of(TrangThaiTaiTro.DANHAN);
 
         LocalDateTime fromDateTime = fromDate != null ? fromDate.atStartOfDay() : null;
-        LocalDateTime toDateTime = toDate != null ? toDate.atTime(LocalTime.MAX) : null;
+        LocalDateTime toDateTime = toDate != null ? toDate.plusDays(1).atStartOfDay() : null;
 
         Page<TaiTro> pageResult = taiTroRepository.findPublicStatements(
                 receivedStatuses, maBaiTaiTro, fromDateTime, toDateTime, pageable);
@@ -66,5 +66,13 @@ public class StatementService {
         PageCustomResponse<StatementResponse> response = PageCustomResponse.from(mappedPage);
         response.setTotalAmount(totalAmount != null ? totalAmount : BigDecimal.ZERO);
         return response;
+    }
+
+    public static void validateFilters(int page, int size, LocalDate from, LocalDate to) {
+        if (page < 0 || size < 1 || size > 100 || (long) page * size > Integer.MAX_VALUE
+                || (from != null && to != null && from.isAfter(to))) {
+            throw new com.ndc.gayquy.common.exception.AppException(
+                    com.ndc.gayquy.common.exception.ErrorCode.INVALID_KEY, "Phân trang hoặc khoảng ngày không hợp lệ");
+        }
     }
 }

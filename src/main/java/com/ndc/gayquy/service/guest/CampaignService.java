@@ -9,7 +9,6 @@ import com.ndc.gayquy.dto.guest.CampaignDetailResponse;
 import com.ndc.gayquy.dto.guest.CampaignSummaryResponse;
 import com.ndc.gayquy.dto.guest.DonationHistoryItemResponse;
 import com.ndc.gayquy.dto.guest.PageCustomResponse;
-import com.ndc.gayquy.entity.DotPhanBo;
 import com.ndc.gayquy.entity.MinhChung;
 import com.ndc.gayquy.entity.TaiTro;
 import com.ndc.gayquy.entity.TTTaiTro;

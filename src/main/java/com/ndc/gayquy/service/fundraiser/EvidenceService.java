@@ -50,10 +50,6 @@ public class EvidenceService {
         NguoiDung canBo = nguoiDungRepository.findById(canBoId)
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
 
-        // 1. Lưu file vật lý vào thư mục uploads/evidences/ qua FileStorageService
-        String duongDanTep = fileStorageService.storeFile(file, "evidences");
-        log.info("Cán bộ #{} đã tải lên file minh chứng: {}", canBoId, duongDanTep);
-
         // 2. Tra cứu bài tài trợ / đợt phân bổ liên quan
         TTTaiTro baiTaiTro = null;
         if (maBaiTaiTro != null) {
@@ -65,6 +61,10 @@ public class EvidenceService {
         if (maDotPhanBo != null) {
             dotPhanBo = dotPhanBoRepository.findById(maDotPhanBo)
                     .orElseThrow(() -> new AppException(ErrorCode.DOT_PHAN_BO_NOT_FOUND));
+            if (maBaiTaiTro != null && dotPhanBo.getBaiTaiTro() != null
+                    && !maBaiTaiTro.equals(dotPhanBo.getBaiTaiTro().getMaBaiTaiTro())) {
+                throw new AppException(ErrorCode.INVALID_KEY, "Đợt phân bổ không thuộc chiến dịch đã chọn.");
+            }
             if (baiTaiTro == null && dotPhanBo.getBaiTaiTro() != null) {
                 baiTaiTro = dotPhanBo.getBaiTaiTro();
             }
@@ -73,6 +73,7 @@ public class EvidenceService {
         // 3. Chuẩn hóa loại tài liệu minh chứng
         LoaiTaiLieu loai = LoaiTaiLieu.from(loaiTaiLieuStr);
 
+        String duongDanTep = fileStorageService.storeFile(file, "evidences");
         // 4. Tạo đối tượng MINHCHUNG lưu vào Database
         MinhChung minhChung = MinhChung.builder()
                 .baiTaiTro(baiTaiTro)
@@ -85,7 +86,6 @@ public class EvidenceService {
                 .build();
 
         MinhChung saved = minhChungRepository.save(minhChung);
-        log.info("Đã lưu bản ghi MINHCHUNG #{} thành công với đường dẫn {}", saved.getMaMinhChung(), duongDanTep);
 
         return mapToEvidenceResponse(saved);
     }
@@ -115,17 +115,6 @@ public class EvidenceService {
             minhChung.setNguoiDung(canBo);
         }
 
-        if (file != null && !file.isEmpty()) {
-            String storedPath = fileStorageService.storeFile(file, "evidences");
-            minhChung.setDuongDanTep(storedPath);
-        } else if (duongDanTepMoi != null && !duongDanTepMoi.isBlank()
-                && !duongDanTepMoi.trim().equalsIgnoreCase("string")) {
-            String trimmedPath = duongDanTepMoi.trim();
-            if (!trimmedPath.startsWith("/uploads/")) {
-                throw new AppException(ErrorCode.INVALID_KEY, "Đường dẫn tệp minh chứng không hợp lệ!");
-            }
-            minhChung.setDuongDanTep(trimmedPath);
-        }
 
         if (maBaiTaiTro != null && maBaiTaiTro > 0) {
             TTTaiTro baiTaiTro = ttTaiTroRepository.findById(maBaiTaiTro)
@@ -157,6 +146,17 @@ public class EvidenceService {
             minhChung.setMoTa(moTa.trim());
         }
 
+        if (file != null && !file.isEmpty()) {
+            String storedPath = fileStorageService.storeFile(file, "evidences");
+            minhChung.setDuongDanTep(storedPath);
+        } else if (duongDanTepMoi != null && !duongDanTepMoi.isBlank()
+                && !duongDanTepMoi.trim().equalsIgnoreCase("string")) {
+            String trimmedPath = duongDanTepMoi.trim();
+            if (!trimmedPath.startsWith("/uploads/")) {
+                throw new AppException(ErrorCode.INVALID_KEY, "Đường dẫn tệp minh chứng không hợp lệ!");
+            }
+            minhChung.setDuongDanTep(trimmedPath);
+        }
         minhChung.setNgayTaiLen(LocalDateTime.now());
         MinhChung updated = minhChungRepository.save(minhChung);
         log.info("Cán bộ #{} đã cập nhật MINHCHUNG #{} -> đường dẫn: {}", canBoId, id, updated.getDuongDanTep());

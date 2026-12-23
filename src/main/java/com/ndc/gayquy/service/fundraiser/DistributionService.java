@@ -47,30 +47,31 @@ public class DistributionService {
                     "Chỉ có thể lập kế hoạch phân bổ kinh phí cho bài gây quỹ đã duyệt hoặc đã hoàn thành!");
         }
 
-        if (request.getChiTietPhanBo() == null || request.getChiTietPhanBo().isEmpty()) {
-            throw new AppException(ErrorCode.INVALID_KEY, "Danh sách học sinh nhận phân bổ không được để trống!");
+        if (!request.isPhamViHopLe()) {
+            throw new AppException(ErrorCode.INVALID_KEY, "Chọn đúng một hình thức phân bổ");
         }
-
-        // Tối ưu: Lấy trước toàn bộ học sinh bằng 1 câu truy vấn batch findAllById
-        List<Long> studentIds = request.getChiTietPhanBo().stream()
-                .map(DistributionDetailItemRequest::getMaHocSinh)
-                .collect(Collectors.toList());
-        Map<Long, HocSinh> studentMap = hocSinhRepository.findAllById(studentIds).stream()
-                .collect(Collectors.toMap(HocSinh::getMaHocSinh, h -> h));
-
+        List<CTPhanBo> details = new ArrayList<>();
+        if (request.getSoTienChung() != null) {
+            details.add(CTPhanBo.builder().soTien(request.getSoTienChung())
+                    .ghiChu(request.getGhiChuChung()).build());
+        } else {
+            var items = request.getChiTietPhanBo();
+            var ids = items.stream().map(DistributionDetailItemRequest::getMaHocSinh).toList();
+            Map<Long, HocSinh> students = hocSinhRepository.findAllById(ids).stream()
+                    .collect(Collectors.toMap(HocSinh::getMaHocSinh, h -> h));
+            for (var item : items) {
+                HocSinh student = students.get(item.getMaHocSinh());
+                if (student == null) throw new AppException(ErrorCode.HOC_SINH_NOT_FOUND);
+                details.add(CTPhanBo.builder().hocSinh(student).soTien(item.getSoTien())
+                        .nguoiNhan(item.getNguoiNhan()).ghiChu(item.getGhiChu()).build());
+            }
+        }
         BigDecimal tongTien = BigDecimal.ZERO;
-        List<HocSinh> hocSinhList = new ArrayList<>();
-
-        for (DistributionDetailItemRequest item : request.getChiTietPhanBo()) {
-            if (item.getSoTien() == null || item.getSoTien().compareTo(BigDecimal.ZERO) <= 0) {
-                throw new AppException(ErrorCode.INVALID_AMOUNT, "Số tiền phân bổ cho từng học sinh phải lớn hơn 0!");
+        for (var detail : details) {
+            if (detail.getSoTien() == null || detail.getSoTien().signum() <= 0) {
+                throw new AppException(ErrorCode.INVALID_AMOUNT);
             }
-            HocSinh hs = studentMap.get(item.getMaHocSinh());
-            if (hs == null) {
-                throw new AppException(ErrorCode.HOC_SINH_NOT_FOUND, "Không tìm thấy học sinh với mã: " + item.getMaHocSinh());
-            }
-            hocSinhList.add(hs);
-            tongTien = tongTien.add(item.getSoTien());
+            tongTien = tongTien.add(detail.getSoTien());
         }
 
         BigDecimal tongTienDaNhan = baiTaiTro.getTongTienDaNhan() != null
@@ -103,23 +104,7 @@ public class DistributionService {
         log.info("Đã tạo đợt phân bổ #{} thành công với trạng thái ChoDuyet, tổng tiền: {}",
                 savedDot.getMaDotPhanBo(), tongTien);
 
-        // 2. Tạo danh sách chi tiết phân bổ (CT_PHANBO)
-        List<CTPhanBo> details = new ArrayList<>();
-        for (int i = 0; i < request.getChiTietPhanBo().size(); i++) {
-            DistributionDetailItemRequest item = request.getChiTietPhanBo().get(i);
-            HocSinh hs = hocSinhList.get(i);
-
-            CTPhanBo ct = CTPhanBo.builder()
-                    .dotPhanBo(savedDot)
-                    .hocSinh(hs)
-                    .soTien(item.getSoTien())
-                    .nguoiNhan(item.getNguoiNhan())
-                    .ngayNhan(request.getNgayTrao())
-                    .ghiChu(item.getGhiChu())
-                    .build();
-            details.add(ct);
-        }
-
+        details.forEach(detail -> detail.setDotPhanBo(savedDot));
         List<CTPhanBo> savedDetails = ctPhanBoRepository.saveAll(details);
         log.info("Đã lưu {} bản ghi chi tiết phân bổ cho đợt #{}", savedDetails.size(), savedDot.getMaDotPhanBo());
 
@@ -156,7 +141,7 @@ public class DistributionService {
     public DistributionResponse markAsDisbursed(Long maDotPhanBo, Long canBoId) {
         log.info("Cán bộ #{} cập nhật giải ngân hoàn thành cho đợt phân bổ #{}", canBoId, maDotPhanBo);
 
-        DotPhanBo dot = dotPhanBoRepository.findById(maDotPhanBo)
+        DotPhanBo dot = dotPhanBoRepository.findByIdForUpdate(maDotPhanBo)
                 .orElseThrow(() -> new AppException(ErrorCode.DOT_PHAN_BO_NOT_FOUND));
 
         if (dot.getTrangThai() != TrangThaiDotPhanBo.DADUYET) {
@@ -167,6 +152,9 @@ public class DistributionService {
         dot.setTrangThai(TrangThaiDotPhanBo.DATRAO);
         DotPhanBo saved = dotPhanBoRepository.save(dot);
         List<CTPhanBo> details = ctPhanBoRepository.findByDotPhanBo_MaDotPhanBo(maDotPhanBo);
+
+        var actualTime = java.time.LocalDateTime.now().withNano(0);
+        details.forEach(detail -> detail.setNgayNhan(actualTime));
 
         log.info("Đợt phân bổ #{} đã chuyển sang trạng thái DATRAO", maDotPhanBo);
         return mapToDistributionResponse(saved, details);
@@ -184,7 +172,7 @@ public class DistributionService {
                 return DistributionDetailResponse.builder()
                         .maChiTietPhanBo(ct.getMaChiTietPhanBo())
                         .maHocSinh(hs != null ? hs.getMaHocSinh() : null)
-                        .tenHocSinh(hs != null ? hs.getHoTen() : null)
+                        .tenHocSinh(hs != null ? hs.getHoTen() : "Hạng mục dùng chung")
                         .lop(hs != null ? hs.getLop() : null)
                         .soTien(ct.getSoTien())
                         .nguoiNhan(ct.getNguoiNhan())

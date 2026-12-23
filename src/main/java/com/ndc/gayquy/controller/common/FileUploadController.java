@@ -23,7 +23,7 @@ public class FileUploadController {
     private final FileStorageService fileStorageService;
 
     @Operation(summary = "Tải lên tệp hình ảnh/tài liệu",
-            description = "Lưu tệp vào thư mục uploads/<folder>/ và trả về đường dẫn tương đối /uploads/<folder>/<tên_file>.")
+            description = "Tải ảnh bìa chiến dịch (campaigns) hoặc biên lai chuyển khoản (receipts). Trả url và fileName để gửi trong bước lưu nghiệp vụ. API này không tạo bản ghi minh chứng.")
     @PostMapping(value = "/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ApiResponse<Map<String, String>> uploadFile(
             @RequestPart("file") MultipartFile file,

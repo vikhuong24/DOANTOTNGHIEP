@@ -23,4 +23,8 @@ public interface DeXuatTaiTroRepository extends JpaRepository<DeXuatTaiTro, Long
     List<DeXuatTaiTro> findByTrangThaiInOrderByNgayGuiDesc(Collection<TrangThaiDeXuat> statuses);
 
     List<DeXuatTaiTro> findByBaiTaiTro_MaBaiTaiTro(Long maBaiTaiTro);
+
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @org.springframework.data.jpa.repository.Query("select d from DeXuatTaiTro d where d.maDeXuat = ?1")
+    java.util.Optional<DeXuatTaiTro> findByIdForUpdate(Long id);
 }

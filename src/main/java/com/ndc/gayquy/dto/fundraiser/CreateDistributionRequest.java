@@ -3,7 +3,7 @@ package com.ndc.gayquy.dto.fundraiser;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
@@ -34,7 +34,18 @@ public class CreateDistributionRequest {
     private LocalDateTime ngayTrao;
 
     @Schema(description = "Danh sách chi tiết phân bổ cho các học sinh")
-    @NotEmpty(message = "Danh sách phân bổ học sinh không được để trống")
     @Valid
-    private List<DistributionDetailItemRequest> chiTietPhanBo;
+    private List<@jakarta.validation.constraints.NotNull DistributionDetailItemRequest> chiTietPhanBo;
+
+    @jakarta.validation.constraints.DecimalMin("1000")
+    @jakarta.validation.constraints.Digits(integer = 13, fraction = 2)
+    private java.math.BigDecimal soTienChung;
+
+    @Size(max = 255)
+    private String ghiChuChung;
+
+    @AssertTrue(message = "Chọn phân bổ theo học sinh hoặc một khoản dùng chung")
+    public boolean isPhamViHopLe() {
+        return (soTienChung != null) != (chiTietPhanBo != null && !chiTietPhanBo.isEmpty());
+    }
 }

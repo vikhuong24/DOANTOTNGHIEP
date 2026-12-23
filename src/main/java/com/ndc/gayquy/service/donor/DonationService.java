@@ -307,7 +307,7 @@ public class DonationService {
         if (userId == null) {
             throw new AppException(ErrorCode.UNAUTHENTICATED);
         }
-        TaiTro taiTro = taiTroRepository.findById(maTaiTro)
+        TaiTro taiTro = taiTroRepository.findByIdForUpdate(maTaiTro)
                 .orElseThrow(() -> new AppException(ErrorCode.TAI_TRO_NOT_FOUND));
         if (taiTro.getNguoiDung() == null || !Objects.equals(taiTro.getNguoiDung().getMaNguoiDung(), userId)) {
             throw new AppException(ErrorCode.UNAUTHORIZED, "Bạn không có quyền cập nhật minh chứng cho đăng ký tài trợ này!");

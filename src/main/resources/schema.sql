@@ -5,22 +5,7 @@
 -- TRẠNG THÁI ENUM: Kiểu VARCHAR, chuẩn hóa viết hoa toàn bộ và viết liền không dấu gạch dưới
 -- ===================================================================
 
--- Tắt kiểm tra khóa ngoại để drop theo thứ tự an toàn
-SET FOREIGN_KEY_CHECKS = 0;
-
-DROP TABLE IF EXISTS phanhoi;
-DROP TABLE IF EXISTS minhchung;
-DROP TABLE IF EXISTS ct_phanbo;
-DROP TABLE IF EXISTS dotphanbo;
-DROP TABLE IF EXISTS dexuattaitro;
-DROP TABLE IF EXISTS taitro;
-DROP TABLE IF EXISTS tt_taitro;
-DROP TABLE IF EXISTS hocsinh;
-DROP TABLE IF EXISTS nguoidung;
-DROP TABLE IF EXISTS vaitro;
-
-SET FOREIGN_KEY_CHECKS = 1;
-
+-- Chỉ dùng cho cơ sở dữ liệu trống.
 -- 1. BẢNG vaitro
 CREATE TABLE vaitro (
     mavaitro BIGINT AUTO_INCREMENT PRIMARY KEY,
@@ -138,7 +123,7 @@ CREATE TABLE dotphanbo (
 CREATE TABLE ct_phanbo (
     machitietphanbo BIGINT AUTO_INCREMENT PRIMARY KEY,
     madotphanbo BIGINT NOT NULL,
-    mahocsinh BIGINT NOT NULL,
+    mahocsinh BIGINT NULL,
     sotien DECIMAL(15,2) NOT NULL DEFAULT 0,
     nguoinhan VARCHAR(100),
     ngaynhan DATETIME,
