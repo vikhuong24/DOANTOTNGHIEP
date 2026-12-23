@@ -1,8 +1,10 @@
+import { inputDate } from '../../../../utils/inputDate';
+import ConfirmDisbursement from '../../../../components/Modal/ConfirmDisbursement';
 // Trang Lập kế hoạch & Phân bổ kinh phí học bổng cho học sinh chuyên biệt (Fundraiser)
 // Kết nối API Backend Spring Boot:
 // - GET /fundraiser/distributions, GET /fundraiser/distributions/{id}
 // - POST /fundraiser/distributions, PUT /fundraiser/distributions/{id}/disburse
-import { useState, useEffect, useMemo } from "react";
+import { useCallback, useState, useEffect, useMemo } from "react";
 import {
   getFundraiserStudents,
   getStudentById,
@@ -27,7 +29,6 @@ import EmptyState from "../../../../components/EmptyState/EmptyState";
 import { useNotification } from "../../../../components/Notification/Notification";
 import { formatCurrency, formatDate } from "../../../../utils/formatters";
 import {
-  FiAward,
   FiSend,
   FiCheck,
   FiUsers,
@@ -44,6 +45,7 @@ import {
 import "./ScholarshipDistribution.css";
 
 const ScholarshipDistribution = () => {
+  const [confirmRow, setConfirmRow] = useState(null);
   const { addToast } = useNotification();
 
   const [loading, setLoading] = useState(true);
@@ -69,17 +71,18 @@ const ScholarshipDistribution = () => {
 
   // Form phân bổ kinh phí
   const [selectedCampaignId, setSelectedCampaignId] = useState("");
-  const [tenDot, setTenDot] = useState("");
+  const [shared, setShared] = useState(false);
+  const [tenDot, setTenDot] = useState(() => `Đợt trao học bổng hỗ trợ học sinh - Tháng ${new Date().getMonth() + 1}`);
   const [soTienMoiEm, setSoTienMoiEm] = useState(2000000);
   const [ngayTrao, setNgayTrao] = useState(
-    () => new Date().toISOString().split("T")[0],
+    () => inputDate(),
   );
   const [ghiChuChung, setGhiChuChung] = useState(
     "Học bổng hỗ trợ học sinh vượt khó",
   );
   const [selectedStudentIds, setSelectedStudentIds] = useState([]);
 
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     try {
       setLoading(true);
       const [stList, campRes, distRes] = await Promise.all([
@@ -87,7 +90,7 @@ const ScholarshipDistribution = () => {
         getFundraiserCampaigns().catch(() =>
           getAllCampaigns({ size: 100 }).then((r) => r.data || []),
         ),
-        getAllDistributions().catch(() => ({ data: [] })),
+        getAllDistributions(),
       ]);
 
       const rawCampList = Array.isArray(campRes)
@@ -105,30 +108,26 @@ const ScholarshipDistribution = () => {
       setCampaigns(eligibleCampaigns);
       setDistributions(distList);
 
-      if (eligibleCampaigns.length > 0 && !selectedCampaignId) {
+      if (eligibleCampaigns.length > 0) {
         const firstWithFund =
           eligibleCampaigns.find((c) => Number(c.tongTienDaNhan || 0) > 0) ||
           eligibleCampaigns[0];
-        setSelectedCampaignId(
+        setSelectedCampaignId(current => current ||
           String(firstWithFund.maBaiTaiTro || firstWithFund.id),
         );
       }
-      if (!tenDot) {
-        setTenDot(
-          `Đợt trao học bổng hỗ trợ học sinh - Tháng ${new Date().getMonth() + 1}`,
-        );
-      }
+
     } catch (err) {
       console.error("Lỗi khi tải dữ liệu phân bổ kinh phí:", err);
       addToast("Không thể tải dữ liệu phân bổ kinh phí", "error");
     } finally {
       setLoading(false);
     }
-  };
+  }, [addToast]);
 
   useEffect(() => {
     loadData();
-  }, []);
+  }, [loadData]);
 
   const selectedCampaign = useMemo(
     () =>
@@ -157,7 +156,7 @@ const ScholarshipDistribution = () => {
     campaignFundAvailable - allocatedForCampaign,
   );
   const totalPlannedAmount =
-    selectedStudentIds.length * Number(soTienMoiEm || 0);
+    (shared ? 1 : selectedStudentIds.length) * Number(soTienMoiEm || 0);
   const isOverBudget =
     selectedCampaign && totalPlannedAmount > campaignFundRemaining;
 
@@ -218,7 +217,7 @@ const ScholarshipDistribution = () => {
       addToast("Vui lòng chọn chiến dịch nguồn kinh phí (đã duyệt)", "warning");
       return;
     }
-    if (!selectedStudentIds.length) {
+    if (!shared && !selectedStudentIds.length) {
       addToast("Vui lòng chọn ít nhất 1 học sinh nhận hỗ trợ", "warning");
       return;
     }
@@ -229,14 +228,14 @@ const ScholarshipDistribution = () => {
     }
     if (!soTienMoiEm || Number(soTienMoiEm) < 1000) {
       addToast(
-        "Số tiền phân bổ mỗi học sinh tối thiểu là 1,000 VNĐ",
+        "Số tiền phân bổ tối thiểu là 1,000 VNĐ",
         "warning",
       );
       return;
     }
     if (isOverBudget) {
       addToast(
-        `Tổng tiền phân bổ (${formatCurrency(totalPlannedAmount)}) vượt quá số tiền đã nhận của chiến dịch (${formatCurrency(campaignFundAvailable)})!`,
+        `Tổng tiền phân bổ (${formatCurrency(totalPlannedAmount)}) vượt quá số dư khả dụng của chiến dịch (${formatCurrency(campaignFundRemaining)})!`,
         "warning",
       );
       return;
@@ -244,7 +243,7 @@ const ScholarshipDistribution = () => {
 
     try {
       setSubmitting(true);
-      const chiTietPhanBo = selectedStudentIds.map((stId) => {
+      const chiTietPhanBo = shared ? [] : selectedStudentIds.map((stId) => {
         const stObj = students.find(
           (s) => Number(s.maHocSinh || s.mahocsinh) === Number(stId),
         );
@@ -260,6 +259,8 @@ const ScholarshipDistribution = () => {
         maBaiTaiTro: Number(selectedCampaignId),
         tenDot: titleTrimmed,
         ngayTrao,
+        soTienChung: shared ? Number(soTienMoiEm) : undefined,
+        ghiChuChung: shared ? ghiChuChung.trim() : undefined,
         chiTietPhanBo,
       });
 
@@ -268,6 +269,11 @@ const ScholarshipDistribution = () => {
         "success",
       );
       setSelectedStudentIds([]);
+      if (shared) {
+        setSoTienMoiEm("");
+        setTenDot("");
+        setGhiChuChung("");
+      }
       loadData();
     } catch (err) {
       const msg =
@@ -297,10 +303,6 @@ const ScholarshipDistribution = () => {
 
   const handleDisburse = async (row) => {
     const id = row.maDotPhanBo || row.id;
-    const confirmed = window.confirm(
-      `Xác nhận đã hoàn tất trao hỗ trợ cho đợt #PB${id} (${row.tenDot || ''})? Thao tác này không thể hoàn tác.`
-    );
-    if (!confirmed) return;
     try {
       setDisbursingId(id);
       const updated = await disburseDistribution(id);
@@ -431,7 +433,7 @@ const ScholarshipDistribution = () => {
                 size="sm"
                 variant="primary"
                 loading={disbursingId === id}
-                onClick={() => handleDisburse(row)}
+                onClick={() => setConfirmRow(row)}
               >
                 <FiCheckCircle /> Xác nhận trao
               </Button>
@@ -449,7 +451,7 @@ const ScholarshipDistribution = () => {
     <div className="scholarship-distribution-page">
       <div className="page-header">
         <div>
-          <h1 className="page-title">Phân Bổ Kinh Phí Cho Học Sinh</h1>
+          <h1 className="page-title">Phân bổ kinh phí</h1>
           <p className="page-subtitle">
             Lập kế hoạch phân bổ kinh phí từ các chiến dịch đã duyệt, theo dõi
             phê duyệt của Ban Giám Hiệu và xác nhận hoàn tất trao quà.
@@ -457,11 +459,26 @@ const ScholarshipDistribution = () => {
         </div>
       </div>
 
-      <div className="distribution-grid">
+      <div className="distribution-grid" style={shared ? { gridTemplateColumns: "minmax(0, 1fr)" } : undefined}>
         {/* Form thiết lập đợt phân bổ */}
         <div className="distribution-form-col">
           <Card title="Thiết lập kế hoạch phân bổ mới">
             <form onSubmit={handleCreateDistribution} className="dist-form">
+              <label className="input-wrap">
+                <span className="input-label">Hình thức phân bổ</span>
+                <select className="input-field" value={shared ? "shared" : "individual"}
+                  onChange={(e) => {
+                    setShared(e.target.value === "shared");
+                    setTenDot("");
+                    setGhiChuChung("");
+                    setSoTienMoiEm("");
+                    setSelectedStudentIds([]);
+                  }}>
+                  <option value="individual">Theo từng học sinh</option>
+                  <option value="shared">Hạng mục dùng chung</option>
+                </select>
+              </label>
+              {shared && <p>Nhập tổng kinh phí một lần cho phòng học, bếp ăn hoặc công trình chung. Không cần chọn học sinh.</p>}
               <div className="input-wrap">
                 <label className="input-label">
                   Nguồn quỹ từ chiến dịch (Đã duyệt / Hoàn tất)
@@ -504,7 +521,7 @@ const ScholarshipDistribution = () => {
               </div>
 
               <Input
-                label="Tên đợt trao kinh phí"
+                label={shared ? "Tên hạng mục" : "Tên đợt trao kinh phí"}
                 value={tenDot}
                 onChange={(e) => setTenDot(e.target.value)}
                 required
@@ -514,7 +531,7 @@ const ScholarshipDistribution = () => {
               <div className="two-cols">
                 <Input
                   type="number"
-                  label="Số tiền mỗi em nhận (VNĐ)"
+                  label={shared ? "Tổng kinh phí hạng mục (VNĐ)" : "Số tiền mỗi em nhận (VNĐ)"}
                   value={soTienMoiEm}
                   onChange={(e) => setSoTienMoiEm(Number(e.target.value))}
                   required
@@ -532,16 +549,16 @@ const ScholarshipDistribution = () => {
                 label="Ghi chú phân bổ"
                 value={ghiChuChung}
                 onChange={(e) => setGhiChuChung(e.target.value)}
-                placeholder="VD: Học bổng vượt khó học kỳ 1..."
+                placeholder={shared ? "Ví dụ: Sửa bếp ăn toàn trường" : "Ví dụ: Học bổng vượt khó"}
               />
 
               <div className="calc-summary-box">
-                <div className="calc-row">
+                {!shared && <div className="calc-row">
                   <span>Số học sinh đã chọn:</span>
                   <span className="font-bold text-primary">
                     {selectedStudentIds.length} em
                   </span>
-                </div>
+                </div>}
                 <div className="calc-row">
                   <span>Tổng kinh phí dự kiến:</span>
                   <span
@@ -569,7 +586,7 @@ const ScholarshipDistribution = () => {
                 size="lg"
                 loading={submitting}
                 disabled={
-                  selectedStudentIds.length === 0 ||
+                  (!shared && selectedStudentIds.length === 0) ||
                   isOverBudget ||
                   !selectedCampaignId
                 }
@@ -581,7 +598,7 @@ const ScholarshipDistribution = () => {
         </div>
 
         {/* Danh sách học sinh chọn */}
-        <div className="student-selection-col">
+        {!shared && <div className="student-selection-col">
           <Card
             title={
               <div className="card-title-flex">
@@ -693,7 +710,7 @@ const ScholarshipDistribution = () => {
               </div>
             )}
           </Card>
-        </div>
+        </div>}
       </div>
 
       {/* Danh sách các đợt phân bổ */}
@@ -726,7 +743,7 @@ const ScholarshipDistribution = () => {
                     disbursingId ===
                     (selectedDist.maDotPhanBo || selectedDist.id)
                   }
-                  onClick={() => handleDisburse(selectedDist)}
+                  onClick={() => setConfirmRow(selectedDist)}
                 >
                   <FiCheckCircle /> Xác nhận hoàn tất giải ngân (DATRAO)
                 </Button>
@@ -785,8 +802,7 @@ const ScholarshipDistribution = () => {
 
               <div>
                 <h4 className="dist-detail-table-title">
-                  Danh sách học sinh thụ hưởng (
-                  {(selectedDist.chiTietPhanBo || []).length} em)
+                  Chi tiết phân bổ
                 </h4>
                 {(selectedDist.chiTietPhanBo || []).length === 0 ? (
                   <p className="text-muted">
@@ -800,7 +816,7 @@ const ScholarshipDistribution = () => {
                           <th className="dist-col-stt">
                             STT
                           </th>
-                          <th>Học sinh</th>
+                          <th>Đối tượng</th>
                           <th>Lớp</th>
                           <th className="dist-col-amount">Số tiền (VNĐ)</th>
                           <th>Người nhận thay</th>
@@ -890,6 +906,7 @@ const ScholarshipDistribution = () => {
           </div>
         )}
       </Modal>
+      <ConfirmDisbursement row={confirmRow} onClose={() => setConfirmRow(null)} onConfirm={handleDisburse} />
     </div>
   );
 };

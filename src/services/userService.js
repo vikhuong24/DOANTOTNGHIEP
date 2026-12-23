@@ -141,25 +141,14 @@ export const deleteUser = async (id) => {
  * Lấy danh sách vai trò
  */
 export const getRoles = async () => {
-  try {
-    const res = await api.get('/admin/roles');
-    const list = unwrapList(res);
-    return list.map((r) => ({
-      ...r,
-      maVaiTro: r.mavaitro || r.maVaiTro || r.id,
-      tenVaiTro: r.tenvaitro || r.tenVaiTro || r.name,
-      moTa: r.mota || r.moTa,
-    }));
-  } catch (err) {
-    console.error('Lỗi khi lấy danh sách vai trò:', err);
-    return [
-      { maVaiTro: 1, tenVaiTro: 'ADMIN', moTa: 'Quản trị viên hệ thống' },
-      { maVaiTro: 2, tenVaiTro: 'HIEUTRUONG', moTa: 'Hiệu trưởng' },
-      { maVaiTro: 3, tenVaiTro: 'CANBO', moTa: 'Cán bộ quản lý gây quỹ' },
-      { maVaiTro: 4, tenVaiTro: 'NHATAITRO', moTa: 'Nhà hảo tâm' },
-      { maVaiTro: 5, tenVaiTro: 'PHUHUYNH', moTa: 'Phụ huynh học sinh' },
-    ];
-  }
+  const res = await api.get('/admin/roles');
+  const list = unwrapList(res);
+  return list.map((r) => ({
+    ...r,
+    maVaiTro: r.mavaitro || r.maVaiTro || r.id,
+    tenVaiTro: r.tenvaitro || r.tenVaiTro || r.name,
+    moTa: r.mota || r.moTa,
+  }));
 };
 
 /**

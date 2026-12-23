@@ -121,7 +121,7 @@ export const replyFeedback = async (id, replyContent) => {
 /**
  * Lấy lịch sử phản hồi của người dùng hiện tại (Nhà tài trợ hoặc Phụ huynh)
  */
-export const getFeedbacksByUser = async (userId) => {
+export const getFeedbacksByUser = async () => {
   try {
     // Thử gọi endpoint donor trước
     const res = await api.get('/donor/feedbacks');

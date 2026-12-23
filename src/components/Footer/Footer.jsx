@@ -9,8 +9,9 @@ import {
 } from '../../utils/constants';
 import './Footer.css';
 
+const year = new Date().getFullYear();
+
 const Footer = () => {
-  const year = new Date().getFullYear();
   const { isAuthenticated, logout, user } = useAuth();
   const navigate = useNavigate();
 

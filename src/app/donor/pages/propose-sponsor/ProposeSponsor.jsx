@@ -2,11 +2,10 @@
 // Kết nối trực tiếp API Backend Spring Boot: POST /donor/donations/propose
 import { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { FiSend, FiInfo, FiCheckCircle, FiAlertTriangle, FiArrowLeft } from 'react-icons/fi';
+import { FiSend, FiInfo, FiCheckCircle, FiAlertTriangle } from 'react-icons/fi';
 import Input from '../../../../components/Input/Input';
 import Button from '../../../../components/Button/Button';
 import Loading from '../../../../components/Loading/Loading';
-import { useAuth } from '../../../../contexts/AuthContext';
 import { useNotification } from '../../../../components/Notification/Notification';
 import { proposeSponsor } from '../../../../services/donationService';
 import { getAllCampaigns } from '../../../../services/campaignService';
@@ -17,7 +16,6 @@ import './ProposeSponsor.css';
 const ProposeSponsor = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { user } = useAuth();
   const { addToast } = useNotification();
 
   const campaignIdParam = searchParams.get('campaignId');

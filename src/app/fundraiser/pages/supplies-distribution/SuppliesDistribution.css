@@ -3,3 +3,17 @@
   flex-direction: column;
   gap: 1.5rem;
 }
+
+.supplies-shared {
+  width: 100%;
+  max-width: 52rem;
+  margin-inline: auto;
+}
+.supplies-tip {
+  margin: 0;
+  padding: .75rem 1rem;
+  border-left: 3px solid var(--primary);
+  background: #fafaf7;
+  font-size: .9rem;
+  line-height: 1.55;
+}

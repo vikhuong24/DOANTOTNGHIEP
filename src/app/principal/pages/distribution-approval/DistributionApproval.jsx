@@ -11,8 +11,8 @@ import './DistributionApproval.css';
 
 const TYPE_TABS = [
   { label: 'Chờ duyệt', value: 'CHODUYET' },
-  { label: 'Đã duyệt (phiên này)', value: 'DADUYET' },
-  { label: 'Từ chối (phiên này)', value: 'TUCHOI' },
+  { label: 'Đã duyệt', value: 'DADUYET' },
+  { label: 'Từ chối', value: 'TUCHOI' },
   { label: 'Tất cả', value: 'ALL' },
 ];
 
@@ -180,7 +180,7 @@ const DistributionApproval = () => {
       <div className="da-header">
         <div>
           <h1 className="da-heading">Phê duyệt đợt phân bổ</h1>
-          <p className="da-sub">Xem xét và phê duyệt các đợt phân bổ hỗ trợ cho học sinh</p>
+          <p className="da-sub">Xem xét và phê duyệt các đợt phân bổ kinh phí</p>
         </div>
       </div>
 
@@ -209,7 +209,7 @@ const DistributionApproval = () => {
               <span><strong>Trạng thái:</strong> {statusBadge(selected.trangThai)}</span>
             </div>
             <div className="da-detail__list">
-              <strong>Danh sách chi tiết phân bổ ({selected.chiTietPhanBo.length} học sinh):</strong>
+              <strong>{selected.chiTietPhanBo.some(ct => ct.maHocSinh == null) ? 'Hạng mục dùng chung' : 'Danh sách học sinh nhận hỗ trợ'}</strong>
               {selected.chiTietPhanBo.map((ct, i) => (
                 <div key={ct.maChiTietPhanBo || i} className="da-detail__row">
                   <span>{ct.tenHocSinh || `Học sinh #${ct.maHocSinh}`}{ct.lop ? ` (${ct.lop})` : ''}</span>

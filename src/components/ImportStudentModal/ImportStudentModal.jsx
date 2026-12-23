@@ -1,5 +1,5 @@
 import { useState, useRef } from 'react';
-import * as XLSX from 'xlsx';
+
 import { FiUploadCloud, FiDownload, FiCheckCircle, FiAlertCircle } from 'react-icons/fi';
 import Modal from '../Modal/Modal';
 import Button from '../Button/Button';
@@ -40,7 +40,7 @@ const ImportStudentModal = ({ isOpen, onClose, onImportSuccess }) => {
   };
 
   // Tải file template mẫu
-  const handleDownloadTemplate = () => {
+  const handleDownloadTemplate = async () => {
     try {
       const headers = TEMPLATE_COLUMNS.map((c) => c.key);
       const sampleRow = {};
@@ -48,6 +48,7 @@ const ImportStudentModal = ({ isOpen, onClose, onImportSuccess }) => {
         sampleRow[c.key] = c.example;
       });
 
+      const XLSX = await import('xlsx');
       const ws = XLSX.utils.json_to_sheet([
         sampleRow,
         {
@@ -98,9 +99,10 @@ const ImportStudentModal = ({ isOpen, onClose, onImportSuccess }) => {
     setErrorMsg('');
 
     const reader = new FileReader();
-    reader.onload = (evt) => {
+    reader.onload = async (evt) => {
       try {
         const bstr = evt.target?.result;
+        const XLSX = await import('xlsx');
         const wb = XLSX.read(bstr, { type: 'binary', cellDates: true });
         const firstSheetName = wb.SheetNames[0];
         const ws = wb.Sheets[firstSheetName];

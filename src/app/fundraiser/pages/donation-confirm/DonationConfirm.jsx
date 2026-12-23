@@ -1,6 +1,7 @@
+import { showUnavailableImage } from '../../../../utils/imageFallback';
 // Trang Xác nhận tiếp nhận kinh phí tài trợ thực tế (Fundraiser)
 // Kết nối API Backend: PUT /fundraiser/approvals/donations/{id}/confirm
-import { useState, useEffect, useMemo } from 'react';
+import { useCallback, useState, useEffect, useMemo } from 'react';
 import {
   getPendingDonations,
   getAllDonations,
@@ -15,8 +16,8 @@ import Modal from '../../../../components/Modal/Modal';
 import Input from '../../../../components/Input/Input';
 import Loading from '../../../../components/Loading/Loading';
 import { useNotification } from '../../../../components/Notification/Notification';
-import { formatDate, formatCurrency, DEFAULT_FALLBACK_IMAGE } from '../../../../utils/formatters';
-import { FiCheckCircle, FiClock, FiDollarSign, FiCheck, FiInfo, FiImage, FiAlertTriangle, FiSearch } from 'react-icons/fi';
+import { formatDate, formatCurrency } from '../../../../utils/formatters';
+import { FiCheckCircle, FiClock, FiDollarSign, FiInfo, FiImage, FiAlertTriangle, FiSearch } from 'react-icons/fi';
 import './DonationConfirm.css';
 
 const DonationConfirm = () => {
@@ -42,7 +43,7 @@ const DonationConfirm = () => {
   const [supplementModalOpen, setSupplementModalOpen] = useState(false);
   const [supplementReason, setSupplementReason] = useState('');
 
-  const fetchList = async () => {
+  const fetchList = useCallback(async () => {
     try {
       setLoading(true);
       const [pendingConfirmRes, supplementRes, statementsRes, campRes] = await Promise.all([
@@ -61,11 +62,11 @@ const DonationConfirm = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [addToast]);
 
   useEffect(() => {
     fetchList();
-  }, []);
+  }, [fetchList]);
 
   const getCampaignTitle = (row) => {
     if (row?.tieuDeBaiTaiTro) return row.tieuDeBaiTaiTro;
@@ -470,10 +471,7 @@ const DonationConfirm = () => {
                   src={selectedDonation.anhGiaoDich}
                   alt="Biên lai đối soát"
                   className="confirm-receipt-img"
-                  onError={(e) => {
-                    e.currentTarget.onerror = null;
-                    e.currentTarget.src = DEFAULT_FALLBACK_IMAGE;
-                  }}
+                  onError={showUnavailableImage}
                 />
               </div>
             )}

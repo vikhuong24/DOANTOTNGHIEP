@@ -1,6 +1,7 @@
+import { showUnavailableImage } from '../../../../utils/imageFallback';
 // Trang Duyệt & Quản lý đơn đăng ký tài trợ (Fundraiser)
 // Kết nối API Backend: GET /fundraiser/approvals/donations & PUT /fundraiser/approvals/donations/{id}
-import { useState, useEffect, useMemo } from 'react';
+import { useCallback, useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   getPendingDonations,
@@ -17,7 +18,7 @@ import Input from '../../../../components/Input/Input';
 import Tabs from '../../../../components/Tabs/Tabs';
 import Loading from '../../../../components/Loading/Loading';
 import { useNotification } from '../../../../components/Notification/Notification';
-import { formatDate, formatCurrency, DEFAULT_FALLBACK_IMAGE } from '../../../../utils/formatters';
+import { formatDate, formatCurrency } from '../../../../utils/formatters';
 import { FiCheck, FiX, FiEye, FiClock, FiCheckCircle, FiFileText, FiImage, FiArrowRight } from 'react-icons/fi';
 import './SponsorApproval.css';
 
@@ -51,7 +52,7 @@ const SponsorApproval = () => {
   const [rejectReason, setRejectReason] = useState('');
   const [submittingAction, setSubmittingAction] = useState(false);
 
-  const fetchList = async () => {
+  const fetchList = useCallback(async () => {
     try {
       setLoading(true);
       const [pendingRes, approvedRes, pendingConfirmRes, supplementRes, rejectedRes, statementsRes, campRes] = await Promise.all([
@@ -73,11 +74,11 @@ const SponsorApproval = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [addToast]);
 
   useEffect(() => {
     fetchList();
-  }, []);
+  }, [fetchList]);
 
   const getCampaignTitle = (row) => {
     if (row?.tieuDeBaiTaiTro) return row.tieuDeBaiTaiTro;
@@ -440,10 +441,7 @@ const SponsorApproval = () => {
                   src={selectedDonation.anhGiaoDich}
                   alt="Biên lai giao dịch"
                   className="sponsor-receipt-img"
-                  onError={(e) => {
-                    e.currentTarget.onerror = null;
-                    e.currentTarget.src = DEFAULT_FALLBACK_IMAGE;
-                  }}
+                  onError={showUnavailableImage}
                 />
               </div>
             )}

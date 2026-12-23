@@ -29,10 +29,11 @@ const CampaignList = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
-  const [totalElements, setTotalElements] = useState(0);
 
   // Gọi API lấy danh sách chiến dịch kèm tìm kiếm và phân trang từ Backend
+  const sequence = useRef(0);
   const fetchCampaigns = useCallback(async (page, keyword) => {
+    const request = ++sequence.current;
     try {
       setLoading(true);
       setError(null);
@@ -42,29 +43,31 @@ const CampaignList = () => {
         size: ITEMS_PER_PAGE,
       });
 
+      if (request !== sequence.current) return;
       const list = res.items || res.data || [];
       setCampaigns(list);
       if (!keyword && page === 1 && list.length > 0) {
         setFeaturedCampaign(list[0]);
       }
       setTotalPages(res.totalPages || 1);
-      setTotalElements(res.totalElements ?? (res.items || []).length);
     } catch (err) {
+      if (request !== sequence.current) return;
       console.error('Lỗi tải dữ liệu chiến dịch:', err);
       setError(err?.message || 'Không thể tải danh sách chiến dịch từ máy chủ');
       setCampaigns([]);
     } finally {
-      setLoading(false);
+      if (request === sequence.current) setLoading(false);
     }
   }, []);
 
   // Tải danh sách khi đổi trang hoặc khi đổi từ khóa tìm kiếm (kèm debounce 400ms)
   useEffect(() => {
+    const invalidate = () => { sequence.current++; };
     const timer = setTimeout(() => {
       fetchCampaigns(currentPage, searchQuery);
     }, 350);
 
-    return () => clearTimeout(timer);
+    return () => { clearTimeout(timer); invalidate(); };
   }, [fetchCampaigns, currentPage, searchQuery]);
 
   const handleCardClick = (id) => {
@@ -114,12 +117,12 @@ const CampaignList = () => {
           >
             <div className="hero-featured-thumb-wrap">
               <img
+                onLoad={(e) => { e.currentTarget.hidden = false; }}
                 src={heroCamp.anhBia || 'https://images.unsplash.com/photo-1497633762265-9d179a990aa6?w=600'}
                 alt={heroCamp.tieuDe}
                 className="hero-featured-thumb"
                 onError={(e) => {
-                  e.target.onerror = null;
-                  e.target.src = 'https://images.unsplash.com/photo-1497633762265-9d179a990aa6?w=600';
+                  e.currentTarget.hidden = true;
                 }}
               />
               <span className="hero-featured-badge">Chiến dịch tiêu biểu</span>
@@ -204,12 +207,12 @@ const CampaignList = () => {
                 >
                   <div className="campaign-card-thumb-wrap">
                     <img
+                onLoad={(e) => { e.currentTarget.hidden = false; }}
                       src={camp.anhBia || 'https://images.unsplash.com/photo-1497633762265-9d179a990aa6?w=600'}
                       alt={camp.tieuDe}
                       className="campaign-card-thumb"
                       onError={(e) => {
-                        e.target.onerror = null;
-                        e.target.src = 'https://images.unsplash.com/photo-1497633762265-9d179a990aa6?w=600';
+                        e.currentTarget.hidden = true;
                       }}
                     />
                     <div className="campaign-card-badge">

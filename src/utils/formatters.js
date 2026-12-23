@@ -1,9 +1,10 @@
+import { DEFAULT_FALLBACK_IMAGE } from './imageFallback';
 // Re-export tất cả formatters và helper xử lý ảnh
 export * from './formatCurrency';
 export * from './formatDate';
 
 const API_BASE = (import.meta.env.VITE_API_URL || 'http://localhost:8080/api').replace(/\/+$/, '');
-export const DEFAULT_FALLBACK_IMAGE = `${API_BASE}/uploads/receipts/fa3f1640_minhchungmau.jpg`;
+export { DEFAULT_FALLBACK_IMAGE };
 
 /**
  * Chuẩn hóa URL ảnh/tệp đính kèm:
@@ -32,7 +33,7 @@ export const formatImageUrl = (
 
   // Đường dẫn biên lai cũ (chưa qua /uploads/) từ dữ liệu test trước đây
   if (lower.startsWith('receipts/') || lower.startsWith('/receipts/')) {
-    return fallback || DEFAULT_FALLBACK_IMAGE;
+    return fallback;
   }
 
   // Mặc định: nối với API base URL (VD: http://localhost:8080/api/uploads/evidences/...)

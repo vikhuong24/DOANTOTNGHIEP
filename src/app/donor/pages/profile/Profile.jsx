@@ -1,7 +1,7 @@
 // Profile: Hồ sơ cá nhân Nhà hảo tâm, chỉnh sửa thông tin liên hệ và xem trạng thái tài khoản
 // Kết nối trực tiếp API Backend Spring Boot: GET /donor/profile và PUT /donor/profile
 import { useState, useEffect } from 'react';
-import { FiUser, FiLock, FiCalendar, FiMapPin, FiPhone, FiMail } from 'react-icons/fi';
+import { FiUser, FiLock, FiCalendar, FiMail } from 'react-icons/fi';
 import Input from '../../../../components/Input/Input';
 import Button from '../../../../components/Button/Button';
 import Tabs from '../../../../components/Tabs/Tabs';
@@ -31,15 +31,6 @@ const Profile = () => {
   });
   const [profileErrors, setProfileErrors] = useState({});
   const [loadingProfile, setLoadingProfile] = useState(false);
-
-  // Form Đổi mật khẩu
-  const [passwordData, setPasswordData] = useState({
-    oldPassword: '',
-    newPassword: '',
-    confirmPassword: '',
-  });
-  const [passwordErrors, setPasswordErrors] = useState({});
-  const [loadingPassword, setLoadingPassword] = useState(false);
 
   // Tải dữ liệu hồ sơ từ Backend khi mở trang
   useEffect(() => {
@@ -81,7 +72,7 @@ const Profile = () => {
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [user, addToast]);
 
   // Xử lý đổi tab
   const handleTabChange = (val) => {
@@ -135,49 +126,6 @@ const Profile = () => {
       addToast(errorMsg, 'error');
     } finally {
       setLoadingProfile(false);
-    }
-  };
-
-  // Đổi mật khẩu
-  const handlePasswordChange = (e) => {
-    const { name, value } = e.target;
-    setPasswordData((prev) => ({ ...prev, [name]: value }));
-    if (passwordErrors[name]) setPasswordErrors((prev) => ({ ...prev, [name]: null }));
-  };
-
-  const handleChangePassword = async (e) => {
-    e.preventDefault();
-    const errs = {};
-    if (!passwordData.oldPassword) errs.oldPassword = 'Vui lòng nhập mật khẩu cũ';
-    if (!passwordData.newPassword) {
-      errs.newPassword = 'Vui lòng nhập mật khẩu mới';
-    } else if (passwordData.newPassword.length < 6) {
-      errs.newPassword = 'Mật khẩu mới phải từ 6 ký tự trở lên';
-    }
-
-    if (!passwordData.confirmPassword) {
-      errs.confirmPassword = 'Vui lòng xác nhận mật khẩu mới';
-    } else if (passwordData.newPassword !== passwordData.confirmPassword) {
-      errs.confirmPassword = 'Mật khẩu xác nhận không trùng khớp';
-    }
-
-    if (Object.keys(errs).length > 0) {
-      setPasswordErrors(errs);
-      return;
-    }
-
-    setLoadingPassword(true);
-    try {
-      // Backend hiện tại chưa cung cấp endpoint đổi mật khẩu cho Nhà hảo tâm
-      addToast(
-        'Hệ thống đang bảo trì chức năng đổi mật khẩu trực tuyến. Quý nhà hảo tâm vui lòng liên hệ quản trị viên nhà trường để được hỗ trợ cấp lại mật khẩu!',
-        'info'
-      );
-      setPasswordData({ oldPassword: '', newPassword: '', confirmPassword: '' });
-    } catch (err) {
-      addToast(err?.message || 'Không thể đổi mật khẩu', 'error');
-    } finally {
-      setLoadingPassword(false);
     }
   };
 

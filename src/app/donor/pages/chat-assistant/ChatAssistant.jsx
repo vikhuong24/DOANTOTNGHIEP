@@ -29,7 +29,8 @@ const ChatAssistant = () => {
   const textareaRef = useRef(null);
 
   useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: 'smooth' });
+    const area = endRef.current?.parentElement;
+    if (area) area.scrollTop = area.scrollHeight;
   }, [messages, loading]);
 
   useEffect(() => {

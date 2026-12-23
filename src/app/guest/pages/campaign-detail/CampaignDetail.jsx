@@ -1,3 +1,4 @@
+import { showUnavailableImage } from '../../../../utils/imageFallback';
 // CampaignDetail: Chi tiết bài tài trợ, danh sách nhà hảo tâm, minh chứng và nút tài trợ/đề xuất
 // Kết nối trực tiếp API Backend Spring Boot: GET /guest/campaigns/{id}
 import { useState, useEffect, useMemo } from 'react';
@@ -12,7 +13,7 @@ import { useAuth } from '../../../../contexts/AuthContext';
 import { useNotification } from '../../../../components/Notification/Notification';
 import { getCampaignById } from '../../../../services/campaignService';
 import { formatCurrency } from '../../../../utils/formatCurrency';
-import { formatDate, daysRemaining, formatRelativeTime } from '../../../../utils/formatDate';
+import { formatDate, daysRemaining } from '../../../../utils/formatDate';
 import { formatImageUrl, DEFAULT_FALLBACK_IMAGE } from '../../../../utils/formatters';
 import { CAMPAIGN_STATUS_LABEL } from '../../../../utils/constants';
 import './CampaignDetail.css';
@@ -176,10 +177,7 @@ const CampaignDetail = () => {
               src={activeImage || 'https://images.unsplash.com/photo-1497633762265-9d179a990aa6?w=600'}
               alt={campaign.tieuDe}
               className="campaign-main-image"
-              onError={(e) => {
-                e.target.onerror = null;
-                e.target.src = 'https://images.unsplash.com/photo-1497633762265-9d179a990aa6?w=600';
-              }}
+              onError={showUnavailableImage}
             />
           </div>
 
@@ -243,10 +241,7 @@ const CampaignDetail = () => {
                           src={fileSrc || DEFAULT_FALLBACK_IMAGE}
                           alt={evi.mota || evi.moTa || 'Minh chứng'}
                           className="evidence-thumb"
-                          onError={(e) => {
-                            e.currentTarget.onerror = null;
-                            e.currentTarget.src = DEFAULT_FALLBACK_IMAGE;
-                          }}
+                          onError={showUnavailableImage}
                         />
                       )}
                       <div className="evidence-caption">

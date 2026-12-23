@@ -1,3 +1,4 @@
+import { showUnavailableImage } from '../../utils/imageFallback';
 // Lightbox component - xem ảnh phóng to với navigation
 import { useEffect, useState, useCallback } from 'react';
 import { FiX, FiChevronLeft, FiChevronRight, FiZoomIn, FiZoomOut } from 'react-icons/fi';
@@ -45,10 +46,7 @@ const Lightbox = ({ images = [], initialIndex = 0, onClose }) => {
             alt={images[current]?.alt || `Ảnh ${current + 1}`}
             style={{ transform: `scale(${scale})` }}
             className="lightbox-image"
-            onError={(e) => {
-              e.currentTarget.onerror = null;
-              e.currentTarget.src = DEFAULT_FALLBACK_IMAGE;
-            }}
+            onError={showUnavailableImage}
           />
         </div>
         <button className="lightbox-nav lightbox-nav--next" onClick={goNext} disabled={images.length <= 1}>

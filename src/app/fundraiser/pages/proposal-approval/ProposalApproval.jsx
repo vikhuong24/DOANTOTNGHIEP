@@ -184,7 +184,7 @@ const ProposalApproval = () => {
       key: 'ngaygui',
       title: 'Ngày gửi',
       width: '120px',
-      render: (val, row) => formatDate(val || row.ngayGui || new Date().toISOString()),
+      render: (val, row) => (val || row.ngayGui) ? formatDate(val || row.ngayGui) : '—',
     },
     {
       key: 'trangthai',

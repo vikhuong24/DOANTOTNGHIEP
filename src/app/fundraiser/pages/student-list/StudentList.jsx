@@ -1,3 +1,4 @@
+import { classOptions as getClasses, filterStudents } from '../../../../utils/studentFilters';
 // Trang Danh mục hồ sơ học sinh dành cho Cán bộ quản lý gây quỹ (Fundraiser)
 // Kết nối trực tiếp API Backend Spring Boot: GET /fundraiser/students & GET /fundraiser/students/{id}
 import { useState, useEffect, useMemo } from 'react';
@@ -15,6 +16,7 @@ import { formatDate } from '../../../../utils/formatters';
 import { FiSearch, FiEye, FiUsers, FiPhone, FiUser, FiCalendar, FiBook, FiAward } from 'react-icons/fi';
 import './StudentList.css';
 
+const genderLabel = value => ({ NAM: 'Nam', NU: 'Nữ', KHAC: 'Khác' })[String(value).toUpperCase()] || '—';
 const PAGE_SIZE = 10;
 
 const StudentList = () => {
@@ -25,7 +27,7 @@ const StudentList = () => {
   const [error, setError] = useState(null);
   const [students, setStudents] = useState([]);
 
-  // Tìm kiếm (gọi API keyword) & Lọc bổ sung
+  // Tìm kiếm & Lọc bổ sung
   const [keywordInput, setKeywordInput] = useState('');
   const [appliedKeyword, setAppliedKeyword] = useState('');
   const [selectedClass, setSelectedClass] = useState('');
@@ -37,11 +39,11 @@ const StudentList = () => {
   const [detailLoading, setDetailLoading] = useState(false);
   const [selectedStudent, setSelectedStudent] = useState(null);
 
-  const fetchStudents = async (kw = '') => {
+  const fetchStudents = async () => {
     try {
       setLoading(true);
       setError(null);
-      const list = await getFundraiserStudents(kw);
+      const list = await getFundraiserStudents();
       setStudents(list || []);
       setPage(1);
     } catch (err) {
@@ -53,22 +55,15 @@ const StudentList = () => {
   };
 
   useEffect(() => {
-    fetchStudents(appliedKeyword);
-  }, [appliedKeyword]);
+    fetchStudents();
+  }, []);
 
   // Danh sách lớp học duy nhất để lọc nhanh
-  const classOptions = useMemo(() => {
-    const set = new Set(students.map((s) => s.lop).filter(Boolean));
-    return Array.from(set);
-  }, [students]);
-
-  const filteredStudents = useMemo(() => {
-    return students.filter((s) => {
-      if (selectedClass && s.lop !== selectedClass) return false;
-      if (selectedGender && String(s.gioiTinh).toUpperCase() !== selectedGender) return false;
-      return true;
-    });
-  }, [students, selectedClass, selectedGender]);
+  const classOptions = useMemo(() => getClasses(students), [students]);
+  const filteredStudents = useMemo(() =>
+    filterStudents(students, appliedKeyword, selectedClass)
+      .filter(s => !selectedGender || String(s.gioiTinh).toUpperCase() === selectedGender),
+    [students, appliedKeyword, selectedClass, selectedGender]);
 
   const totalPages = Math.max(1, Math.ceil(filteredStudents.length / PAGE_SIZE));
   const paginatedStudents = useMemo(() => {
@@ -78,6 +73,7 @@ const StudentList = () => {
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();
+    setPage(1);
     setAppliedKeyword(keywordInput.trim());
   };
 
@@ -135,7 +131,7 @@ const StudentList = () => {
       key: 'gioiTinh',
       title: 'Giới tính',
       width: '95px',
-      render: (val) => (String(val).toUpperCase() === 'NU' ? 'Nữ' : 'Nam'),
+      render: (val) => genderLabel(val),
     },
     {
       key: 'ngaySinh',
@@ -241,6 +237,7 @@ const StudentList = () => {
               <option value="">Tất cả</option>
               <option value="NAM">Nam</option>
               <option value="NU">Nữ</option>
+              <option value="KHAC">Khác</option>
             </select>
           </div>
 
@@ -275,7 +272,7 @@ const StudentList = () => {
               title="Lỗi tải danh sách học sinh"
               description={error}
               actionLabel="Thử lại"
-              onAction={() => fetchStudents(appliedKeyword)}
+              onAction={() => fetchStudents()}
             />
           </div>
         ) : (
@@ -326,7 +323,7 @@ const StudentList = () => {
                   </div>
                   <div>
                     <FiUser className="student-detail-icon" />
-                    Giới tính: <strong>{String(selectedStudent.gioiTinh).toUpperCase() === 'NU' ? 'Nữ' : 'Nam'}</strong>
+                    Giới tính: <strong>{genderLabel(selectedStudent.gioiTinh)}</strong>
                   </div>
                   <div>
                     <FiCalendar className="student-detail-icon" />

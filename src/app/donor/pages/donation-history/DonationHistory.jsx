@@ -2,7 +2,7 @@
 // Kết nối trực tiếp API Backend Spring Boot: GET /donor/donations/history
 import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { FiImage, FiHeart, FiFileText, FiCheckCircle, FiClock, FiXCircle, FiFilter } from 'react-icons/fi';
+import { FiImage, FiHeart, FiFileText } from 'react-icons/fi';
 import Loading from '../../../../components/Loading/Loading';
 import EmptyState from '../../../../components/EmptyState/EmptyState';
 import Modal from '../../../../components/Modal/Modal';
@@ -46,7 +46,7 @@ const DonationHistory = () => {
   }, []);
 
   const totalSuccessfulAmount = historyData?.tongTienDongGopThanhCong || 0;
-  const directDonations = historyData?.danhSachDongGop || [];
+  const directDonations = useMemo(() => historyData?.danhSachDongGop || [], [historyData]);
   const proposals = historyData?.danhSachDeXuat || [];
 
   // Lọc danh sách đóng góp trực tiếp

@@ -1,12 +1,11 @@
 // Feedback: Gửi phản hồi / khiếu nại và theo dõi giải đáp từ cán bộ quản lý
 // Kết nối trực tiếp API Backend Spring Boot: GET /donor/feedbacks & POST /donor/feedbacks
-import { useState, useEffect } from 'react';
+import { useCallback, useState, useEffect } from 'react';
 import { FiSend, FiMessageCircle, FiCheckCircle, FiClock, FiHelpCircle } from 'react-icons/fi';
 import Input from '../../../../components/Input/Input';
 import Button from '../../../../components/Button/Button';
 import Loading from '../../../../components/Loading/Loading';
 import EmptyState from '../../../../components/EmptyState/EmptyState';
-import { useAuth } from '../../../../contexts/AuthContext';
 import { useNotification } from '../../../../components/Notification/Notification';
 import { getAllCampaigns } from '../../../../services/campaignService';
 import { getDonorFeedbacks, sendDonorFeedback } from '../../../../services/feedbackService';
@@ -15,7 +14,6 @@ import { validateRequired } from '../../../../utils/validators';
 import './Feedback.css';
 
 const Feedback = () => {
-  const { user } = useAuth();
   const { addToast } = useNotification();
 
   const [campaigns, setCampaigns] = useState([]);
@@ -29,7 +27,7 @@ const Feedback = () => {
   const [content, setContent] = useState('');
   const [errors, setErrors] = useState({});
 
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     try {
       setLoading(true);
       const [campsRes, fbsRes] = await Promise.all([
@@ -44,11 +42,11 @@ const Feedback = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [addToast]);
 
   useEffect(() => {
     loadData();
-  }, []);
+  }, [loadData]);
 
   const validateForm = () => {
     const errs = {};

@@ -1,12 +1,15 @@
+import { showUnavailableImage } from '../../../../utils/imageFallback';
+import { queueFiles, uploadBatch } from './evidenceBatch';
+import ConfirmDisbursement from '../../../../components/Modal/ConfirmDisbursement';
 // Trang Cập nhật tiến độ giải ngân & Upload minh chứng (Fundraiser)
 // Kết nối trực tiếp API Backend Spring Boot:
 // - GET /fundraiser/campaigns
 // - GET /fundraiser/distributions & PUT /fundraiser/distributions/{id}/disburse
 // - GET /fundraiser/evidences?madotphanbo=... & POST /fundraiser/evidences/upload (MultipartFile)
-import { useState, useEffect, useMemo } from 'react';
+import { useCallback, useState, useEffect, useMemo, useRef } from 'react';
 import { getFundraiserCampaigns, getAllCampaigns } from '../../../../services/campaignService';
 import { getAllDistributions, disburseDistribution } from '../../../../services/distributionService';
-import { getAllEvidences, uploadEvidence } from '../../../../services/evidenceService';
+import { getAllEvidences, uploadEvidences } from '../../../../services/evidenceService';
 import Card from '../../../../components/Card/Card';
 import Table from '../../../../components/Table/Table';
 import Button from '../../../../components/Button/Button';
@@ -33,13 +36,25 @@ import {
 import './DisbursementProgress.css';
 
 const EVIDENCE_TYPES = [
-  { value: 'HOADON', label: 'Hóa đơn (HOADON)' },
-  { value: 'HINHANH', label: 'Hình ảnh trao quà (HINHANH)' },
-  { value: 'CHUNGTU', label: 'Chứng từ / Biên bản (CHUNGTU)' },
-  { value: 'KHAC', label: 'Tài liệu khác (KHAC)' },
+  { value: 'HOADON', label: 'Hóa đơn' },
+  { value: 'HINHANH', label: 'Hình ảnh' },
+  { value: 'CHUNGTU', label: 'Chứng từ / Biên bản' },
+  { value: 'KHAC', label: 'Tài liệu khác' },
 ];
 
+function EvidenceThumbnail({ file }) {
+  const image = useRef(null);
+  useEffect(() => {
+    if (!image.current) return;
+    const url = URL.createObjectURL(file);
+    image.current.src = url;
+    return () => URL.revokeObjectURL(url);
+  }, [file]);
+  return file.type.startsWith('image/') ? <img ref={image} alt="" /> : <FiFileText size={28} />;
+}
+
 const DisbursementProgress = () => {
+  const [confirmRow, setConfirmRow] = useState(null);
   const { addToast } = useNotification();
 
   const [loading, setLoading] = useState(true);
@@ -51,11 +66,11 @@ const DisbursementProgress = () => {
   // Modal Upload chứng từ / Cập nhật giải ngân (chọn file)
   const [uploadModalOpen, setUploadModalOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [selectedFile, setSelectedFile] = useState(null);
-  const [filePreview, setFilePreview] = useState('');
+  const [entries, setEntries] = useState([]);
+  const [savedKeys, setSavedKeys] = useState([]);
+  const savedCount = savedKeys.length;
   const [uploadForm, setUploadForm] = useState({
     madotphanbo: '',
-    loaitailieu: 'HOADON',
     mota: '',
     markDisbursed: false,
   });
@@ -71,7 +86,7 @@ const DisbursementProgress = () => {
   const [lightboxImages, setLightboxImages] = useState([]);
   const [lightboxIndex, setLightboxIndex] = useState(0);
 
-  const fetchData = async () => {
+  const fetchData = useCallback(async () => {
     try {
       setLoading(true);
       const [campRes, distRes, eviRes] = await Promise.all([
@@ -103,11 +118,11 @@ const DisbursementProgress = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [addToast]);
 
   useEffect(() => {
     fetchData();
-  }, []);
+  }, [fetchData]);
 
   // Lọc các đợt phân bổ theo chiến dịch đang chọn
   const filteredDistributions = useMemo(() => {
@@ -144,83 +159,62 @@ const DisbursementProgress = () => {
       presetDistId ||
       (filteredDistributions[0]?.maDotPhanBo || filteredDistributions[0]?.id || '');
 
-    setSelectedFile(null);
-    setFilePreview('');
+    setEntries([]);
+    setSavedKeys([]);
     setUploadForm({
       madotphanbo: defaultDistId ? String(defaultDistId) : '',
-      loaitailieu: 'HOADON',
       mota: '',
       markDisbursed: false,
     });
     setUploadModalOpen(true);
   };
 
-  const ALLOWED_EXTS = ['jpg', 'jpeg', 'png', 'webp', 'gif', 'pdf'];
+  const handleFileSelect = (event) => {
+    const { entries: next, errors } = queueFiles(entries, event.target.files);
+    event.target.value = '';
+    setEntries(next.filter(item => !savedKeys.includes(item.key)));
+    if (errors.length) addToast('Tệp trống, sai định dạng hoặc quá 20 MB: ' + errors.join(', '), 'warning');
+  };
 
-  const handleFileSelect = (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const ext = file.name.split('.').pop()?.toLowerCase() || '';
-    if (!ALLOWED_EXTS.includes(ext)) {
-      addToast('Định dạng tệp không được hỗ trợ! Chỉ chấp nhận: jpg, jpeg, png, webp, gif, pdf.', 'warning');
-      e.target.value = '';
-      return;
-    }
-    if (file.size > 20 * 1024 * 1024) {
-      addToast('Kích thước tệp tối đa là 20MB', 'warning');
-      e.target.value = '';
-      return;
-    }
-    setSelectedFile(file);
-    if (file.type.startsWith('image/')) {
-      setFilePreview(URL.createObjectURL(file));
-    } else {
-      setFilePreview('');
+  const closeUpload = () => {
+    setUploadModalOpen(false);
+    setEntries([]);
+    if (savedCount) {
+      fetchData();
+      window.dispatchEvent(new CustomEvent('sidebar:refresh-badges'));
     }
   };
 
-  const handleUploadSubmit = async (e) => {
-    e.preventDefault();
-    if (!selectedFile) {
-      addToast('Vui lòng chọn tệp hình ảnh hoặc PDF chứng từ từ thiết bị', 'warning');
+  const handleUploadSubmit = async (event) => {
+    event.preventDefault();
+    if (submitting || !entries.length) return;
+    const campaign = selectedUploadDist?.maBaiTaiTro || selectedUploadDist?.mabaitaitro ||
+      (selectedCampaignId !== 'ALL' ? Number(selectedCampaignId) : null);
+    if (!selectedUploadDist && (!campaign || uploadForm.madotphanbo)) {
+      addToast('Chọn một đợt phân bổ hoặc lọc theo chiến dịch trước khi tải lên.', 'warning');
       return;
     }
-
-    const chosenDist = distributions.find(
-      (d) => Number(d.maDotPhanBo || d.id) === Number(uploadForm.madotphanbo)
-    );
-    const campaignIdForUpload =
-      chosenDist?.maBaiTaiTro ||
-      (selectedCampaignId !== 'ALL' ? Number(selectedCampaignId) : null);
-
+    setSubmitting(true);
     try {
-      setSubmitting(true);
-      await uploadEvidence({
-        file: selectedFile,
-        mabaitaitro: campaignIdForUpload,
-        madotphanbo: uploadForm.madotphanbo ? Number(uploadForm.madotphanbo) : null,
-        loaitailieu: uploadForm.loaitailieu,
-        mota: uploadForm.mota.trim() || selectedFile.name,
-      });
-
-      // Nếu cán bộ tích chọn "Xác nhận đã trao (DATRAO)" cho đợt đang DADUYET
-      if (
-        uploadForm.markDisbursed &&
-        chosenDist &&
-        String(chosenDist.trangThai || '').toUpperCase() === 'DADUYET'
-      ) {
-        await disburseDistribution(chosenDist.maDotPhanBo || chosenDist.id);
-        addToast('Upload chứng từ và xác nhận giải ngân (DATRAO) thành công!', 'success');
-      } else {
-        addToast('Upload tệp chứng từ minh chứng thành công!', 'success');
+      const failed = await uploadBatch(entries, {
+        mabaitaitro: campaign,
+        madotphanbo: selectedUploadDist ? Number(uploadForm.madotphanbo) : null,
+        mota: uploadForm.mota,
+      }, uploadEvidences);
+      const count = savedCount + entries.length - failed.length;
+      setEntries(failed);
+      const failedKeys = new Set(failed.map(item => item.key));
+      setSavedKeys([...savedKeys, ...entries.filter(item => !failedKeys.has(item.key)).map(item => item.key)]);
+      if (failed.length) {
+        setUploadForm(prev => ({ ...prev, markDisbursed: false }));
+        addToast('Đã lưu ' + count + ' tệp. Còn ' + failed.length + ' tệp chưa tải xong.', 'warning');
+        return;
       }
-
       setUploadModalOpen(false);
+      addToast('Đã lưu ' + count + ' tệp minh chứng.', 'success');
+      if (uploadForm.markDisbursed && canMarkDisbursed) setConfirmRow(selectedUploadDist);
       fetchData();
       window.dispatchEvent(new CustomEvent('sidebar:refresh-badges'));
-    } catch (err) {
-      console.error('Lỗi upload chứng từ:', err);
-      addToast(err?.response?.data?.message || err?.message || 'Không thể tải lên chứng từ', 'error');
     } finally {
       setSubmitting(false);
     }
@@ -259,10 +253,6 @@ const DisbursementProgress = () => {
 
   const handleMarkDisbursed = async (row) => {
     const distId = row.maDotPhanBo || row.id;
-    const confirmed = window.confirm(
-      `Xác nhận đã giải ngân/trao hỗ trợ cho đợt #PB${distId} (${row.tenDot || ''})? Thao tác này không thể hoàn tác.`
-    );
-    if (!confirmed) return;
     try {
       await disburseDistribution(distId);
       addToast(`Đã xác nhận giải ngân thành công đợt #PB${distId} (DATRAO)!`, 'success');
@@ -364,7 +354,7 @@ const DisbursementProgress = () => {
               <Button
                 size="sm"
                 variant="primary"
-                onClick={() => handleMarkDisbursed(row)}
+                onClick={() => setConfirmRow(row)}
                 title="Xác nhận đã trao quà/tiền (DADUYET → DATRAO)"
               >
                 <FiCheckCircle /> Đã trao
@@ -464,21 +454,22 @@ const DisbursementProgress = () => {
       {/* Modal Upload chứng từ (CHỌN FILE TỪ THIẾT BỊ) */}
       <Modal
         isOpen={uploadModalOpen}
-        onClose={() => setUploadModalOpen(false)}
-        title="Upload chứng từ & hóa đơn giải ngân"
+        onClose={closeUpload}
+        closable={!submitting}
+        title="Tải lên minh chứng và hóa đơn"
         size="md"
         footer={
           <div className="modal-buttons">
-            <Button variant="outline" onClick={() => setUploadModalOpen(false)}>
+            <Button variant="outline" disabled={submitting} onClick={closeUpload}>
               Đóng
             </Button>
             <Button
               variant="primary"
               onClick={handleUploadSubmit}
               loading={submitting}
-              disabled={!selectedFile}
+              disabled={!entries.length}
             >
-              <FiUpload /> Tải lên chứng từ
+              <FiUpload /> Tải lên {entries.length || ""} tệp
             </Button>
           </div>
         }
@@ -488,6 +479,7 @@ const DisbursementProgress = () => {
             <label className="input-label">Chọn đợt phân bổ liên quan</label>
             <select
               className="input-field"
+              disabled={submitting || savedCount > 0}
               value={uploadForm.madotphanbo}
               onChange={(e) => setUploadForm((p) => ({ ...p, madotphanbo: e.target.value, markDisbursed: false }))}
             >
@@ -500,67 +492,35 @@ const DisbursementProgress = () => {
             </select>
           </div>
 
-          <div className="input-wrap">
-            <label className="input-label">Loại tài liệu minh chứng</label>
-            <select
-              className="input-field"
-              value={uploadForm.loaitailieu}
-              onChange={(e) => setUploadForm((p) => ({ ...p, loaitailieu: e.target.value }))}
-            >
-              {EVIDENCE_TYPES.map((t) => (
-                <option key={t.value} value={t.value}>
-                  {t.label}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          {/* Chọn file từ thiết bị */}
-          <div className="input-wrap">
-            <label className="input-label">
-              Chọn tệp hóa đơn / ảnh trao quà / biên bản (JPG, PNG, PDF) <span className="input-required">*</span>
-            </label>
-            <div className="upload-dropzone">
-              <label className="btn btn--outline btn--sm upload-trigger-btn">
-                <FiUpload /> {selectedFile ? 'Đổi tệp khác' : 'Chọn tệp từ máy tính'}
-                <input
-                  type="file"
-                  accept="image/png,image/jpeg,image/webp,application/pdf"
-                  onChange={handleFileSelect}
-                  style={{ display: 'none' }}
-                />
-              </label>
-
-              {selectedFile ? (
-                <div className="upload-selected-wrap">
-                  <div className="upload-selected-name">
-                    {selectedFile.name} ({(selectedFile.size / 1024).toFixed(1)} KB)
-                  </div>
-                  {filePreview ? (
-                    <img
-                      src={filePreview}
-                      alt="Xem trước chứng từ"
-                      className="upload-preview-img"
-                    />
-                  ) : (
-                    <div className="upload-pdf-ready">
-                      <FiFileText className="upload-pdf-icon" />
-                      Tệp tài liệu PDF sẵn sàng tải lên
-                    </div>
-                  )}
+          <div className="evidence-queue">
+            <label className="input-label" htmlFor="evidence-files">Chọn ảnh và hóa đơn</label>
+            <input id="evidence-files" type="file" multiple disabled={submitting}
+              accept=".jpg,.jpeg,.png,.webp,.gif,.pdf" onChange={handleFileSelect} />
+            <small>Chọn nhiều tệp cùng lúc hoặc thêm từng tệp. Tối đa 20 MB mỗi tệp. Nếu vượt 24 MB, hệ thống tự chia thành nhiều lượt gửi. Hãy kiểm tra loại tài liệu trước khi gửi.</small>
+            {savedCount > 0 && <strong role="status">Đã lưu {savedCount} tệp. Chỉ các tệp bên dưới sẽ được gửi tiếp.</strong>}
+            {entries.map(entry => (
+              <div className="evidence-entry" key={entry.key}>
+                <EvidenceThumbnail file={entry.file} />
+                <div>
+                  <strong>{entry.file.name}</strong>
+                  <select className="input-field" aria-label={'Loại tài liệu của ' + entry.file.name}
+                    value={entry.type} disabled={submitting}
+                    onChange={e => setEntries(entries.map(item => item === entry ? { ...item, type: e.target.value } : item))}>
+                    {EVIDENCE_TYPES.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
+                  </select>
+                  {entry.error && <small role="alert">{entry.error}</small>}
                 </div>
-              ) : (
-                <div className="upload-hint">
-                  Hỗ trợ ảnh chụp hóa đơn (JPG, PNG, WEBP) hoặc chứng từ PDF (tối đa 20MB)
-                </div>
-              )}
-            </div>
+                <button type="button" disabled={submitting} aria-label={'Bỏ ' + entry.file.name}
+                  onClick={() => setEntries(entries.filter(item => item !== entry))}><FiX /></button>
+              </div>
+            ))}
           </div>
 
           <Input
             type="textarea"
             rows={3}
             label="Mô tả chứng từ"
+            disabled={submitting}
             value={uploadForm.mota}
             onChange={(e) => setUploadForm((p) => ({ ...p, mota: e.target.value }))}
             placeholder="Ví dụ: Hóa đơn VAT mua thiết bị, Biên bản ký nhận học bổng đợt 1..."
@@ -570,11 +530,12 @@ const DisbursementProgress = () => {
             <label className="upload-mark-disbursed">
               <input
                 type="checkbox"
+                disabled={submitting}
                 checked={uploadForm.markDisbursed}
                 onChange={(e) => setUploadForm((p) => ({ ...p, markDisbursed: e.target.checked }))}
               />
               <span>
-                Đồng thời xác nhận đợt <strong>#PB{uploadForm.madotphanbo}</strong> đã giải ngân xong (chuyển sang <strong>DATRAO</strong>)
+                Mở hộp xác nhận đã trao cho đợt <strong>#PB{uploadForm.madotphanbo}</strong> sau khi tải đủ tệp
               </span>
             </label>
           )}
@@ -657,10 +618,7 @@ const DisbursementProgress = () => {
                           <img
                             src={evi.duongDanTep || DEFAULT_FALLBACK_IMAGE}
                             alt={evi.moTa || 'Minh chứng'}
-                            onError={(e) => {
-                              e.currentTarget.onerror = null;
-                              e.currentTarget.src = DEFAULT_FALLBACK_IMAGE;
-                            }}
+                            onError={showUnavailableImage}
                           />
                         )}
                       </div>
@@ -723,6 +681,7 @@ const DisbursementProgress = () => {
           onClose={() => setLightboxOpen(false)}
         />
       )}
+      <ConfirmDisbursement row={confirmRow} onClose={() => setConfirmRow(null)} onConfirm={handleMarkDisbursed} />
     </div>
   );
 };

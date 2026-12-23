@@ -1,6 +1,7 @@
+import { showUnavailableImage } from '../../../../utils/imageFallback';
 // Trang Lịch sử nhận hỗ trợ của con em phụ huynh
 // Kết nối trực tiếp API Backend Spring Boot: GET /parent/students, GET /parent/students/{mahocsinh}/history, GET /parent/students/{mahocsinh}/evidences
-import { useState, useEffect } from 'react';
+import { useCallback, useRef, useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getParentStudents, getStudentSupportHistory } from '../../../../services/studentService';
 import { getParentEvidences } from '../../../../services/evidenceService';
@@ -60,8 +61,10 @@ const StudentSupportHistory = () => {
     fetchStudents();
   }, []);
 
-  const fetchStudentDetails = async (studentId) => {
+  const latestRequest = useRef(0);
+  const fetchStudentDetails = useCallback(async (studentId) => {
     if (!studentId) return;
+    const request = ++latestRequest.current;
     try {
       setHistoryLoading(true);
       setHistoryError(null);
@@ -69,24 +72,26 @@ const StudentSupportHistory = () => {
         getStudentSupportHistory(studentId),
         getParentEvidences(studentId).catch(() => []),
       ]);
+      if (request !== latestRequest.current) return;
       setSupportHistory(historyData || []);
       setStudentEvidences(evidencesData || []);
     } catch (err) {
+      if (request !== latestRequest.current) return;
       console.error('Lỗi khi tải lịch sử hỗ trợ:', err);
       const msg = err?.message || 'Không thể tải lịch sử hỗ trợ của học sinh.';
       setHistoryError(msg);
       setSupportHistory([]);
       addToast(msg, 'error');
     } finally {
-      setHistoryLoading(false);
+      if (request === latestRequest.current) setHistoryLoading(false);
     }
-  };
+  }, [addToast]);
 
   useEffect(() => {
     if (selectedStudentId) {
       fetchStudentDetails(selectedStudentId);
     }
-  }, [selectedStudentId]);
+  }, [selectedStudentId, fetchStudentDetails]);
 
   const currentStudent = students.find(
     (s) => Number(s.maHocSinh || s.mahocsinh) === Number(selectedStudentId)
@@ -411,10 +416,7 @@ const StudentSupportHistory = () => {
                               src={evi.duongDanTep || DEFAULT_FALLBACK_IMAGE}
                               alt={evi.moTa || 'Minh chứng'}
                               className="evidence-thumb-img"
-                              onError={(e) => {
-                                e.currentTarget.onerror = null;
-                                e.currentTarget.src = DEFAULT_FALLBACK_IMAGE;
-                              }}
+                              onError={showUnavailableImage}
                             />
                             <span className="evidence-thumb-zoom">
                               <FiEye /> Nhấp để phóng to

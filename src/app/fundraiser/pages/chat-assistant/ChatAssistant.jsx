@@ -1,3 +1,4 @@
+import '../../../../components/ChatBox/ChatPage.css';
 // Trợ lý AI đồng hành cùng Cán bộ Quản lý Gây quỹ (CANBO)
 import { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -35,7 +36,8 @@ const ChatAssistant = () => {
   const textareaRef = useRef(null);
 
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    const area = messagesEndRef.current?.parentElement;
+    if (area) area.scrollTop = area.scrollHeight;
   }, [messages, loading]);
 
   useEffect(() => {

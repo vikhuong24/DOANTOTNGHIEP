@@ -1,4 +1,6 @@
-import { useState, useEffect, useCallback } from 'react';
+import { classOptions as getClasses, filterStudents } from '../../../../utils/studentFilters';
+import Pagination from '../../../../components/Pagination/Pagination';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { FiPlus, FiUpload, FiSearch, FiEdit2, FiTrash2 } from 'react-icons/fi';
 import Table from '../../../../components/Table/Table';
 import Modal from '../../../../components/Modal/Modal';
@@ -6,7 +8,7 @@ import Button from '../../../../components/Button/Button';
 import ImportStudentModal from '../../../../components/ImportStudentModal/ImportStudentModal';
 import { useNotification } from '../../../../components/Notification/Notification';
 import {
-  getAllStudents, createStudent, updateStudent, deleteStudent
+  getFundraiserStudents, createStudent, updateStudent, deleteStudent
 } from '../../../../services/studentService';
 import { getAllUsers } from '../../../../services/userService';
 import './StudentManagement.css';
@@ -14,16 +16,18 @@ import './StudentManagement.css';
 const EMPTY_FORM = {
   hoten: '',
   maPhuHuynh: '',
-  ngaysinh: '2015-01-01',
-  gioitinh: 'Nam',
-  lop: '1A',
-  hoancanh: '',
+  ngaysinh: '',
+  gioitinh: 'NAM',
+  lop: '',
+  loaiHoTro: '',
+  moTa: '',
 };
 
 const StudentManagement = () => {
   const { addToast } = useNotification();
-  const [students, setStudents] = useState([]);
+  const [allStudents, setStudents] = useState([]);
   const [parentUsers, setParentUsers] = useState([]);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [filterClass, setFilterClass] = useState('');
@@ -34,22 +38,29 @@ const StudentManagement = () => {
   const [formErrors, setFormErrors] = useState({});
   const [actionLoading, setActionLoading] = useState(false);
 
+  const sequence = useRef(0);
   const fetchStudents = useCallback(async () => {
+    const request = ++sequence.current;
+    setLoadFailed(false);
     setLoading(true);
     try {
-      const res = await getAllStudents({ search, lop: filterClass });
-      setStudents(res.data || res);
+      const list = await getFundraiserStudents();
+      if (request !== sequence.current) return;
+      setStudents(list);
+      setFilterClass(current => getClasses(list).includes(current) ? current : '');
+    } catch {
+      if (request === sequence.current) setLoadFailed(true);
     } finally {
-      setLoading(false);
+      if (request === sequence.current) setLoading(false);
     }
-  }, [search, filterClass]);
+  }, []);
 
   useEffect(() => {
     fetchStudents();
     getAllUsers({ roleId: 5 })
-      .then((res) => setParentUsers(res.data || res || []))
-      .catch(() => {});
-  }, [fetchStudents]);
+      .then(res => setParentUsers(res.data || res || []))
+      .catch(() => addToast('Không tải được danh sách phụ huynh', 'error'));
+  }, [fetchStudents, addToast]);
 
   const openAdd = () => {
     setForm(EMPTY_FORM);
@@ -62,10 +73,11 @@ const StudentManagement = () => {
     setForm({
       hoten: stu.hoTen || stu.hoten || '',
       maPhuHuynh: stu.maPhuHuynh ?? stu.maphuhuynh ?? '',
-      ngaysinh: stu.ngaySinh || stu.ngaysinh || '2015-01-01',
-      gioitinh: stu.gioiTinh || stu.gioitinh || 'Nam',
-      lop: stu.lop || '1A',
-      hoancanh: stu.loaiHoTro || stu.moTa || stu.hoancanh || stu.mota || '',
+      ngaysinh: stu.ngaySinh || stu.ngaysinh || '',
+      gioitinh: String(stu.gioiTinh || stu.gioitinh || '').toUpperCase(),
+      lop: stu.lop || '',
+      loaiHoTro: stu.loaiHoTro || '',
+      moTa: stu.moTa || '',
     });
     setFormErrors({});
     setModalType('edit');
@@ -133,7 +145,9 @@ const StudentManagement = () => {
   };
 
   // Lấy danh sách lớp duy nhất
-  const uniqueClasses = Array.from(new Set(students.map((s) => s.lop))).filter(Boolean);
+  const uniqueClasses = useMemo(() => getClasses(allStudents), [allStudents]);
+  const students = useMemo(() => filterStudents(allStudents, search, filterClass),
+    [allStudents, search, filterClass]);
 
   const columns = [
     { key: '_stt', title: 'STT', width: 56 },
@@ -154,6 +168,7 @@ const StudentManagement = () => {
       width: 90,
       align: 'center',
       render: (v) => {
+        if (v === 'KHAC') return 'Khác';
         const isFemale = /^(nữ|nu)$/i.test(String(v || '').trim());
         return (
           <span className={`gioitinh-tag ${isFemale ? 'gioitinh-tag--nu' : 'gioitinh-tag--nam'}`}>
@@ -167,25 +182,7 @@ const StudentManagement = () => {
     {
       key: 'hoancanh',
       title: 'Hoàn cảnh / Khuyết tật',
-      render: (_, row) => <span className="stu-condition">{row.hoancanh || row.mota || '—'}</span>,
-    },
-    {
-      key: 'trangthai',
-      title: 'Trạng thái',
-      width: 120,
-      render: (v) => {
-        const st = String(v || 'DANGHOC').toUpperCase();
-        const label =
-          st === 'DANGHOC' ? 'Đang học'
-          : st === 'DATOTNGHIEP' ? 'Đã tốt nghiệp'
-          : st === 'TAMNGHI' ? 'Tạm nghỉ'
-          : 'Nghỉ học';
-        return (
-          <span className={`stu-status-badge stu-status-badge--${st.toLowerCase()}`}>
-            {label}
-          </span>
-        );
-      },
+      render: (_, row) => <span className="stu-condition">{row.moTa || row.loaiHoTro || '—'}</span>,
     },
     {
       key: 'action',
@@ -204,7 +201,13 @@ const StudentManagement = () => {
     },
   ];
 
-  const dataWithStt = students.map((s, idx) => ({ ...s, _stt: idx + 1 }));
+  const [requestedPage, setPage] = useState(1);
+  const totalPages = Math.ceil(students.length / 10);
+  const page = Math.min(requestedPage, totalPages || 1);
+  const offset = (page - 1) * 10;
+  const dataWithStt = students.slice(offset, offset + 10).map((row, i) => ({
+    ...row, _stt: offset + i + 1,
+  }));
 
   return (
     <div className="student-management">
@@ -228,23 +231,28 @@ const StudentManagement = () => {
         <div className="stu-search-wrap">
           <FiSearch className="stu-search-icon" />
           <input
-            className="stu-search"
+            className="stu-search" aria-label="Tìm học sinh"
             placeholder="Tìm kiếm theo tên học sinh, hoàn cảnh..."
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => { setPage(1); setSearch(e.target.value); }}
           />
         </div>
-        <select className="stu-select" value={filterClass} onChange={(e) => setFilterClass(e.target.value)}>
+        <select aria-label="Lọc theo lớp" className="stu-select" value={filterClass} onChange={(e) => { setPage(1); setFilterClass(e.target.value); }}>
           <option value="">Tất cả các lớp</option>
           {uniqueClasses.map((cls) => (
             <option key={cls} value={cls}>Lớp {cls}</option>
           ))}
         </select>
-        <div className="stu-count-tag">Tổng cộng: {students.length} học sinh</div>
+        <div aria-live="polite" className="stu-count-tag">{loadFailed ? 'Chưa tải được dữ liệu' : loading ? 'Đang tải…' : `Tổng cộng: ${students.length} học sinh`}</div>
       </div>
 
       {/* Table */}
       <div className="stu-table-card">
+        {loadFailed ? (
+          <div role="alert">
+            Không tải được danh sách học sinh. <Button variant="outline" onClick={fetchStudents}>Thử lại</Button>
+          </div>
+        ) : <>
         <Table
           columns={columns}
           data={dataWithStt}
@@ -253,6 +261,8 @@ const StudentManagement = () => {
           emptyTitle="Chưa có học sinh nào"
           emptyDescription="Không tìm thấy hồ sơ học sinh phù hợp với bộ lọc."
         />
+        <Pagination page={page} totalPages={totalPages} onChange={setPage} />
+        </>}
       </div>
 
       {/* Modal Add / Edit */}
@@ -300,8 +310,9 @@ const StudentManagement = () => {
                 value={form.gioitinh}
                 onChange={(e) => setForm({ ...form, gioitinh: e.target.value })}
               >
-                <option value="Nam">Nam</option>
-                <option value="Nu">Nữ</option>
+                <option value="NAM">Nam</option>
+                <option value="NU">Nữ</option>
+                <option value="KHAC">Khác</option>
               </select>
             </div>
           </div>
@@ -333,26 +344,22 @@ const StudentManagement = () => {
           </div>
 
           <div className="stu-form-group">
-            <label>Hoàn cảnh / Loại khuyết tật</label>
+            <label htmlFor="student-support">Loại hỗ trợ</label>
+            <input id="student-support" type="text" maxLength={100} value={form.loaiHoTro}
+              onChange={e => setForm({ ...form, loaiHoTro: e.target.value })} />
+          </div>
+
+          <div className="stu-form-group">
+            <label htmlFor="student-description">Hoàn cảnh / Mô tả</label>
             <textarea
               rows={3}
-              value={form.hoancanh}
-              onChange={(e) => setForm({ ...form, hoancanh: e.target.value })}
+              id="student-description" value={form.moTa}
+              onChange={(e) => setForm({ ...form, moTa: e.target.value })}
               placeholder="VD: Khiếm thị hoàn toàn, gia đình hộ nghèo, có năng khiếu âm nhạc..."
             />
           </div>
 
-          <div className="stu-form-group">
-            <label>Trạng thái học tập</label>
-            <select
-              value={String(form.trangthai || 'DANGHOC').toUpperCase()}
-              onChange={(e) => setForm({ ...form, trangthai: e.target.value })}
-            >
-              <option value="DANGHOC">Đang học</option>
-              <option value="DATOTNGHIEP">Đã tốt nghiệp</option>
-              <option value="NGHIHOC">Nghỉ học</option>
-            </select>
-          </div>
+
         </div>
       </Modal>
 

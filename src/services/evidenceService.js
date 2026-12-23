@@ -77,6 +77,10 @@ export const createEvidence = async (data) => {
 
 export const uploadEvidence = createEvidence;
 
+export async function uploadEvidences(formData) {
+  return unwrap(await api.post('/fundraiser/evidences/uploads', formData));
+}
+
 /**
  * Cán bộ cập nhật toàn bộ thông tin minh chứng (file, đường dẫn, mô tả, loại tài liệu, bài đăng, đợt phân bổ)
  * Trường nào không truyền sẽ giữ nguyên giá trị cũ trong DB.

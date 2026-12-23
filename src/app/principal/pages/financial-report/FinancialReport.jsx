@@ -18,6 +18,17 @@ const formatCurrency = (n) => {
 
 const formatFull = (n) => (n != null ? Number(n).toLocaleString('vi-VN') + ' ₫' : '0 ₫');
 
+const KpiCard = ({ loading, icon, label, value, sub, color }) => (
+  <div className="fr-kpi" style={{ '--kpi-color': color }}>
+    <div className="fr-kpi__icon">{icon}</div>
+    <div className="fr-kpi__body">
+      <div className="fr-kpi__label">{label}</div>
+      <div className="fr-kpi__value">{loading ? '...' : value}</div>
+      {sub && <div className="fr-kpi__sub">{sub}</div>}
+    </div>
+  </div>
+);
+
 const FinancialReport = () => {
   const { addToast } = useNotification();
   const [report, setReport] = useState(null);
@@ -64,19 +75,18 @@ const FinancialReport = () => {
     },
   ];
 
-  const KpiCard = ({ icon, label, value, sub, color }) => (
-    <div className="fr-kpi" style={{ '--kpi-color': color }}>
-      <div className="fr-kpi__icon">{icon}</div>
-      <div className="fr-kpi__body">
-        <div className="fr-kpi__label">{label}</div>
-        <div className="fr-kpi__value">{loading ? '...' : value}</div>
-        {sub && <div className="fr-kpi__sub">{sub}</div>}
-      </div>
-    </div>
-  );
+
+
+  if (!loading && (!report || [report.tongTienQuyenGop, report.tongTienGiaiNgan, report.soDuQuyHienTai]
+    .some(value => value == null || !Number.isFinite(Number(value))))) {
+    return <div role="alert">Chưa đủ dữ liệu báo cáo. <button onClick={() => window.location.reload()}>Thử lại</button></div>;
+  }
 
   return (
     <div className="financial-report">
+      {report?.chiChuaXacDinhKy > 0 && (
+        <p role="status">Tổng chi gồm {formatFull(report.chiChuaXacDinhKy)} chưa xác định kỳ. Bảng và biểu đồ tháng chỉ tính các khoản đã xác định kỳ.</p>
+      )}
       <div className="fr-header">
         <div>
           <h1>Báo cáo tài chính tổng hợp</h1>
@@ -86,6 +96,7 @@ const FinancialReport = () => {
 
       <div className="fr-kpis">
         <KpiCard
+          loading={loading}
           icon={<FiTrendingUp />}
           label="Tổng tiền quyên góp"
           value={formatFull(totalDonated)}
@@ -93,6 +104,7 @@ const FinancialReport = () => {
           color="#3730A3"
         />
         <KpiCard
+          loading={loading}
           icon={<FiTrendingDown />}
           label="Tổng tiền giải ngân"
           value={formatFull(totalDistributed)}
@@ -100,6 +112,7 @@ const FinancialReport = () => {
           color="#4361ee"
         />
         <KpiCard
+          loading={loading}
           icon={<FiDollarSign />}
           label="Số dư quỹ hiện tại"
           value={formatFull(balance)}
@@ -107,6 +120,7 @@ const FinancialReport = () => {
           color="#7209b7"
         />
         <KpiCard
+          loading={loading}
           icon={<FiUsers />}
           label="Học sinh nhận hỗ trợ"
           value={`${totalStudentsSupported} em`}

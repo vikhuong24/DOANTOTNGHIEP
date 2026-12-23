@@ -27,6 +27,7 @@ const ProgressBar = ({
           className="progress-bar"
           style={{ width: `${clamped}%`, background: barColor, transition: 'width 0.6s ease' }}
           role="progressbar"
+          aria-label="Tiến độ gây quỹ"
           aria-valuenow={clamped}
           aria-valuemin={0}
           aria-valuemax={100}

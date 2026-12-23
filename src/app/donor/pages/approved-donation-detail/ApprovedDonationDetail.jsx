@@ -1,5 +1,5 @@
 // ApprovedDonationDetail: Chi tiết đăng ký tài trợ đã duyệt, thông tin chuyển khoản & tải minh chứng thanh toán
-import { useState, useEffect } from 'react';
+import { useCallback, useRef, useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
   FiArrowLeft,
@@ -41,26 +41,34 @@ const ApprovedDonationDetail = () => {
   const [submitting, setSubmitting] = useState(false);
   const [errors, setErrors] = useState({});
 
-  const fetchDetail = async () => {
+  const latestRequest = useRef(0);
+  const fetchDetail = useCallback(async () => {
+    const request = ++latestRequest.current;
     try {
       setLoading(true);
       setErrorMsg('');
       const data = await getDonorDonationDetail(id);
+      if (request !== latestRequest.current) return;
       setDetail(data);
+      setAnhGiaoDich('');
+      setAnhPreview('');
+      setGhiChu('');
+      setErrors({});
       if (data?.anhGiaoDich) {
         setAnhGiaoDich(data.rawAnhGiaoDich || data.anhGiaoDich);
         setAnhPreview(formatImageUrl(data.anhGiaoDich));
       }
     } catch (err) {
+      if (request !== latestRequest.current) return;
       setErrorMsg(err?.response?.data?.message || err?.message || 'Không thể tải chi tiết đăng ký tài trợ.');
     } finally {
-      setLoading(false);
+      if (request === latestRequest.current) setLoading(false);
     }
-  };
+  }, [id]);
 
   useEffect(() => {
     fetchDetail();
-  }, [id]);
+  }, [fetchDetail]);
 
   const handleCopy = (text, label) => {
     if (!text) return;

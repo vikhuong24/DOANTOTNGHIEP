@@ -1,3 +1,4 @@
+import Pagination from '../../../../components/Pagination/Pagination';
 import { useState, useEffect, useCallback } from 'react';
 import { FiEdit2, FiLock, FiUnlock, FiPlus, FiSearch, FiX, FiEye } from 'react-icons/fi';
 import Table from '../../../../components/Table/Table';
@@ -23,7 +24,7 @@ const EMPTY_FORM = {
   sdt: '',
   tendangnhap: '',
   matkhau: '',
-  maVaiTro: 4,
+  maVaiTro: '',
   diachi: '',
   trangthai: 'HOATDONG',
 };
@@ -150,11 +151,12 @@ const UserManagement = () => {
   }, [search, filterRole, filterStatus, addToast]);
 
   useEffect(() => { fetchUsers(); }, [fetchUsers]);
-  useEffect(() => { getRoles().then(setRoles); }, []);
+  useEffect(() => { getRoles().then(setRoles).catch(() => addToast('Không tải được vai trò. Vui lòng tải lại trang.', 'error')); }, [addToast]);
 
   const openAdd = () => {
+    if (!roles.length) return addToast('Chưa tải được vai trò', 'error');
     setSelectedUser(null);
-    setForm({ ...EMPTY_FORM, maVaiTro: roles[0]?.maVaiTro || 4 });
+    setForm({ ...EMPTY_FORM, maVaiTro: roles[0]?.maVaiTro || '' });
     setFormErrors({});
     setModalType('add');
   };
@@ -171,6 +173,7 @@ const UserManagement = () => {
   };
 
   const openEdit = (u) => {
+    if (!roles.length) return addToast('Chưa tải được vai trò', 'error');
     setSelectedUser(u);
     setForm({
       hoten: u.hoten || '',
@@ -178,7 +181,7 @@ const UserManagement = () => {
       sdt: u.sdt || '',
       tendangnhap: u.tendangnhap || '',
       matkhau: '',
-      maVaiTro: u.maVaiTro || 4,
+      maVaiTro: u.maVaiTro || '',
       diachi: u.diachi || '',
       trangthai: String(u.trangthai || 'HOATDONG').toUpperCase(),
     });
@@ -269,7 +272,13 @@ const UserManagement = () => {
     return '';
   };
 
-  const dataWithStt = users.map((u, i) => ({ ...u, _stt: i + 1 }));
+  const [requestedPage, setPage] = useState(1);
+  const totalPages = Math.ceil(users.length / 10);
+  const page = Math.min(requestedPage, totalPages || 1);
+  const offset = (page - 1) * 10;
+  const dataWithStt = users.slice(offset, offset + 10).map((row, i) => ({
+    ...row, _stt: offset + i + 1,
+  }));
 
   const columns = [
     { key: '_stt', title: 'STT', width: 56 },
@@ -339,15 +348,15 @@ const UserManagement = () => {
             className="um-search"
             placeholder="Tìm kiếm tên, email, tên đăng nhập, SĐT..."
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => { setPage(1); setSearch(e.target.value); }}
           />
           {search && <button className="um-clear" onClick={() => setSearch('')}><FiX /></button>}
         </div>
-        <select className="um-select" value={filterRole} onChange={(e) => setFilterRole(e.target.value)}>
+        <select className="um-select" value={filterRole} onChange={(e) => { setPage(1); setFilterRole(e.target.value); }}>
           <option value="">Tất cả vai trò</option>
           {roles.map((r) => <option key={r.maVaiTro} value={r.maVaiTro}>{r.tenVaiTro}</option>)}
         </select>
-        <select className="um-select" value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)}>
+        <select className="um-select" value={filterStatus} onChange={(e) => { setPage(1); setFilterStatus(e.target.value); }}>
           {TRANGTHAI_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
         </select>
       </div>
@@ -361,6 +370,7 @@ const UserManagement = () => {
           emptyTitle="Không có người dùng"
           emptyDescription="Không tìm thấy người dùng nào phù hợp."
         />
+        <Pagination page={page} totalPages={totalPages} onChange={setPage} />
       </div>
 
       {/* Detail Modal */}

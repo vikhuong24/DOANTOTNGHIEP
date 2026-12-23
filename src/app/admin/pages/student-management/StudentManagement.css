@@ -119,29 +119,6 @@
   overflow: hidden;
 }
 
-.stu-status-badge {
-  display: inline-block;
-  padding: 0.2em 0.65em;
-  border-radius: 100px;
-  font-size: 0.75rem;
-  font-weight: 700;
-}
-
-.stu-status-badge--danghoc {
-  background: #e8f5e9;
-  color: #2e7d32;
-}
-
-.stu-status-badge--datotnghiep {
-  background: #e3f2fd;
-  color: #1565c0;
-}
-
-.stu-status-badge--nghihoc {
-  background: #ffebee;
-  color: #c62828;
-}
-
 .stu-actions {
   display: flex;
   gap: 0.375rem;

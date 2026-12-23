@@ -13,7 +13,6 @@ import './Header.css';
 // Điều hướng theo role (đồng nhất tên gọi với Sidebar trên tất cả tác nhân)
 const NAV_BY_ROLE = {
   [ROLES.GUEST]: [
-    { label: 'Trang chủ', to: '/campaigns' },
     { label: 'Chiến dịch', to: '/campaigns' },
     { label: 'Sao kê', to: '/statement' },
     { label: 'Học sinh', to: '/students' },
@@ -44,7 +43,7 @@ const NAV_BY_ROLE = {
     { label: 'Duyệt đề xuất', to: '/fundraiser/proposal-approval' },
     { label: 'Duyệt tài trợ', to: '/fundraiser/sponsor-approval' },
     { label: 'Xác nhận tiếp nhận', to: '/fundraiser/donation-confirm' },
-    { label: 'Phân bổ học bổng', to: '/fundraiser/scholarship-distribution' },
+    { label: 'Phân bổ kinh phí', to: '/fundraiser/scholarship-distribution' },
     { label: 'Tiến độ giải ngân', to: '/fundraiser/disbursement-progress' },
   ],
   fundraiser: [
@@ -53,7 +52,7 @@ const NAV_BY_ROLE = {
     { label: 'Duyệt đề xuất', to: '/fundraiser/proposal-approval' },
     { label: 'Duyệt tài trợ', to: '/fundraiser/sponsor-approval' },
     { label: 'Xác nhận tiếp nhận', to: '/fundraiser/donation-confirm' },
-    { label: 'Phân bổ học bổng', to: '/fundraiser/scholarship-distribution' },
+    { label: 'Phân bổ kinh phí', to: '/fundraiser/scholarship-distribution' },
     { label: 'Tiến độ giải ngân', to: '/fundraiser/disbursement-progress' },
   ],
   [ROLES.PRINCIPAL]: [
@@ -82,7 +81,6 @@ const NAV_BY_ROLE = {
   ],
   // Fallback slug
   guest: [
-    { label: 'Trang chủ', to: '/campaigns' },
     { label: 'Chiến dịch', to: '/campaigns' },
     { label: 'Sao kê', to: '/statement' },
     { label: 'Học sinh', to: '/students' },
@@ -421,7 +419,7 @@ const Header = () => {
           <button
             className="header-mobile-btn"
             onClick={() => setMobileOpen((p) => !p)}
-            aria-label="Menu"
+            aria-label="Menu" aria-expanded={mobileOpen}
           >
             {mobileOpen ? <FiX /> : <FiMenu />}
           </button>

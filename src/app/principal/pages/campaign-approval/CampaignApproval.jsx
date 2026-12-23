@@ -11,8 +11,8 @@ import './CampaignApproval.css';
 
 const STATUS_TABS = [
   { label: 'Chờ duyệt', value: 'CHODUYET' },
-  { label: 'Đã duyệt (phiên này)', value: 'DADUYET' },
-  { label: 'Từ chối (phiên này)', value: 'TUCHOI' },
+  { label: 'Đã duyệt', value: 'DADUYET' },
+  { label: 'Từ chối', value: 'TUCHOI' },
   { label: 'Tất cả', value: 'ALL' },
 ];
 

@@ -92,7 +92,7 @@ const MENU_BY_ROLE = {
       group: 'Phân bổ học sinh',
       items: [
         { label: 'Danh mục học sinh', to: '/fundraiser/students', icon: <FiUsers /> },
-        { label: 'Phân bổ học bổng', to: '/fundraiser/scholarship-distribution', icon: <FiUsers /> },
+        { label: 'Phân bổ kinh phí', to: '/fundraiser/scholarship-distribution', icon: <FiUsers /> },
         { label: 'Phân bổ đồ dùng', to: '/fundraiser/supplies-distribution', icon: <FiBookOpen /> },
       ],
     },
@@ -126,7 +126,7 @@ const MENU_BY_ROLE = {
       group: 'Phân bổ học sinh',
       items: [
         { label: 'Danh mục học sinh', to: '/fundraiser/students', icon: <FiUsers /> },
-        { label: 'Phân bổ học bổng', to: '/fundraiser/scholarship-distribution', icon: <FiUsers /> },
+        { label: 'Phân bổ kinh phí', to: '/fundraiser/scholarship-distribution', icon: <FiUsers /> },
         { label: 'Phân bổ đồ dùng', to: '/fundraiser/supplies-distribution', icon: <FiBookOpen /> },
       ],
     },

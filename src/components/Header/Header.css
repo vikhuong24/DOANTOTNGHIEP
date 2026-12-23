@@ -196,7 +196,7 @@
 
 .header-user-role {
   font-size: 0.7rem;
-  color: #888;
+  color: #626262;
 }
 
 /* Dropdown */
@@ -284,4 +284,13 @@
   .header-logo-sub {
     display: none;
   }
+}
+
+@media (max-width: 768px) {
+  .header-inner { gap: 8px; padding-inline: 12px; }
+  .header-logo { flex-shrink: 1; }
+  .header-logo, .header-logo-text { min-width: 0; }
+  .header-logo-name { white-space: normal; overflow-wrap: anywhere; font-size: 13px; }
+  .header-actions > .flex, .header-user-name-row, .header-user-role { display: none !important; }
+  .header-mobile-drawer { max-height: 75dvh; overflow-y: auto; }
 }

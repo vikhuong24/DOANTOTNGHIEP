@@ -118,6 +118,7 @@ const RolePermission = () => {
                         <label className="rp-checkbox">
                           <input
                             type="checkbox"
+                            aria-label={feat.label + " – " + role.code}
                             checked={feat.roles.includes(role.code)}
                             disabled
                             readOnly

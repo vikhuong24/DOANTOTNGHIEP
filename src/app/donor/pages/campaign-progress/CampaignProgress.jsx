@@ -1,8 +1,9 @@
+import { showUnavailableImage } from '../../../../utils/imageFallback';
 // CampaignProgress: Danh sách dự án Nhà hảo tâm đã tài trợ và tiến trình giải ngân/minh chứng
 // Kết nối trực tiếp API Backend Spring Boot: GET /donor/campaigns/progress & GET /donor/donations/history
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { FiCheckCircle, FiClock, FiFileText, FiImage, FiExternalLink, FiHeart } from 'react-icons/fi';
+import { FiFileText, FiExternalLink, FiHeart } from 'react-icons/fi';
 import Card from '../../../../components/Card/Card';
 import ProgressBar from '../../../../components/ProgressBar/ProgressBar';
 import Modal from '../../../../components/Modal/Modal';
@@ -249,10 +250,7 @@ const CampaignProgress = () => {
                           <img
                             src={evi.duongDanTep || DEFAULT_FALLBACK_IMAGE}
                             alt={evi.moTa}
-                            onError={(e) => {
-                              e.currentTarget.onerror = null;
-                              e.currentTarget.src = DEFAULT_FALLBACK_IMAGE;
-                            }}
+                            onError={showUnavailableImage}
                           />
                         )}
                       </div>

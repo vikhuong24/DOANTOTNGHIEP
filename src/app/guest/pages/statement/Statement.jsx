@@ -1,8 +1,10 @@
+import { showUnavailableImage } from '../../../../utils/imageFallback';
+import { statementTotal } from '../../../../utils/statementTotal';
 // Statement: Bảng sao kê thu - chi minh bạch và minh chứng giải ngân công khai
 // Kết nối API Backend Spring Boot:
 // - Khoản thu: GET /guest/statements
-// - Khoản chi & minh chứng: GET /guest/distributions (kèm fallback công khai từ GET /guest/campaigns/{id})
-import { useState, useEffect, useCallback, useMemo } from 'react';
+// - Khoản chi & minh chứng: GET /guest/distributions
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import {
   FiArrowDownLeft,
@@ -14,7 +16,6 @@ import {
   FiExternalLink,
   FiCalendar,
   FiUsers,
-  FiInfo,
   FiX,
 } from 'react-icons/fi';
 import Loading from '../../../../components/Loading/Loading';
@@ -57,7 +58,6 @@ const isPdfUrl = (url) => typeof url === 'string' && url.toLowerCase().endsWith(
 const Statement = () => {
   const [activeTab, setActiveTab] = useState('income'); // 'income' | 'disbursement'
   const [campaigns, setCampaigns] = useState([]);
-  const [campaignsLoaded, setCampaignsLoaded] = useState(false);
 
   // Khoản thu (Donations)
   const [donations, setDonations] = useState([]);
@@ -79,7 +79,6 @@ const Statement = () => {
   const [disbursementTotalElements, setDisbursementTotalElements] = useState(0);
   const [totalDisbursed, setTotalDisbursed] = useState(0);
   const [totalEvidencesCount, setTotalEvidencesCount] = useState(0);
-  const [disbursementSource, setDisbursementSource] = useState('api');
 
   // Bộ lọc dùng chung cho cả 2 tab
   const [selectedCampaign, setSelectedCampaign] = useState('');
@@ -97,19 +96,26 @@ const Statement = () => {
   useEffect(() => {
     const fetchCampaigns = async () => {
       try {
-        const res = await getAllCampaigns({ size: 100 });
-        setCampaigns(res.items || res.data || []);
+        const first = await getAllCampaigns({ page: 0, size: 100 });
+        const list = [...first.items];
+        for (let page = 1; page < first.totalPages; page++) {
+          const next = await getAllCampaigns({ page, size: 100 });
+          list.push(...next.items);
+        }
+        setCampaigns(list);
       } catch (err) {
         console.error('Lỗi khi tải danh sách chiến dịch cho bộ lọc sao kê:', err);
-      } finally {
-        setCampaignsLoaded(true);
+
       }
     };
     fetchCampaigns();
   }, []);
 
   // 2. Tải danh sách sao kê khoản thu từ Backend
+  const incomeSeq = useRef(0);
+  const expenseSeq = useRef(0);
   const fetchIncomeStatements = useCallback(async (campaignId, from, to, page, size) => {
+    const request = ++incomeSeq.current;
     try {
       setIncomeLoading(true);
       setIncomeError(null);
@@ -121,29 +127,28 @@ const Statement = () => {
         size,
       });
 
+      if (request !== incomeSeq.current) return;
       const items = res.items || res.data || [];
       setDonations(items);
       setIncomeTotalPages(res.totalPages || 1);
       setIncomeTotalElements(res.totalElements ?? res.total ?? items.length);
-      setTotalIncome(
-        res.totalAmount !== null && res.totalAmount !== undefined
-          ? Number(res.totalAmount)
-          : items.reduce((sum, d) => sum + (d.soTienTt || 0), 0)
-      );
+      setTotalIncome(statementTotal(res.totalAmount));
     } catch (err) {
+      if (request !== incomeSeq.current) return;
       console.error('Lỗi tải bảng sao kê khoản thu:', err);
       setIncomeError(err?.message || 'Không thể tải dữ liệu sao kê khoản thu từ máy chủ');
       setDonations([]);
       setIncomeTotalElements(0);
       setTotalIncome(0);
     } finally {
-      setIncomeLoading(false);
+      if (request === incomeSeq.current) setIncomeLoading(false);
     }
   }, []);
 
   // 3. Tải danh sách khoản chi / đợt trao tặng kèm minh chứng công khai
   const fetchDisbursementStatements = useCallback(
-    async (campaignId, from, to, page, size, campaignList) => {
+    async (campaignId, from, to, page, size) => {
+      const request = ++expenseSeq.current;
       try {
         setDisbursementLoading(true);
         setDisbursementError(null);
@@ -153,25 +158,21 @@ const Statement = () => {
           toDate: to || undefined,
           page: page - 1,
           size,
-          campaigns: campaignList,
         });
 
+        if (request !== expenseSeq.current) return;
         const items = res.items || res.data || [];
         setDisbursements(items);
         setDisbursementTotalPages(res.totalPages || 1);
         setDisbursementTotalElements(res.totalElements ?? res.total ?? items.length);
-        setTotalDisbursed(
-          res.totalAmount !== null && res.totalAmount !== undefined
-            ? Number(res.totalAmount)
-            : items.reduce((sum, d) => sum + (d.tongTien || 0), 0)
-        );
+        setTotalDisbursed(statementTotal(res.totalAmount));
         setTotalEvidencesCount(
           res.totalEvidences !== null && res.totalEvidences !== undefined
             ? Number(res.totalEvidences)
             : items.reduce((sum, item) => sum + (item.danhSachMinhChung?.length || 0), 0)
         );
-        setDisbursementSource(res.source || 'api');
       } catch (err) {
+        if (request !== expenseSeq.current) return;
         console.error('Lỗi tải bảng sao kê khoản chi:', err);
         setDisbursementError(
           err?.message || 'Không thể tải dữ liệu khoản chi & minh chứng từ máy chủ'
@@ -181,7 +182,7 @@ const Statement = () => {
         setTotalDisbursed(0);
         setTotalEvidencesCount(0);
       } finally {
-        setDisbursementLoading(false);
+        if (request === expenseSeq.current) setDisbursementLoading(false);
       }
     },
     []
@@ -192,18 +193,14 @@ const Statement = () => {
   }, [fetchIncomeStatements, selectedCampaign, fromDate, toDate, incomePage, incomePageSize]);
 
   useEffect(() => {
-    if (!campaignsLoaded) return;
     fetchDisbursementStatements(
       selectedCampaign,
       fromDate,
       toDate,
       disbursementPage,
-      disbursementPageSize,
-      campaigns
+      disbursementPageSize
     );
   }, [
-    campaignsLoaded,
-    campaigns,
     fetchDisbursementStatements,
     selectedCampaign,
     fromDate,
@@ -228,13 +225,13 @@ const Statement = () => {
       value: 'income',
       label: 'Khoản nhận (Thu)',
       icon: <FiArrowDownLeft />,
-      badge: incomeTotalElements,
+      badge: incomeError ? null : incomeTotalElements,
     },
     {
       value: 'disbursement',
       label: 'Khoản chi & Trao tặng',
       icon: <FiArrowUpRight />,
-      badge: disbursementTotalElements,
+      badge: disbursementError ? null : disbursementTotalElements,
     },
   ];
 
@@ -335,6 +332,7 @@ const Statement = () => {
       </div>
 
       {/* 3 Thẻ tổng quan Thu - Chi - Số dư */}
+      <p role="note">Khoản chi thiếu ngày nhận hoặc có ngày nhận trùng thời điểm dự kiến được tính vào tổng toàn kỳ, không tính khi lọc ngày.</p>
       <div className="statement-summary-grid">
         <div className="statement-summary-card statement-summary-card--income">
           <div className="statement-summary-head">
@@ -344,10 +342,10 @@ const Statement = () => {
             </span>
           </div>
           <div className="statement-summary-value statement-summary-value--income">
-            {incomeLoading ? '...' : formatCurrency(totalIncome)}
+            {incomeLoading ? '...' : incomeError ? 'Chưa đủ dữ liệu' : formatCurrency(totalIncome)}
           </div>
           <div className="statement-summary-sub">
-            {incomeTotalElements} lượt đóng góp đã xác nhận vào quỹ
+            {!incomeError && !incomeLoading && <> {incomeTotalElements} lượt đóng góp đã xác nhận vào quỹ</>}
           </div>
         </div>
 
@@ -359,17 +357,17 @@ const Statement = () => {
             </span>
           </div>
           <div className="statement-summary-value statement-summary-value--expense">
-            {disbursementLoading ? '...' : formatCurrency(totalDisbursed)}
+            {disbursementLoading ? '...' : disbursementError ? 'Chưa đủ dữ liệu' : formatCurrency(totalDisbursed)}
           </div>
           <div className="statement-summary-sub">
-            {disbursementTotalElements} đợt giải ngân • {totalEvidencesCount} tài liệu minh chứng
+            {!disbursementError && !disbursementLoading && <>{disbursementTotalElements} đợt giải ngân • {totalEvidencesCount} tài liệu minh chứng trên trang này</>}
           </div>
         </div>
 
         <div className="statement-summary-card statement-summary-card--balance">
           <div className="statement-summary-head">
             <span className="statement-summary-label">
-              {hasDateFilter ? 'Chênh lệch trong kỳ' : 'Số dư quỹ hiện còn'}
+              {hasDateFilter ? 'Chênh lệch trong kỳ' : 'Số dư sau thực chi'}
             </span>
             <span className="statement-summary-icon statement-summary-icon--balance">
               <FiShield size={18} />
@@ -378,12 +376,12 @@ const Statement = () => {
           <div className="statement-summary-value statement-summary-value--balance">
             {incomeLoading || disbursementLoading
               ? '...'
-              : formatCurrency(hasDateFilter ? balanceAmount : Math.max(0, balanceAmount))}
+              : incomeError || disbursementError ? 'Chưa đủ dữ liệu' : formatCurrency(balanceAmount)}
           </div>
           <div className="statement-summary-sub">
             {hasDateFilter
               ? 'Tổng thu trừ tổng chi theo khoảng ngày đã chọn'
-              : 'Kinh phí sẵn sàng cho các đợt trao tặng tiếp theo'}
+              : 'Tổng thu trừ thực chi, chưa trừ các khoản giữ chỗ'}
           </div>
         </div>
       </div>
@@ -529,14 +527,7 @@ const Statement = () => {
       {/* Tab 2: Khoản chi & Trao tặng (Giải ngân & Minh chứng công khai) */}
       {activeTab === 'disbursement' && (
         <div className="statement-table-card">
-          {disbursementSource === 'campaign_fallback' && !disbursementLoading && disbursements.length > 0 && (
-            <div className="statement-fallback-notice">
-              <FiInfo size={16} />
-              <span>
-                Đang hiển thị các đợt phân bổ và minh chứng công khai từ dữ liệu chiến dịch. Nhấn <strong>Xem minh chứng</strong> để kiểm tra hóa đơn, biên bản và hình ảnh trao tặng.
-              </span>
-            </div>
-          )}
+
 
           {disbursementLoading ? (
             <div className="statement-loading-wrap">
@@ -553,8 +544,7 @@ const Statement = () => {
                   fromDate,
                   toDate,
                   disbursementPage,
-                  disbursementPageSize,
-                  campaigns
+                  disbursementPageSize
                 )
               }
             />
@@ -596,7 +586,7 @@ const Statement = () => {
                             {(disbursementPage - 1) * disbursementPageSize + idx + 1}
                           </td>
                           <td>
-                            {item.ngayTrao ? formatDate(item.ngayTrao) : 'Đang cập nhật'}
+                            {item.ngayTrao ? formatDate(item.ngayTrao) : 'Chưa xác định kỳ'}
                           </td>
                           <td>
                             <div className="statement-disb-title">
@@ -656,10 +646,7 @@ const Statement = () => {
                                       alt={img.moTa || 'Minh chứng'}
                                       className="statement-proof-mini-thumb"
                                       onClick={() => handleOpenEvidenceModal(item)}
-                                      onError={(e) => {
-                                        e.currentTarget.onerror = null;
-                                        e.currentTarget.src = DEFAULT_FALLBACK_IMAGE;
-                                      }}
+                                      onError={showUnavailableImage}
                                     />
                                   ))}
                                 </div>
@@ -923,10 +910,7 @@ const Statement = () => {
                             <img
                               src={evi.duongDanTep || DEFAULT_FALLBACK_IMAGE}
                               alt={evi.moTa || 'Minh chứng công khai'}
-                              onError={(e) => {
-                                e.currentTarget.onerror = null;
-                                e.currentTarget.src = DEFAULT_FALLBACK_IMAGE;
-                              }}
+                              onError={showUnavailableImage}
                             />
                           )}
                         </div>

@@ -1,6 +1,6 @@
 // Trang Gửi và Theo dõi phản hồi sai lệch cho Phụ huynh
 // Kết nối trực tiếp API Backend Spring Boot: GET /parent/feedbacks & POST /parent/feedbacks
-import { useState, useEffect } from 'react';
+import { useCallback, useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { getParentStudents } from '../../../../services/studentService';
 import { getParentFeedbacks, createParentFeedback } from '../../../../services/feedbackService';
@@ -47,7 +47,7 @@ const Feedback = () => {
 
   const [errors, setErrors] = useState({});
 
-  const fetchData = async () => {
+  const fetchData = useCallback(async () => {
     try {
       setLoading(true);
       const [studentList, fbList] = await Promise.all([
@@ -57,10 +57,10 @@ const Feedback = () => {
       setStudents(studentList || []);
       setFeedbacks(fbList || []);
 
-      if (!formData.maHocSinh && studentList && studentList.length > 0) {
+      if (studentList?.length) {
         setFormData((prev) => ({
           ...prev,
-          maHocSinh: studentList[0].maHocSinh || studentList[0].mahocsinh,
+          maHocSinh: prev.maHocSinh || studentList[0].maHocSinh || studentList[0].mahocsinh,
         }));
       }
     } catch (err) {
@@ -69,11 +69,11 @@ const Feedback = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [addToast]);
 
   useEffect(() => {
     fetchData();
-  }, []);
+  }, [fetchData]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;

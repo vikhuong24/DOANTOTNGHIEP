@@ -77,7 +77,7 @@ const RegisterSponsor = () => {
     return () => {
       isMounted = false;
     };
-  }, [campaignIdParam]);
+  }, [campaignIdParam, addToast]);
 
   const isCampaignEnded =
     selectedCampaign &&

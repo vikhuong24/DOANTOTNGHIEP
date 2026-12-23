@@ -1,3 +1,4 @@
+import '../../../../components/ChatBox/ChatPage.css';
 // Trang Trợ lý AI giải đáp chính sách cho Phụ huynh (PHUHUYNH)
 import { useState, useRef, useEffect } from 'react';
 import { FiSend, FiCpu, FiUser, FiHelpCircle, FiTrash2, FiLock } from 'react-icons/fi';
@@ -29,7 +30,8 @@ const ChatAssistant = () => {
   const textareaRef = useRef(null);
 
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    const area = messagesEndRef.current?.parentElement;
+    if (area) area.scrollTop = area.scrollHeight;
   }, [messages, loading]);
 
   useEffect(() => {

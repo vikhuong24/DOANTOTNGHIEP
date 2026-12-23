@@ -1,6 +1,7 @@
+import { showUnavailableImage } from '../../../../utils/imageFallback';
 // Trang Gallery Minh chứng trao tặng cho Phụ huynh
 // Kết nối trực tiếp API Backend Spring Boot: GET /parent/students & GET /parent/students/{mahocsinh}/evidences
-import { useState, useEffect } from 'react';
+import { useCallback, useRef, useState, useEffect } from 'react';
 import { getParentStudents } from '../../../../services/studentService';
 import { getParentEvidences } from '../../../../services/evidenceService';
 import Card from '../../../../components/Card/Card';
@@ -44,27 +45,31 @@ const DonationEvidence = () => {
     fetchStudents();
   }, []);
 
-  const fetchEvidences = async (studentId) => {
+  const latestRequest = useRef(0);
+  const fetchEvidences = useCallback(async (studentId) => {
     if (!studentId) return;
+    const request = ++latestRequest.current;
     try {
       setLoadingEvidences(true);
       setError(null);
       const list = await getParentEvidences(studentId);
+      if (request !== latestRequest.current) return;
       setEvidences(list || []);
     } catch (err) {
+      if (request !== latestRequest.current) return;
       console.error('Lỗi khi tải minh chứng:', err);
       setError(err?.message || 'Không thể tải danh sách minh chứng của học sinh.');
       setEvidences([]);
     } finally {
-      setLoadingEvidences(false);
+      if (request === latestRequest.current) setLoadingEvidences(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     if (selectedStudentId) {
       fetchEvidences(selectedStudentId);
     }
-  }, [selectedStudentId]);
+  }, [selectedStudentId, fetchEvidences]);
 
   const filteredEvidences = evidences.filter((item) => {
     if (filterType === 'ALL') return true;
@@ -216,10 +221,7 @@ const DonationEvidence = () => {
                       alt={item.moTa || 'Minh chứng'}
                       className="evidence-card-img"
                       loading="lazy"
-                      onError={(e) => {
-                        e.currentTarget.onerror = null;
-                        e.currentTarget.src = DEFAULT_FALLBACK_IMAGE;
-                      }}
+                      onError={showUnavailableImage}
                     />
                   )}
                   <div className="evidence-hover-overlay">

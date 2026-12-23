@@ -1,3 +1,5 @@
+import { inputDate } from '../../../../utils/inputDate';
+import { showUnavailableImage } from '../../../../utils/imageFallback';
 // Trang Khởi tạo bài kêu gọi gây quỹ (Fundraiser) theo ERD mới
 // BẢNG TT_TAITRO: maBaiTaiTro, tieude, noidung, anhbia, muctieu, tongtienDaNhan, trangthai, maCanBo, maHieuTruong, ngaybatdau, ngaykethuc
 import { useState } from 'react';
@@ -26,14 +28,14 @@ const CampaignCreate = () => {
   const [uploadingCover, setUploadingCover] = useState(false);
   const [aiModalOpen, setAiModalOpen] = useState(false);
 
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState(() => ({
     tieude: '',
     noidung: '',
     anhbia: 'https://images.unsplash.com/photo-1577896851231-70ef18881754?w=800&auto=format&fit=crop&q=60',
     muctieu: 50000000,
-    ngaybatdau: new Date().toISOString().split('T')[0],
-    ngaykethuc: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
-  });
+    ngaybatdau: inputDate(),
+    ngaykethuc: inputDate(30),
+  }));
 
   const [errors, setErrors] = useState({});
 
@@ -269,9 +271,7 @@ const CampaignCreate = () => {
                 <img
                   src={formatImageUrl(formData.anhbia, 'https://placehold.co/600x400?text=Chua+co+anh')}
                   alt="Ảnh bìa"
-                  onError={(e) => {
-                    e.target.src = 'https://placehold.co/600x400?text=Loi+Anh';
-                  }}
+                  onError={showUnavailableImage}
                 />
                 <span className="preview-badge">Chờ duyệt</span>
               </div>

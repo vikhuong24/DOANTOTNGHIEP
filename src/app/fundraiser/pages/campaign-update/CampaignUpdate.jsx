@@ -1,3 +1,4 @@
+import { showUnavailableImage } from '../../../../utils/imageFallback';
 // Trang Danh sách, Chi tiết & Cập nhật bài kêu gọi gây quỹ (Fundraiser)
 // Kết nối trực tiếp API Backend Spring Boot: GET /fundraiser/campaigns, GET /fundraiser/campaigns/{id}, PUT /fundraiser/campaigns/{id}
 import { useState, useEffect, useMemo } from 'react';
@@ -18,7 +19,7 @@ import Loading from '../../../../components/Loading/Loading';
 import EmptyState from '../../../../components/EmptyState/EmptyState';
 import ProgressBar from '../../../../components/ProgressBar/ProgressBar';
 import { useNotification } from '../../../../components/Notification/Notification';
-import { formatDate, formatCurrency, formatImageUrl, DEFAULT_FALLBACK_IMAGE } from '../../../../utils/formatters';
+import { formatDate, formatCurrency, formatImageUrl } from '../../../../utils/formatters';
 import {
   FiEdit2,
   FiExternalLink,
@@ -264,10 +265,7 @@ const CampaignUpdate = () => {
             src={formatImageUrl(row.anhBia || row.anhbia)}
             alt=""
             className="campaign-mini-thumb"
-            onError={(e) => {
-              e.currentTarget.onerror = null;
-              e.currentTarget.src = DEFAULT_FALLBACK_IMAGE;
-            }}
+            onError={showUnavailableImage}
           />
           <div>
             <div className="campaign-cell-title">{val || row.tieude}</div>
@@ -467,10 +465,7 @@ const CampaignUpdate = () => {
                 src={formatImageUrl(detailItem.anhBia || detailItem.anhbia)}
                 alt={detailItem.tieuDe}
                 className="campaign-detail-cover"
-                onError={(e) => {
-                  e.currentTarget.onerror = null;
-                  e.currentTarget.src = DEFAULT_FALLBACK_IMAGE;
-                }}
+                onError={showUnavailableImage}
               />
               <div className="campaign-detail-info">
                 <div className="mb-sm">
@@ -615,10 +610,7 @@ const CampaignUpdate = () => {
                   src={formatImageUrl(editForm.anhbia)}
                   alt="Preview"
                   className="campaign-edit-cover-thumb"
-                  onError={(e) => {
-                    e.currentTarget.onerror = null;
-                    e.currentTarget.src = DEFAULT_FALLBACK_IMAGE;
-                  }}
+                  onError={showUnavailableImage}
                 />
               )}
             </div>

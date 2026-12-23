@@ -1,0 +1,13 @@
+.disburse-confirm {
+  display: grid;
+  gap: .5rem;
+  background: #f5f6ff;
+  padding: 1rem;
+  border-radius: .75rem;
+  overflow-wrap: anywhere;
+}
+.disburse-confirm span { font-size: .85rem; color: #55586a; }
+.disburse-confirm b { color: var(--primary); font-size: 1.125rem; }
+.disburse-confirm-note { margin: 1rem 0 0; line-height: 1.55; }
+.modal-overlay:has(.disburse-confirm) { z-index: 1100; }
+.modal:has(.disburse-confirm) .modal-footer { flex-wrap: wrap; }
